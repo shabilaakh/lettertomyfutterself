@@ -22,6 +22,10 @@ export default function Privasi() {
           </ul>
         </section>
         <section>
+          <h2 className="font-serif text-[22px] italic text-deep-purple">Pilihan tampilan</h2>
+          <p className="mt-2">Pilihan tampilan di awal (perempuan atau laki-laki) hanya mengubah warna dan gaya halaman. Pilihan itu tidak disimpan, tidak dikirim, dan tidak dicatat di data statistik.</p>
+        </section>
+        <section>
           <h2 className="font-serif text-[22px] italic text-deep-purple">Pengingat kalender</h2>
           <p className="mt-2">File kalender (.ics) dibuat di perangkatmu dan hanya berisi judul, tanggal, dan jam pengingat. Isi suratmu tidak ikut di dalamnya. Tautan Google Calendar juga tidak memuat isi suratmu.</p>
         </section>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandName, Button, Heading, LeatherCover, Tape } from "@/components/ui";
 
 /** Landing: the closed cover of a leather ring journal, as in Before the Journey. */
-export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
+export default function WelcomeScreen({ onStart, onSwitch }: { onStart: () => void; onSwitch: () => void }) {
   return (
     <LeatherCover>
       <div className="screen-enter mx-auto flex w-full max-w-[560px] flex-1 flex-col py-8 pr-6 pl-[76px]">
@@ -28,9 +28,14 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
         <Button variant="light" onClick={onStart}>
           Write Your Letter
         </Button>
-        <Link href="/privasi" className="mt-2 inline-flex min-h-11 items-center justify-center text-[13px] text-ivory/85 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
-          Suratmu tidak kami simpan. Baca caranya
-        </Link>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 text-[13px] text-ivory/85">
+          <Link href="/privasi" className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
+            Suratmu tidak kami simpan. Baca caranya
+          </Link>
+          <button type="button" onClick={onSwitch} className="min-h-11 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
+            Ganti tampilan
+          </button>
+        </div>
       </div>
     </LeatherCover>
   );

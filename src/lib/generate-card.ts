@@ -22,7 +22,7 @@ const C = {
 
 export type CardFonts = { serif: string; sans: string; brand: string };
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -32,7 +32,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** Recolours the official single-colour brandmark to another official palette colour. */
-function tint(img: HTMLImageElement, color: string): HTMLCanvasElement {
+export function tint(img: HTMLImageElement, color: string): HTMLCanvasElement {
   const { c, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
   ctx.drawImage(img, 0, 0);
   ctx.globalCompositeOperation = "source-in";
@@ -45,7 +45,7 @@ function spacedWidth(ctx: CanvasRenderingContext2D, text: string, spacing: numbe
   return [...text].reduce((w, ch) => w + ctx.measureText(ch).width, 0) + spacing * ([...text].length - 1);
 }
 
-function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
+export function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
   let cx = x - spacedWidth(ctx, text, spacing) / 2;
   const prev = ctx.textAlign;
   ctx.textAlign = "left";
@@ -303,8 +303,13 @@ export function readFonts(): CardFonts {
   };
 }
 
-export async function generateCard(): Promise<Blob> {
+export async function generateCard(look: "female" | "male" = "female"): Promise<Blob> {
   const canvas = document.createElement("canvas");
-  await renderCard(canvas, readFonts());
+  if (look === "male") {
+    const { renderArchiveCard } = await import("./generate-card-archive");
+    await renderArchiveCard(canvas, readFonts());
+  } else {
+    await renderCard(canvas, readFonts());
+  }
   return canvasToBlob(canvas);
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { googleCalendarUrl } from "@/lib/generate-ics";
-import { track } from "@/lib/analytics";
+import CalendarHelp from "@/components/CalendarHelp";
 import { Button, Heading, PaperGround, Screen, Tape, TopBar } from "@/components/ui";
 
 export default function CalendarReminder({
@@ -69,37 +68,7 @@ export default function CalendarReminder({
         </Button>
       </div>
 
-      <details className="mt-5 rounded-xl border border-deep-purple/12 jr-paper bg-paper px-4 text-[14px] text-tinta/85" open={failed}>
-        <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-deep-purple">File kalender tidak terbuka?</summary>
-        <div className="space-y-4 pb-4 leading-relaxed">
-          <div>
-            <p className="font-semibold">iPhone</p>
-            <p>Buka file kalender yang baru diunduh (biasanya muncul di Safari atau aplikasi Files), lalu pilih Add to Calendar.</p>
-          </div>
-          <div>
-            <p className="font-semibold">Android</p>
-            <p>Buka file yang diunduh, lalu pilih Google Calendar atau aplikasi kalender lain, cek detailnya, dan simpan.</p>
-          </div>
-          <div>
-            <p className="font-semibold">Cara manual di Google Calendar</p>
-            <ol className="list-decimal space-y-0.5 pl-5">
-              <li>Buka Google Calendar, ketuk tombol +, pilih Event.</li>
-              <li>Judul: Read My Letter to My Future Self.</li>
-              <li>Tanggal 1 Januari 2028, pukul 09.00.</li>
-              <li>Tambahkan notifikasi tepat waktu, lalu simpan.</li>
-            </ol>
-          </div>
-          <a
-            href={googleCalendarUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track("calendar_google_opened")}
-            className="inline-flex min-h-11 items-center font-semibold text-deep-purple underline underline-offset-4"
-          >
-            Atau buka langsung di Google Calendar ↗
-          </a>
-        </div>
-      </details>
+      <CalendarHelp open={failed} />
     </Screen>
     </PaperGround>
   );

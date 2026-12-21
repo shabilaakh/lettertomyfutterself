@@ -1,6 +1,8 @@
 /* eslint-disable */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
+const LOOK = process.env.LOOK || 'Perempuan';
+const TAG = LOOK === 'Perempuan' ? 'f' : 'm';
 const SECRET = 'RAHASIA-SURAT-xyz semoga aku istiqamah';
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
@@ -12,16 +14,17 @@ const SECRET = 'RAHASIA-SURAT-xyz semoga aku istiqamah';
     page.on('request', r => reqs.push(r.url() + ' ' + (r.postData() || '')));
     page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     page.on('pageerror', e => errs.push(String(e)));
-    const r = { w, overflow: [], small: new Set(), downloads: {} };
+    const r = { look: LOOK, w, overflow: [], small: new Set(), downloads: {} };
     const shot = async (name) => {
       await page.waitForTimeout(800);
       if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) r.overflow.push(name);
       (await page.evaluate(() => [...document.querySelectorAll('button,a,textarea,summary')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height < 44; }).map(e => (e.innerText || e.getAttribute('aria-label') || e.tagName).slice(0, 28) + ':' + Math.round(e.getBoundingClientRect().height)))).forEach(s => r.small.add(name + '>' + s));
-      await page.screenshot({ path: `/home/user/qa/shots2/${w}-${name}.png`, fullPage: true });
+      await page.screenshot({ path: `/home/user/qa/shots3/${TAG}-${w}-${name}.png`, fullPage: true });
     };
-    const dl = async (label, name) => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label, exact: true }).click()]); const p = `/home/user/qa/shots2/${w}-${name}-${d.suggestedFilename()}`; await d.saveAs(p); r.downloads[name] = p; };
+    const dl = async (label, name) => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label, exact: true }).click()]); const p = `/home/user/qa/shots3/${TAG}-${w}-${name}-${d.suggestedFilename()}`; await d.saveAs(p); r.downloads[name] = p; };
     await page.goto('http://localhost:3100/'); await page.evaluate(() => document.fonts.ready);
-    await shot('01-welcome');
+    await shot('00-choose');
+    await page.getByRole('button', { name: LOOK, exact: true }).click(); await shot('01-welcome');
     await page.getByRole('button', { name: 'Write Your Letter' }).click(); await shot('02-reflection');
     await page.getByRole('radio').nth(0).click(); await shot('02b-selected');
     await page.getByRole('button', { name: 'Continue Writing' }).click(); await shot('03-editor-empty');

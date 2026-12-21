@@ -80,3 +80,50 @@
 }
 
 [data-journey] [data-heading]:focus { outline: none; }
+
+/* Archive look (male): dark desk grain, frosted glass, ivory folder card stock. */
+.ar-ground::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .09;
+  mix-blend-mode: overlay;
+}
+.ar-glass {
+  background: linear-gradient(160deg, rgba(246, 242, 238, .11), rgba(246, 242, 238, .035));
+  border: 1px solid rgba(246, 242, 238, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 24px 40px -28px rgba(0, 0, 0, .9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+.ar-fade {
+  color: rgba(246, 242, 238, .45);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .ar-fade {
+    background: linear-gradient(100deg, rgba(246, 242, 238, .32), rgba(246, 242, 238, .62));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.ar-folder {
+  background-color: #ECE6E1;
+  background-image:
+    radial-gradient(rgba(52, 34, 94, .07) 1px, transparent 1.2px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .36' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='70'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.35'/%3E%3C/svg%3E");
+  background-size: 14px 14px, 256px 256px;
+  background-blend-mode: normal, multiply;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 30px 50px -30px rgba(0, 0, 0, .95);
+}
+.ar-sheet {
+  background-color: #FCF8F3;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 10px 24px -16px rgba(52, 34, 94, .6);
+}
+.ar-ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 33px, rgba(52, 34, 94, .13) 33px 34px);
+  background-attachment: local;
+  line-height: 34px;
+}

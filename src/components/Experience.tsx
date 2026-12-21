@@ -13,8 +13,18 @@ import LetterPreview from "./LetterPreview";
 import DigitalCard from "./DigitalCard";
 import CalendarReminder from "./CalendarReminder";
 import CompletionScreen from "./CompletionScreen";
+import ChooseLook, { type Look } from "./ChooseLook";
+import {
+  ArchiveCard,
+  ArchiveCompletion,
+  ArchiveEditor,
+  ArchivePreview,
+  ArchiveReflection,
+  ArchiveReminder,
+  ArchiveWelcome,
+} from "./archive/screens";
 
-const STEPS = ["welcome", "reflection", "editor", "preview", "card", "reminder", "completion"] as const;
+const STEPS = ["choose", "welcome", "reflection", "editor", "preview", "card", "reminder", "completion"] as const;
 type Step = (typeof STEPS)[number];
 const CARD_FILE = "a-letter-to-my-future-self.png";
 
@@ -23,7 +33,9 @@ const CARD_FILE = "a-letter-to-my-future-self.png";
  * it is never stored, sent, put in a URL, or passed to analytics.
  */
 export default function Experience() {
-  const [step, setStep] = useState<Step>("welcome");
+  const [step, setStep] = useState<Step>("choose");
+  // Look only changes visuals. It is kept in memory, never stored, sent or tracked.
+  const [look, setLook] = useState<Look>("female");
   const [prompt, setPrompt] = useState<PromptId | null>(null);
   const [letter, setLetter] = useState("");
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
@@ -39,9 +51,9 @@ export default function Experience() {
   }, []);
 
   useEffect(() => {
-    window.history.replaceState({ ...(window.history.state ?? {}), step: "welcome" }, "");
+    window.history.replaceState({ ...(window.history.state ?? {}), step: "choose" }, "");
     const onPop = (e: PopStateEvent) => {
-      const s = (e.state?.step as Step) ?? "welcome";
+      const s = (e.state?.step as Step) ?? "choose";
       if (STEPS.includes(s)) setStep(s);
     };
     window.addEventListener("popstate", onPop);
@@ -52,7 +64,7 @@ export default function Experience() {
   const ensureCard = useCallback(async () => {
     if (card) return card;
     try {
-      const blob = await generateCard();
+      const blob = await generateCard(look);
       const next = { blob, url: URL.createObjectURL(blob) };
       setCard(next);
       setCardError(false);
@@ -62,7 +74,7 @@ export default function Experience() {
       setCardError(true);
       return null;
     }
-  }, [card]);
+  }, [card, look]);
 
   const downloadCard = async (setStatus: (s: string) => void) => {
     const c = await ensureCard();
@@ -111,10 +123,30 @@ export default function Experience() {
     go("welcome");
   };
 
+  const chooseLook = (next: Look) => {
+    if (next !== look) {
+      if (card) URL.revokeObjectURL(card.url);
+      setCard(null);
+    }
+    setLook(next);
+    go("welcome");
+  };
+
+  const male = look === "male";
+  const Welcome = male ? ArchiveWelcome : WelcomeScreen;
+  const Reflection = male ? ArchiveReflection : ReflectionScreen;
+  const Editor = male ? ArchiveEditor : LetterEditor;
+  const Preview = male ? ArchivePreview : LetterPreview;
+  const Card = male ? ArchiveCard : DigitalCard;
+  const Reminder = male ? ArchiveReminder : CalendarReminder;
+  const Completion = male ? ArchiveCompletion : CompletionScreen;
+
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-x-hidden">
+    <main className={`relative flex min-h-dvh flex-col overflow-x-hidden ${male ? "bg-[#1B0F36]" : ""}`}>
+      {step === "choose" && <ChooseLook onChoose={chooseLook} />}
       {step === "welcome" && (
-        <WelcomeScreen
+        <Welcome
+          onSwitch={() => go("choose")}
           onStart={() => {
             if (!started.current) track("start_campaign");
             started.current = true;
@@ -123,7 +155,7 @@ export default function Experience() {
         />
       )}
       {step === "reflection" && (
-        <ReflectionScreen
+        <Reflection
           selected={prompt}
           onSelect={(id) => {
             setPrompt(id);
@@ -134,7 +166,7 @@ export default function Experience() {
         />
       )}
       {step === "editor" && (
-        <LetterEditor
+        <Editor
           prompt={prompt}
           letter={letter}
           setLetter={setLetter}
@@ -145,13 +177,13 @@ export default function Experience() {
           }}
         />
       )}
-      {step === "preview" && <LetterPreview letter={letter} onEdit={() => go("editor")} onBack={() => go("editor")} onGenerate={() => {
+      {step === "preview" && <Preview letter={letter} onEdit={() => go("editor")} onBack={() => go("editor")} onGenerate={() => {
             void ensureCard();
             go("card");
           }}
         />}
       {step === "card" && (
-        <DigitalCard
+        <Card
           cardUrl={card?.url ?? null}
           error={cardError}
           status={cardStatus}
@@ -162,7 +194,7 @@ export default function Experience() {
         />
       )}
       {step === "reminder" && (
-        <CalendarReminder
+        <Reminder
           onAddCalendar={addCalendar}
           onBack={() => go("card")}
           onDone={() => {
@@ -172,7 +204,7 @@ export default function Experience() {
         />
       )}
       {step === "completion" && (
-        <CompletionScreen
+        <Completion
           status={doneStatus}
           onDownloadLetter={() => {
             if (!letter.trim()) return setDoneStatus("Suratmu sudah tidak ada di halaman ini. Tulis surat baru untuk mengunduhnya.");
