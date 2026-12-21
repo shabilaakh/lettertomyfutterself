@@ -1,8 +1,10 @@
 import { CARD_COPY } from "./config";
+import { makeCanvas, scratches, texture } from "./texture";
 
 /**
- * Renders the 1080 × 1920 keepsake card in the browser, styled as a postage stamp.
- * The letter is never an input here, so the card cannot contain it.
+ * Renders the 1080 × 1920 keepsake card in the browser, in the Before the Journey material
+ * language: leather journal cover with binder rings, a taped page of lit paper, foil and
+ * worn-ink lettering. The letter is never an input here, so the card cannot contain it.
  */
 
 export const CARD_W = 1080;
@@ -12,13 +14,13 @@ const C = {
   deepPurple: "#4D3E75",
   royalPurple: "#5B4C84",
   tinta: "#34225E",
-  lavender: "#867AA2",
   gold: "#CEB498",
+  champagne: "#F5DBB7",
   ivory: "#F6F2EE",
   paper: "#FCF8F3",
 };
 
-export type CardFonts = { serif: string; sans: string };
+export type CardFonts = { serif: string; sans: string; brand: string };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -31,77 +33,134 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 /** Recolours the official single-colour brandmark to another official palette colour. */
 function tint(img: HTMLImageElement, color: string): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = img.naturalWidth;
-  c.height = img.naturalHeight;
-  const x = c.getContext("2d")!;
-  x.drawImage(img, 0, 0);
-  x.globalCompositeOperation = "source-in";
-  x.fillStyle = color;
-  x.fillRect(0, 0, c.width, c.height);
+  const { c, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
+  ctx.drawImage(img, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, c.width, c.height);
   return c;
 }
 
+function spacedWidth(ctx: CanvasRenderingContext2D, text: string, spacing: number) {
+  return [...text].reduce((w, ch) => w + ctx.measureText(ch).width, 0) + spacing * ([...text].length - 1);
+}
+
 function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
-  const chars = [...text];
-  const widths = chars.map((ch) => ctx.measureText(ch).width);
-  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
-  let cx = x - total / 2;
+  let cx = x - spacedWidth(ctx, text, spacing) / 2;
   const prev = ctx.textAlign;
   ctx.textAlign = "left";
-  chars.forEach((ch, i) => {
+  for (const ch of text) {
     ctx.fillText(ch, cx, y);
-    cx += widths[i] + spacing;
-  });
+    cx += ctx.measureText(ch).width + spacing;
+  }
   ctx.textAlign = prev;
 }
 
-/** Subtle paper grain, drawn once as a small tile. */
-function grain(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, alpha: number) {
-  const t = document.createElement("canvas");
-  t.width = t.height = 160;
-  const tx = t.getContext("2d")!;
-  const d = tx.createImageData(160, 160);
-  for (let i = 0; i < d.data.length; i += 4) {
-    const v = Math.random() * 255;
-    d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
-    d.data[i + 3] = 255;
-  }
-  tx.putImageData(d, 0, 0);
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.globalCompositeOperation = "multiply";
-  ctx.fillStyle = ctx.createPattern(t, "repeat")!;
-  ctx.fillRect(x, y, w, h);
-  ctx.restore();
-}
+type Line = { text: string; y: number };
 
-/** Circular postmark: two rings with text on the path. Decorative, Champagne Gold. */
-function postmark(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, text: string, font: string, color: string) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 40, 0, Math.PI * 2);
-  ctx.stroke();
+/**
+ * Lettering drawn on its own layer, then worn with a speckle mask, as in Before the Journey.
+ * `foil` uses the champagne gradient; otherwise a purple ink gradient.
+ */
+function lettering(
+  target: CanvasRenderingContext2D,
+  lines: Line[],
+  font: string,
+  cx: number,
+  kind: "foil" | "ink",
+  seed: number,
+  wear = 0.35,
+) {
+  const { c, ctx } = makeCanvas(CARD_W, CARD_H);
   ctx.font = font;
   ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const chars = [...text];
-  const step = (Math.PI * 2) / chars.length;
-  chars.forEach((ch, i) => {
-    const a = -Math.PI / 2 + i * step;
+  ctx.textBaseline = "alphabetic";
+  const top = Math.min(...lines.map((l) => l.y)) - 110;
+  const bottom = Math.max(...lines.map((l) => l.y)) + 30;
+  const g = ctx.createLinearGradient(cx - 420, top, cx + 420, bottom);
+  if (kind === "foil") {
+    g.addColorStop(0, C.champagne);
+    g.addColorStop(0.32, "#FFF6E6");
+    g.addColorStop(0.58, C.gold);
+    g.addColorStop(0.78, C.champagne);
+    g.addColorStop(1, "#FFF6E6");
+  } else {
+    g.addColorStop(0, C.deepPurple);
+    g.addColorStop(1, C.tinta);
+  }
+  ctx.fillStyle = g;
+  for (const l of lines) ctx.fillText(l.text, cx, l.y);
+  ctx.globalCompositeOperation = "destination-out";
+  texture(ctx, "speckle", seed, wear, [0, 0, CARD_W, CARD_H], { scale: 1.4 });
+  ctx.globalCompositeOperation = "source-over";
+  target.save();
+  if (kind === "foil") {
+    target.shadowColor = "rgba(20,10,44,0.55)";
+    target.shadowOffsetY = 3;
+  }
+  target.drawImage(c, 0, 0);
+  target.restore();
+}
+
+function rings(ctx: CanvasRenderingContext2D, ys: number[]) {
+  for (const y of ys) {
     ctx.save();
-    ctx.translate(cx + Math.cos(a) * (r - 20), cy + Math.sin(a) * (r - 20));
-    ctx.rotate(a + Math.PI / 2);
-    ctx.fillText(ch, 0, 0);
+    ctx.shadowColor = "rgba(20,10,44,0.55)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = "#1B0F36";
+    ctx.beginPath();
+    ctx.arc(94, y + 8, 12, 0, Math.PI * 2);
+    ctx.fill();
+    const m = ctx.createLinearGradient(0, y - 16, 0, y + 20);
+    m.addColorStop(0, "#8A6A35");
+    m.addColorStop(0.3, "#FFF6E6");
+    m.addColorStop(0.6, C.gold);
+    m.addColorStop(1, "#7A5C30");
+    ctx.fillStyle = m;
+    ctx.beginPath();
+    ctx.moveTo(8, y - 4);
+    ctx.quadraticCurveTo(52, y - 18, 94, y - 2);
+    ctx.lineTo(94, y + 10);
+    ctx.quadraticCurveTo(52, y - 4, 8, y + 10);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
-  });
+  }
+}
+
+function washiTape(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, angle: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  const jag = 7;
+  ctx.moveTo(-w / 2 + jag, -h / 2);
+  ctx.lineTo(w / 2 - jag, -h / 2);
+  for (let i = 0; i <= 6; i++) ctx.lineTo(w / 2 - (i % 2 ? jag : 0), -h / 2 + (h * i) / 6);
+  ctx.lineTo(-w / 2 + jag, h / 2);
+  for (let i = 6; i >= 0; i--) ctx.lineTo(-w / 2 + (i % 2 ? jag : 0), -h / 2 + (h * i) / 6);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(233,225,236,0.94)";
+  ctx.shadowColor = "rgba(52,34,94,0.25)";
+  ctx.shadowBlur = 6;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.clip();
+  ctx.strokeStyle = "rgba(77,62,117,0.32)";
+  ctx.lineWidth = 2;
+  for (let gx = -w / 2; gx < w / 2; gx += 18) {
+    ctx.beginPath();
+    ctx.moveTo(gx, -h / 2);
+    ctx.lineTo(gx, h / 2);
+    ctx.stroke();
+  }
+  for (let gy = -h / 2; gy < h / 2; gy += 18) {
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, gy);
+    ctx.lineTo(w / 2, gy);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -109,9 +168,9 @@ export async function ensureFonts(fonts: CardFonts) {
   if (typeof document === "undefined" || !document.fonts) return;
   await Promise.all([
     document.fonts.load(`italic 400 60px ${fonts.serif}`),
-    document.fonts.load(`400 60px ${fonts.serif}`),
     document.fonts.load(`400 30px ${fonts.sans}`),
     document.fonts.load(`700 30px ${fonts.sans}`),
+    document.fonts.load(`400 30px ${fonts.brand}`),
   ]).catch(() => undefined);
 }
 
@@ -121,116 +180,112 @@ export async function renderCard(canvas: HTMLCanvasElement, fonts: CardFonts) {
   if (!ctx) throw new Error("Canvas not supported");
   canvas.width = CARD_W;
   canvas.height = CARD_H;
-  const cx = CARD_W / 2;
   const mark = await loadImage("/brand/mark.png");
   const markGold = tint(mark, C.gold);
-  const markPurple = tint(mark, C.deepPurple);
+  const spine = 70;
+  const cx = spine + (CARD_W - spine) / 2;
 
-  // 1. Deep Royal Purple ground with a soft glow.
-  ctx.fillStyle = C.deepPurple;
+  // 1. Leather cover
+  const lg = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
+  lg.addColorStop(0, C.royalPurple);
+  lg.addColorStop(0.45, C.deepPurple);
+  lg.addColorStop(1, C.tinta);
+  ctx.fillStyle = lg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const glow = ctx.createRadialGradient(cx, 700, 80, cx, 700, 1200);
-  glow.addColorStop(0, "rgba(103,82,160,0.45)");
-  glow.addColorStop(1, "rgba(77,62,117,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-  grain(ctx, 0, 0, CARD_W, CARD_H, 0.05);
+  texture(ctx, "leather", 7, 0.55, [0, 0, CARD_W, CARD_H], { scale: 2 });
+  scratches(ctx, 11, CARD_W, CARD_H, "#F6F2EE", 160);
 
-  // 2. The stamp: ivory paper with perforated edges.
-  const sx = 96, sy = 210, sw = CARD_W - 192, sh = 1500;
-  const dy = sy - 150; // content offset inside the stamp
-  const holeR = 15, gap = 46;
+  // Spine and binder rings
+  const sp = ctx.createLinearGradient(0, 0, spine, 0);
+  sp.addColorStop(0, "#22143F");
+  sp.addColorStop(0.55, C.deepPurple);
+  sp.addColorStop(1, "#22143F");
+  ctx.fillStyle = sp;
+  ctx.fillRect(0, 0, spine, CARD_H);
+  texture(ctx, "leather", 3, 0.4, [0, 0, spine, CARD_H], { scale: 2 });
+  rings(ctx, [300, 420, 540, 1380, 1500, 1620]);
+
+  // 2. Foil title on the cover
+  lettering(ctx, [{ text: "A Letter to", y: 330 }, { text: "My Future Self", y: 430 }], `italic 400 104px ${fonts.serif}`, cx, "foil", 21, 0.3);
+
+  // 3. Taped page of lit paper
+  const pw = 820;
+  const ph = 900;
+  const py = 540;
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(sx, sy, sw, sh);
+  ctx.translate(cx, py + ph / 2);
+  ctx.rotate(-0.022);
+  ctx.shadowColor = "rgba(10,4,24,0.6)";
+  ctx.shadowBlur = 50;
+  ctx.shadowOffsetY = 26;
   ctx.fillStyle = C.paper;
-  ctx.fill();
-  ctx.restore();
-  grain(ctx, sx, sy, sw, sh, 0.06);
-  ctx.save();
-  ctx.fillStyle = C.deepPurple;
-  for (let x = sx; x <= sx + sw + 0.1; x += sw / Math.round(sw / gap)) {
-    ctx.beginPath(); ctx.arc(x, sy, holeR, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(x, sy + sh, holeR, 0, Math.PI * 2); ctx.fill();
-  }
-  for (let y = sy; y <= sy + sh + 0.1; y += sh / Math.round(sh / gap)) {
-    ctx.beginPath(); ctx.arc(sx, y, holeR, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(sx + sw, y, holeR, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-
-  // Inner hairline frame
-  const ix = sx + 48, iy = sy + 48, iw = sw - 96, ih = sh - 96;
-  ctx.strokeStyle = "rgba(77,62,117,0.35)";
+  ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+  ctx.shadowColor = "transparent";
+  texture(ctx, "paper", 5, 0.5, [-pw / 2, -ph / 2, pw, ph]);
+  ctx.strokeStyle = "rgba(77,62,117,0.08)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(ix, iy, iw, ih);
-
-  // Quiet brandmark watermark inside the stamp
-  ctx.save();
-  ctx.globalAlpha = 0.05;
-  const wm = 760;
-  ctx.drawImage(markPurple, cx - wm / 2, iy + ih - wm * 0.92, wm, wm * (mark.height / mark.width));
+  for (let ly = -ph / 2 + 120; ly < ph / 2 - 40; ly += 68) {
+    ctx.beginPath();
+    ctx.moveTo(-pw / 2 + 60, ly);
+    ctx.lineTo(pw / 2 - 60, ly);
+    ctx.stroke();
+  }
   ctx.restore();
 
-  // Postmark (decorative gold) overlapping the top-right corner
-  postmark(ctx, sx + sw - 104, sy + 112, 92, "  A LETTER TO MY FUTURE SELF  ·  2028  ·", `700 16px ${fonts.sans}`, "rgba(206,180,152,0.95)");
-  ctx.drawImage(markGold, sx + sw - 104 - 26, sy + 112 - 26, 52, 52 * (mark.height / mark.width));
-
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-
-  // 3. Copy (Newsreader for statements, Hanken Grotesk for support)
+  // Page content (upright; the slight page tilt reads as handmade)
+  const top = py;
+  // The foil cover title carries CARD_COPY.eyebrow, so the page opens with the date.
   ctx.fillStyle = C.deepPurple;
-  ctx.font = `700 28px ${fonts.sans}`;
-  spaced(ctx, CARD_COPY.eyebrow, cx, 440 + dy, 7);
+  ctx.font = `700 24px ${fonts.sans}`;
+  ctx.textAlign = "center";
+  spaced(ctx, "TO BE OPENED ON", cx, top + 120, 7);
+  lettering(ctx, [{ text: CARD_COPY.date, y: top + 236 }], `italic 400 88px ${fonts.serif}`, cx, "ink", 31, 0.28);
 
-  ctx.fillStyle = C.tinta;
-  ctx.font = `italic 400 100px ${fonts.serif}`;
-  ctx.fillText(CARD_COPY.date, cx, 568 + dy);
-
-  // Divider with a small diamond (gold accent)
   ctx.strokeStyle = C.gold;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 150, 648 + dy); ctx.lineTo(cx - 18, 648 + dy);
-  ctx.moveTo(cx + 18, 648 + dy); ctx.lineTo(cx + 150, 648 + dy);
+  ctx.moveTo(cx - 140, top + 300);
+  ctx.lineTo(cx - 16, top + 300);
+  ctx.moveTo(cx + 16, top + 300);
+  ctx.lineTo(cx + 140, top + 300);
   ctx.stroke();
   ctx.fillStyle = C.gold;
   ctx.beginPath();
-  ctx.moveTo(cx, 638 + dy); ctx.lineTo(cx + 10, 648 + dy); ctx.lineTo(cx, 658 + dy); ctx.lineTo(cx - 10, 648 + dy);
+  ctx.moveTo(cx, top + 291);
+  ctx.lineTo(cx + 9, top + 300);
+  ctx.lineTo(cx, top + 309);
+  ctx.lineTo(cx - 9, top + 300);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = C.tinta;
-  ctx.font = `italic 400 56px ${fonts.serif}`;
-  CARD_COPY.verse.forEach((line, i) => ctx.fillText(line, cx, 784 + dy + i * 82));
-
+  lettering(
+    ctx,
+    CARD_COPY.verse.map((t, i) => ({ text: t, y: top + 420 + i * 76 })),
+    `italic 400 52px ${fonts.serif}`,
+    cx,
+    "ink",
+    41,
+    0.22,
+  );
+  ctx.textAlign = "center";
   ctx.fillStyle = C.royalPurple;
-  ctx.font = `italic 400 46px ${fonts.serif}`;
-  CARD_COPY.prayer.forEach((line, i) => ctx.fillText(line, cx, 1066 + dy + i * 66));
-
+  ctx.font = `italic 400 44px ${fonts.serif}`;
+  CARD_COPY.prayer.forEach((t, i) => ctx.fillText(t, cx, top + 690 + i * 62));
   ctx.fillStyle = "rgba(52,34,94,0.72)";
-  ctx.font = `400 32px ${fonts.sans}`;
-  ctx.fillText(CARD_COPY.reminder, cx, 1250 + dy);
+  ctx.font = `400 30px ${fonts.sans}`;
+  ctx.fillText(CARD_COPY.reminder, cx, top + 836);
 
-  // 4. Brand band at the foot of the stamp
-  const by = iy + ih - 230;
-  ctx.fillStyle = C.deepPurple;
-  ctx.fillRect(ix, by, iw, 230);
-  grain(ctx, ix, by, iw, 230, 0.05);
-  // Wax-seal style roundel holding the gold mark
-  ctx.fillStyle = C.royalPurple;
-  ctx.beginPath(); ctx.arc(cx, by, 62, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = C.gold; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(cx, by, 52, 0, Math.PI * 2); ctx.stroke();
-  ctx.drawImage(markGold, cx - 34, by - 34, 68, 68 * (mark.height / mark.width));
+  washiTape(ctx, cx, py + 6, 230, 64, 0.04);
 
+  // 4. Brand attribution, subtle, on the cover
+  const by = 1560;
+  ctx.drawImage(markGold, cx - 32, by - 70, 64, 64 * (mark.height / mark.width));
   ctx.fillStyle = C.ivory;
-  ctx.font = `700 30px ${fonts.sans}`;
-  spaced(ctx, CARD_COPY.brand, cx, by + 126, 9);
-  ctx.fillStyle = "rgba(246,242,238,0.82)";
-  ctx.font = `italic 400 34px ${fonts.serif}`;
-  ctx.fillText(CARD_COPY.descriptor, cx, by + 178);
+  ctx.font = `400 32px ${fonts.brand}`;
+  spaced(ctx, CARD_COPY.brand, cx, by + 30, 6);
+  ctx.fillStyle = "rgba(246,242,238,0.85)";
+  ctx.font = `italic 400 32px ${fonts.serif}`;
+  ctx.fillText(CARD_COPY.descriptor, cx, by + 82);
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
@@ -244,6 +299,7 @@ export function readFonts(): CardFonts {
   return {
     serif: s.getPropertyValue("--font-newsreader").trim() || "Georgia, serif",
     sans: s.getPropertyValue("--font-hanken").trim() || "Arial, sans-serif",
+    brand: s.getPropertyValue("--font-marcellus").trim() || "Georgia, serif",
   };
 }
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { googleCalendarUrl } from "@/lib/generate-ics";
 import { track } from "@/lib/analytics";
-import { Button, Screen, TopBar } from "@/components/ui";
+import { Button, Heading, PaperGround, Screen, Tape, TopBar } from "@/components/ui";
 
 export default function CalendarReminder({
   onAddCalendar,
@@ -18,21 +18,27 @@ export default function CalendarReminder({
   const [failed, setFailed] = useState(false);
 
   return (
+    <PaperGround>
     <Screen className="pb-8">
       <TopBar onBack={onBack} step={5} />
-      <h2 className="mt-4 font-serif text-[30px] leading-tight italic text-deep-purple sm:text-[36px]">A little reminder for your future self.</h2>
+      <Heading className="mt-4 text-[32px] text-deep-purple sm:text-[36px]">
+        <span className="jr-ink inline-block">A little reminder for your future self.</span>
+      </Heading>
       <div className="mt-3 space-y-2 text-[16px] leading-relaxed text-tinta/85">
         <p>Surat ini mungkin akan terasa berbeda ketika kamu membacanya kembali.</p>
         <p>Tambahkan pengingat di kalender pribadimu untuk membukanya pada 1 Januari 2028.</p>
       </div>
 
-      {/* Calendar leaf styled as a stamp */}
-      <div className="mx-auto mt-7 w-[200px] rotate-[2deg]">
-        <div className="perforated bg-paper shadow-[0_18px_30px_-20px_rgba(52,34,94,0.8)]" style={{ ["--hole" as string]: "#F6F2EE" }}>
-          <div className="paper-grain-light bg-deep-purple py-2 text-center text-[11px] font-bold tracking-[0.3em] text-ivory">JANUARY</div>
-          <div className="px-4 pt-2 pb-4 text-center">
-            <p className="font-serif text-[84px] leading-none italic text-deep-purple">1</p>
-            <p className="mt-1 text-[13px] font-semibold tracking-[0.14em] text-tinta/70">2028 · 09.00</p>
+      {/* Calendar leaf: leather tab and lit paper, taped down */}
+      <div className="relative mx-auto mt-8 w-[200px] rotate-[2deg]">
+        <Tape className="-top-3 left-1/2 z-10 h-7 w-20 -translate-x-1/2 rotate-[-4deg]" />
+        <div className="jr-page overflow-hidden">
+          <div className="jr-leather bg-deep-purple py-2.5 text-center text-[11px] font-bold tracking-[0.3em] text-ivory">JANUARY</div>
+          <div className="jr-paper px-4 pt-2 pb-4 text-center">
+            <p className="font-serif text-[84px] leading-none italic text-deep-purple">
+              <span className="jr-ink inline-block">1</span>
+            </p>
+            <p className="mt-1 text-[13px] font-semibold tracking-[0.14em] text-tinta/75">2028 · 09.00</p>
           </div>
         </div>
       </div>
@@ -63,7 +69,7 @@ export default function CalendarReminder({
         </Button>
       </div>
 
-      <details className="mt-5 rounded-xl border border-deep-purple/12 bg-paper/70 px-4 text-[14px] text-tinta/85" open={failed}>
+      <details className="mt-5 rounded-xl border border-deep-purple/12 jr-paper bg-paper px-4 text-[14px] text-tinta/85" open={failed}>
         <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-deep-purple">File kalender tidak terbuka?</summary>
         <div className="space-y-4 pb-4 leading-relaxed">
           <div>
@@ -95,5 +101,6 @@ export default function CalendarReminder({
         </div>
       </details>
     </Screen>
+    </PaperGround>
   );
 }

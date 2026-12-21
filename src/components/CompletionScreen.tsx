@@ -1,7 +1,7 @@
-import Mark from "@/components/Mark";
 import { DESCRIPTOR, INSTAGRAM_HANDLE, INSTAGRAM_URL, SHOW_TAGLINE, TAGLINE } from "@/lib/config";
-import { Button, Postmark, Screen, WaxSeal } from "@/components/ui";
+import { BrandName, Button, Heading, LeatherCover, Tape } from "@/components/ui";
 
+/** Closing: back to the leather cover, with the keep-actions on a taped page. */
 export default function CompletionScreen({
   status,
   onDownloadLetter,
@@ -18,49 +18,50 @@ export default function CompletionScreen({
   onRestart: () => void;
 }) {
   return (
-    <div className="paper-grain-light relative flex flex-1 flex-col overflow-hidden bg-deep-purple text-ivory">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_60%_at_50%_20%,rgba(103,82,160,0.5),transparent)]" aria-hidden />
-      <Postmark className="pointer-events-none absolute -top-10 -right-12 h-[200px] w-[200px] rotate-[12deg] opacity-25" color="#CEB498" />
-      <Screen className="relative pt-14 pb-10 text-center">
-        <WaxSeal className="mx-auto h-20 w-20" />
-        <h2 className="mt-7 font-serif text-[38px] leading-[1.1] italic text-white sm:text-[46px]">Some words are worth keeping.</h2>
-        <span className="mx-auto my-6 block h-px w-14 bg-gold" aria-hidden />
-        <p className="mx-auto max-w-[32ch] text-[16px] leading-relaxed text-ivory/85">
-          Simpan surat ini. Mungkin suatu hari nanti, kamu akan membacanya dengan cara yang berbeda.
-        </p>
-        <p className="mx-auto mt-5 max-w-[30ch] font-serif text-[20px] leading-snug italic text-light-champagne">May Allah guide every step towards what is good.</p>
+    <LeatherCover>
+      <div className="screen-enter mx-auto flex w-full max-w-[560px] flex-1 flex-col py-8 pr-6 pl-[76px]">
+        <BrandName onDark />
+        <Heading className="mt-10 text-[clamp(40px,12vw,64px)] !leading-[1.02]">
+          <span className="jr-foil inline-block">Some words are worth keeping.</span>
+        </Heading>
+        <p className="mt-4 text-[16px] leading-relaxed text-ivory/90">Simpan surat ini. Mungkin suatu hari nanti, kamu akan membacanya dengan cara yang berbeda.</p>
 
-        <div className="mx-auto mt-9 grid w-full max-w-[420px] grid-cols-1 gap-2.5 sm:max-w-none sm:grid-cols-2">
-          <Button variant="light" className="px-3 text-[15px]" onClick={onDownloadLetter}>
-            Download My Letter
-          </Button>
-          <Button variant="light" className="px-3 text-[15px]" onClick={onDownloadCard}>
-            Download My Card
-          </Button>
-          <Button variant="light" className="px-3 text-[15px]" onClick={onAddCalendar}>
-            Add to Calendar
-          </Button>
-          <Button variant="light" className="px-3 text-[15px]" onClick={onShare}>
-            Share My Card
-          </Button>
+        <div className="jr-paper jr-page relative mt-8 rotate-[-1deg] px-5 pt-9 pb-5 text-tinta">
+          <Tape className="-top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-[2deg]" />
+          <p className="text-center font-serif text-[20px] leading-snug italic text-deep-purple">May Allah guide every step towards what is good.</p>
+          <div className="mt-5 grid grid-cols-1 gap-2.5">
+            <Button onClick={onDownloadLetter}>Download My Letter</Button>
+            <Button variant="secondary" onClick={onDownloadCard}>
+              Download My Card
+            </Button>
+            <Button variant="secondary" onClick={onAddCalendar}>
+              Add to Calendar
+            </Button>
+            <Button variant="secondary" onClick={onShare}>
+              Share My Card
+            </Button>
+          </div>
+          <p className="mt-3 min-h-5 text-center text-[13px] text-tinta/75" role="status">
+            {status}
+          </p>
         </div>
-        <p className="mt-3 min-h-5 text-[13px] text-ivory/75" role="status">
-          {status}
-        </p>
 
-        <div className="mt-auto flex flex-col items-center pt-10">
-          <Mark className="h-11 bg-gold" label="Relax Baitullah" />
-          <p className="mt-3 text-[12px] font-bold tracking-[0.3em] text-ivory">RELAX BAITULLAH</p>
-          <p className="mt-1 font-serif text-[16px] italic text-ivory/80">{DESCRIPTOR}</p>
-          {SHOW_TAGLINE && <p className="mt-1 text-[13px] text-ivory/70">{TAGLINE}</p>}
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center text-[13px] text-ivory/70 underline underline-offset-4">
-            {INSTAGRAM_HANDLE}
-          </a>
-          <button onClick={onRestart} className="min-h-11 text-[13px] text-ivory/60 underline underline-offset-4">
-            Tulis surat baru
-          </button>
+        <div className="mt-auto pt-10">
+          <p className="text-[12px] tracking-[0.2em] text-ivory" style={{ fontFamily: "var(--font-marcellus), Georgia, serif" }}>
+            RELAX BAITULLAH
+          </p>
+          <p className="mt-1 font-serif text-[17px] italic text-ivory/85">{DESCRIPTOR}</p>
+          {SHOW_TAGLINE && <p className="mt-1 text-[13px] text-ivory/75">{TAGLINE}</p>}
+          <div className="mt-4 flex flex-wrap gap-x-6 text-[13px] text-ivory/85">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
+              {INSTAGRAM_HANDLE}
+            </a>
+            <button type="button" onClick={onRestart} className="min-h-11 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
+              Tulis surat baru
+            </button>
+          </div>
         </div>
-      </Screen>
-    </div>
+      </div>
+    </LeatherCover>
   );
 }

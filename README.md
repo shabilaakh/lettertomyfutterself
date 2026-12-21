@@ -5,7 +5,7 @@ Interactive microsite for the *A Letter to My Future Self* campaign (handoff v2)
 - Framework: Next.js 16 (App Router) + TypeScript + Tailwind CSS 4
 - Hosting: Vercel
 - No database, no login, no email. The letter is never sent to a server, stored, or logged.
-- Visual direction: postage stamp, airmail letter, postmark and wax seal, rendered only in Brand Book V3 colours and type.
+- Visual direction (v3, 22 Dec 2026): same material language as Before the Journey: leather ring-journal cover, lit paper with grid, washi tape, punched binder holes, foil and worn-ink lettering, Marcellus brand name. Brand Book V3 colours and type only. Shared CSS lives in `src/app/materials.css` (same rules as `journey.css`), canvas textures in `src/lib/texture.ts`.
 
 ## Screens
 

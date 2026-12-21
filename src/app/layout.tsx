@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Newsreader } from "next/font/google";
+import { Hanken_Grotesk, Marcellus, Newsreader } from "next/font/google";
 import SafeAnalytics from "@/components/SafeAnalytics";
 import { IS_DRAFT } from "@/lib/config";
 import "./globals.css";
+import "./materials.css";
 
 const newsreader = Newsreader({
   variable: "--font-newsreader",
@@ -10,6 +11,9 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
   display: "swap",
 });
+
+// Brand Book: Marcellus is reserved for the brand name.
+const marcellus = Marcellus({ variable: "--font-marcellus", weight: "400", subsets: ["latin"], display: "swap" });
 
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
@@ -40,8 +44,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id" className={`${newsreader.variable} ${hanken.variable} antialiased`}>
-      <body className="paper-grain min-h-dvh">
+    <html lang="id" className={`${newsreader.variable} ${hanken.variable} ${marcellus.variable} antialiased`}>
+      <body className="min-h-dvh">
         {IS_DRAFT && (
           <div className="bg-tinta py-1 text-center text-[10px] font-bold tracking-[0.16em] text-ivory uppercase">
             Draf uji · belum untuk publik
