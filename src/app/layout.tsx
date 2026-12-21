@@ -41,7 +41,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id" className={`${newsreader.variable} ${hanken.variable} antialiased`}>
-      <body className="min-h-dvh">
+      <body className="paper-grain min-h-dvh">
         {IS_DRAFT && (
           <div className="bg-tinta py-1 text-center text-[10px] font-bold tracking-[0.16em] text-ivory uppercase">
             Draf uji · belum untuk publik

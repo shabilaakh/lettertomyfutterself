@@ -8,7 +8,7 @@ export default function Privasi() {
     <main className="mx-auto max-w-[640px] px-6 py-12 text-tinta">
       <Mark className="h-10 bg-deep-purple" label="Relax Baitullah" />
       <h1 className="mt-6 font-serif text-[34px] leading-tight italic text-deep-purple">Cara suratmu diproses</h1>
-      <p className="mt-2 text-[13px] text-tinta/60">Berlaku untuk mode Create My Card. Diperbarui Desember 2026.</p>
+      <p className="mt-2 text-[13px] text-tinta/60">Diperbarui Desember 2026.</p>
 
       <div className="mt-8 space-y-6 text-[15.5px] leading-relaxed">
         <section>
@@ -22,20 +22,18 @@ export default function Privasi() {
           </ul>
         </section>
         <section>
-          <h2 className="font-serif text-[22px] italic text-deep-purple">Inisial atau nama samaran</h2>
-          <p className="mt-2">Opsional. Hanya dipakai untuk menuliskannya di kartu, di perangkatmu. Tidak dikirim ke kami.</p>
+          <h2 className="font-serif text-[22px] italic text-deep-purple">Pengingat kalender</h2>
+          <p className="mt-2">File kalender (.ics) dibuat di perangkatmu dan hanya berisi judul, tanggal, dan jam pengingat. Isi suratmu tidak ikut di dalamnya. Tautan Google Calendar juga tidak memuat isi suratmu.</p>
         </section>
         <section>
           <h2 className="font-serif text-[22px] italic text-deep-purple">Data statistik</h2>
           <p className="mt-2">
-            Kami memakai Vercel Web Analytics untuk menghitung kunjungan dan langkah yang diselesaikan (misalnya kartu dibuat atau diunduh), tanpa cookie. Data ini tidak memuat isi surat, jawaban refleksi, inisial, nama, atau kontakmu.
+            Kami memakai Vercel Web Analytics untuk menghitung kunjungan dan langkah yang diselesaikan (misalnya kartu atau file kalender diunduh), tanpa cookie. Data ini tidak memuat isi surat, jawaban refleksi, inisial, nama, atau kontakmu.
           </p>
         </section>
         <section>
-          <h2 className="font-serif text-[22px] italic text-deep-purple">Save Until 2028</h2>
-          <p className="mt-2">
-            Pilihan menyimpan surat sampai 2028 belum tersedia. Kami hanya akan membukanya setelah persetujuan penyimpanan, verifikasi email, enkripsi, dan mekanisme penghapusan siap, sesuai UU Pelindungan Data Pribadi.
-          </p>
+          <h2 className="font-serif text-[22px] italic text-deep-purple">Yang tidak kami minta</h2>
+          <p className="mt-2">Kampanye ini tidak meminta nama, email, nomor telepon, alamat, atau akun media sosialmu, dan Relax tidak akan mengirimkan suratmu pada 2028. Simpan sendiri salinannya.</p>
         </section>
       </div>
 
