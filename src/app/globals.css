@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Relax Baitullah Brand Book V3 */
+  --color-deep-purple: #4D3E75;
+  --color-royal-purple: #5B4C84;
+  --color-medium-purple: #6752A0;
+  --color-muted-lavender: #867AA2;
+  --color-gold: #CEB498;
+  --color-light-champagne: #F5DBB7;
+  --color-warm-ivory: #F6F2EE;
+  --color-ivory: #F6F2EE;
+  --color-ivory-kertas: #FCF8F3;
+  --color-lavender-pita: #D2B7D6;
+  --color-tinta: #34225E;
+  --color-gold-dark: #8A6A35;
+
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  background: #F6F2EE;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #F6F2EE;
+  color: #34225E;
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #D2B7D6;
+  color: #34225E;
+}
+
+/* Subtle screen transition */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.screen-enter { animation: screen-in 480ms cubic-bezier(.2,.7,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter { animation: none; }
 }

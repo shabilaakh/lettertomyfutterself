@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# A Letter to My Future Self — Relax Baitullah
 
-## Getting Started
+Interactive microsite for the *A Letter to My Future Self* campaign. Participants write a private letter to themselves (to be opened on 1 January 2028) and receive a shareable 1080 × 1920 PNG keepsake card that **never contains the letter**.
 
-First, run the development server:
+- Framework: Next.js 16 (App Router) + TypeScript + Tailwind CSS 4
+- Hosting: Vercel
+- Mode: **Card Only** (MVP). The letter is never sent to a server, stored, or logged.
+
+## Screens
+
+Welcome → Reflection → Letter Editor → Preview → Privacy Choice → Digital Card → Completion
+(all in `src/components/Experience.tsx`; the browser back button moves between steps).
+
+Plus `/privasi`, the plain-language processing disclosure linked from Welcome and Privacy Choice.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuration
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Edit `src/lib/config.ts` or set environment variables in Vercel:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Default | Effect |
+|---|---|---|
+| `NEXT_PUBLIC_DRAFT` | draft on | `false` removes the "Draf uji" strip and allows search indexing |
+| `NEXT_PUBLIC_SHOW_TAGLINE` | off | `true` shows the tagline on the Completion screen (decision 21 Dec 2026: hidden) |
+| `NEXT_PUBLIC_TAGLINE` | brand book tagline | Tagline text if shown |
+| `NEXT_PUBLIC_RETURN_URL` | Instagram @relaxbaitullah | Target of "Return to Relax Baitullah" (never a sales page by default) |
 
-## Learn More
+`RETENTION_ENABLED` stays `false` until Option B (Save Until 2028) has consent, email verification, encryption, expiring links, deletion and retention policies implemented and tested.
 
-To learn more about Next.js, take a look at the following resources:
+## Privacy design
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Letter lives only in React state in the participant's browser. No `localStorage`, cookies, query strings or network requests carry it.
+- The card is drawn on a `<canvas>` in the browser (`src/lib/card.ts`); the letter is not an input to it.
+- Analytics (`src/lib/analytics.ts`) accept only whitelisted event names with fixed enum values, so free text cannot be sent. Page view URLs are stripped of query and hash.
+- Content-Security-Policy allows only `'self'` for scripts, connections, images and fonts (fonts are self-hosted by `next/font`).
+- Participants can optionally save their own copy (`.txt`) and an `.ics` reminder for 1 Jan 2028. Both are generated on-device; the reminder never includes the letter.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Analytics events
 
-## Deploy on Vercel
+`page_view` (automatic), `start_letter`, `prompt_selected {prompt}`, `reflection_skipped`, `preview_opened`, `privacy_option_selected {option}`, `card_generated {with_signature}`, `card_downloaded`, `card_shared {method}`, `campaign_completed`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Vercel Web Analytics: page views work on every plan; **custom events need a Vercel Pro plan**. Enable Web Analytics in the Vercel project settings.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Brand assets
+
+`public/brand/` holds the official brandmark (purple, gold, white) exported from the Brand Book asset folder, resized only. The full horizontal/vertical logos are not used yet because their descriptor reads "umrah & hajj" (license is PPIU / Umrah); swap them in once a corrected logo is supplied. The official pattern (`Pattern_Resmi`) is not yet included.
+
+## Deploy
+
+Push to the connected GitHub repo, or `vercel --prod`. No environment variables are required for Card Only mode.
+
+## QA
+
+See `docs/QA-REPORT.md`. Re-run the automated flow with `docs/qa-script.js` (Playwright, against `next start -p 3100`).
