@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "Relax Baitullah",
     type: "website",
   },
-  icons: { icon: "/brand/mark-purple.png" },
+  icons: { icon: "/icon.png" },
 };
 
 export const viewport: Viewport = {

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
+import Mark from "@/components/Mark";
 
 export const metadata = { title: "Cara suratmu diproses · A Letter to My Future Self" };
 
 export default function Privasi() {
   return (
     <main className="mx-auto max-w-[640px] px-6 py-12 text-tinta">
-      <Image src="/brand/mark-purple.png" alt="Relax Baitullah" width={600} height={596} className="h-10 w-auto" />
+      <Mark className="h-10 bg-deep-purple" label="Relax Baitullah" />
       <h1 className="mt-6 font-serif text-[34px] leading-tight italic text-deep-purple">Cara suratmu diproses</h1>
       <p className="mt-2 text-[13px] text-tinta/60">Berlaku untuk mode Create My Card. Diperbarui Desember 2026.</p>
 

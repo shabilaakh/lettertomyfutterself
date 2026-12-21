@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Mark from "@/components/Mark";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -59,14 +59,7 @@ function Eyebrow({ children, className = "" }: { children: React.ReactNode; clas
 function BrandLockup({ onDark = false }: { onDark?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3">
-      <Image
-        src={onDark ? "/brand/mark-gold.png" : "/brand/mark-purple.png"}
-        alt="Relax Baitullah"
-        width={600}
-        height={596}
-        priority
-        className="h-12 w-auto"
-      />
+      <Mark className={`h-12 ${onDark ? "bg-gold" : "bg-deep-purple"}`} label="Relax Baitullah" />
       <p
         className={`font-sans text-[12px] font-bold tracking-[0.3em] ${onDark ? "text-light-champagne" : "text-deep-purple"}`}
       >
@@ -93,7 +86,7 @@ function TopBar({ onBack, step }: { onBack?: () => void; step: number }) {
       ) : (
         <span />
       )}
-      <Image src="/brand/mark-purple.png" alt="Relax Baitullah" width={600} height={596} className="h-7 w-auto" />
+      <Mark className="h-7 bg-deep-purple" label="Relax Baitullah" />
       <span className="w-[76px] text-right font-sans text-[12px] tabular-nums text-deep-purple/50" aria-label={`Langkah ${step} dari 5`}>
         {step} / 5
       </span>
@@ -224,14 +217,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
   return (
     <div className="relative flex flex-1 flex-col bg-warm-ivory">
       {/* Official brandmark as a quiet mihrab detail */}
-      <Image
-        src="/brand/mark-gold.png"
-        alt=""
-        aria-hidden
-        width={600}
-        height={596}
-        className="pointer-events-none absolute -bottom-24 left-1/2 w-[560px] max-w-none -translate-x-1/2 opacity-[0.13] select-none"
-      />
+      <Mark className="pointer-events-none absolute -bottom-24 left-1/2 w-[560px] -translate-x-1/2 bg-gold opacity-[0.13]" />
       <Screen className="relative justify-between pb-10 pt-12 text-center">
         <BrandLockup />
         <div className="my-10 flex flex-col items-center">
@@ -677,14 +663,7 @@ function Completion({ onRestart }: { onRestart: () => void }) {
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden bg-deep-purple text-ivory">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_30%,rgba(103,82,160,0.55),transparent)]" aria-hidden />
-      <Image
-        src="/brand/mark-white.png"
-        alt=""
-        aria-hidden
-        width={600}
-        height={596}
-        className="pointer-events-none absolute -bottom-28 left-1/2 w-[580px] max-w-none -translate-x-1/2 opacity-[0.05] select-none"
-      />
+      <Mark className="pointer-events-none absolute -bottom-28 left-1/2 w-[580px] -translate-x-1/2 bg-white opacity-[0.05]" />
       <Screen className="relative justify-between pt-14 pb-10 text-center">
         <BrandLockup onDark />
         <div className="my-10 flex flex-col items-center">

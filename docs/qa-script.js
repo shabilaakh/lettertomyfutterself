@@ -1,5 +1,5 @@
-const { chromium } = require('playwright-core');
-const fs = require('fs');
+/* eslint-disable */
+const { chromium } = require('playwright-core'); // npm i playwright-core; set executablePath to your Chrome
 const SECRET = 'RAHASIA-SURAT-xyz Ya Allah semoga aku istiqamah';
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });

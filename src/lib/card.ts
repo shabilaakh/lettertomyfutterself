@@ -19,6 +19,19 @@ const C = {
   white: "#FFFFFF",
 };
 
+/** Recolours the official single-colour brandmark to another official palette colour. */
+function tint(img: HTMLImageElement, color: string): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const x = c.getContext("2d")!;
+  x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = "source-in";
+  x.fillStyle = color;
+  x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
 export type CardFonts = { serif: string; sans: string };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -73,10 +86,8 @@ export async function renderCard(canvas: HTMLCanvasElement, fonts: CardFonts, si
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
   // Official brandmark as a large, quiet watermark.
-  const [markWhite, markGold] = await Promise.all([
-    loadImage("/brand/mark-white.png"),
-    loadImage("/brand/mark-gold.png"),
-  ]);
+  const markWhite = await loadImage("/brand/mark.png");
+  const markGold = tint(markWhite, C.gold);
   ctx.globalAlpha = 0.04;
   const wm = 1240;
   ctx.drawImage(markWhite, cx - wm / 2, CARD_H - wm * 0.86, wm, wm * (markWhite.height / markWhite.width));
