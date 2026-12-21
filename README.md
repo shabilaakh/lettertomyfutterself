@@ -57,3 +57,37 @@ Push to the connected GitHub repo, or `vercel --prod`. No environment variables 
 ## QA
 
 See `docs/QA-REPORT.md`. Re-run the automated flow with `docs/qa-script.js` (Playwright, against `next start -p 3100`).
+
+---
+
+# Before the Journey (`/before-the-journey`)
+
+Digital journal and Instagram Story generator, in the same Next.js app: **choose a journey → write → save → four Story designs → edit → download or share**. No account, no server, no AI.
+
+| Path | Role |
+|---|---|
+| `src/lib/journey/content.ts` | All copy: journeys, categories, prompts, limits, Relax links per category |
+| `src/lib/journey/storage.ts` | Entries and unsaved drafts in `localStorage` |
+| `src/lib/journey/sentences.ts` | Splits an entry into the user's own sentences and suggests one, unchanged |
+| `src/lib/journey/story/` | Story renderer: `templates.ts` (four designs), `objects.ts` (tape, rings, clip), `texture.ts` (paper, leather, linen, weave), `text.ts` (fitting, letterpress, stitch, foil) |
+| `src/components/journey/` | Screens; `JourneyApp.tsx` holds the state |
+
+## Rendering approach
+
+Stories are drawn with Canvas 2D in the browser at exactly 1080 × 1920 and exported with `toBlob`. HTML-to-image was not used because it depends on `foreignObject`, which is unreliable for fonts in Safari and in-app browsers. Text is measured, wrapped and sized to fit; it is never cut. Over 240 characters, the user shortens it or picks a sentence. Key content stays between y = 250 and 1580, clear of Instagram's controls.
+
+**Using supplied SVG templates.** The brief mentions Day 1–4 SVG files, which were not supplied; the four designs follow the reference images instead. To adopt an SVG: put its artwork (text removed, with `width` and `height` set) in `public/brand/`, load it in `render.ts`, and `drawImage` it as the background of a painter in `templates.ts`. Dynamic text keeps using `fitText` and `finishText`.
+
+"Generate Again" alternates between two colourways and changes the texture seed.
+
+## Privacy
+
+Entries, drafts, Story text and titles stay in `localStorage` and memory. Analytics accept only fixed values (journey, category, template), so written text has no path out. `/before-the-journey/privasi` explains this to users. Safari may clear storage for sites not visited for a while; export/backup is planned for phase 2.
+
+## Analytics events
+
+`microsite_visit`, `journey_selected`, `journal_opened`, `journal_started`, `journal_saved`, `story_generated`, `template_selected`, `story_downloaded`, `share_clicked`, `relax_service_clicked`. Custom events need a Vercel Pro plan.
+
+## QA
+
+`docs/qa-journey.js` runs the whole flow in four viewports; results are in `docs/QA-JOURNEY.md`.
