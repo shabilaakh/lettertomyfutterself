@@ -1,7 +1,7 @@
 # QA Report — A Letter to My Future Self (handoff v2, visual v3)
 
 Date: 22 Dec 2026 (re-run after the Before the Journey restyle) · Next.js 16.5.3 production build · Chrome via Playwright (mobile emulation with touch)
-Looks: Perempuan (journal) and Laki-laki (archive), each run separately · Viewports: 360×740, 390×844, 430×932, 1280×800 · Script: `docs/qa-script.js`
+Looks: Sakinah Edition (journal) and Tawakkul Edition (archive), each run separately · Viewports: 360×740, 390×844, 430×932, 1280×800 · Script: `docs/qa-script.js`
 
 ## Automated checks (all four viewports)
 

@@ -20,7 +20,7 @@ export default function ChooseLook({ onChoose }: { onChoose: (look: Look) => voi
           <button
             type="button"
             onClick={() => onChoose("female")}
-            aria-label={c.female}
+            aria-label={`${c.female}, ${c.femaleSub}`}
             className="group flex flex-col items-stretch gap-3 rounded-[18px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-purple"
           >
             <span aria-hidden className="jr-leather relative block aspect-[3/4] overflow-hidden rounded-[10px] bg-[linear-gradient(135deg,#5B4C84,#4D3E75_45%,#34225E)] shadow-[0_22px_34px_-20px_rgba(52,34,94,0.95)] transition group-hover:-translate-y-1">
@@ -37,13 +37,16 @@ export default function ChooseLook({ onChoose }: { onChoose: (look: Look) => voi
               <span aria-hidden className="jr-tape absolute right-4 bottom-[16%] h-5 w-14 rotate-[-6deg]" />
               <span aria-hidden className="jr-page absolute right-3 bottom-[8%] h-[22%] w-[58%] rotate-[-3deg]" />
             </span>
-            <span className="flex min-h-12 items-center justify-center rounded-full bg-deep-purple px-4 text-[15px] font-semibold text-ivory group-hover:bg-royal-purple">{c.female}</span>
+            <span className="flex min-h-14 flex-col items-center justify-center rounded-2xl bg-deep-purple px-3 py-2 text-center text-ivory group-hover:bg-royal-purple">
+              <span className="text-[15px] font-semibold">{c.female}</span>
+              <small className="text-[12.5px] text-ivory/80">{c.femaleSub}</small>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => onChoose("male")}
-            aria-label={c.male}
+            aria-label={`${c.male}, ${c.maleSub}`}
             className="group flex flex-col items-stretch gap-3 rounded-[18px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-purple"
           >
             <span aria-hidden className="ar-ground relative block aspect-[3/4] overflow-hidden rounded-[10px] bg-[#1B0F36] shadow-[0_22px_34px_-20px_rgba(27,15,54,0.95)] transition group-hover:-translate-y-1">
@@ -64,7 +67,10 @@ export default function ChooseLook({ onChoose }: { onChoose: (look: Look) => voi
                 <BinderClip className="top-0 right-0" />
               </span>
             </span>
-            <span className="flex min-h-12 items-center justify-center rounded-full bg-[#1B0F36] px-4 text-[15px] font-semibold text-ivory group-hover:bg-tinta">{c.male}</span>
+            <span className="flex min-h-14 flex-col items-center justify-center rounded-2xl bg-[#1B0F36] px-3 py-2 text-center text-ivory group-hover:bg-tinta">
+              <span className="text-[15px] font-semibold">{c.male}</span>
+              <small className="text-[12.5px] text-ivory/80">{c.maleSub}</small>
+            </span>
           </button>
         </div>
 

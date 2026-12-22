@@ -1,8 +1,8 @@
 /* eslint-disable */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
-const LOOK = process.env.LOOK || 'Perempuan';
-const TAG = LOOK === 'Perempuan' ? 'f' : 'm';
+const LOOK = process.env.LOOK || 'Sakinah Edition';
+const TAG = LOOK.startsWith('Sakinah') ? 'f' : 'm';
 const SECRET = 'RAHASIA-SURAT-xyz semoga aku istiqamah';
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
@@ -24,7 +24,7 @@ const SECRET = 'RAHASIA-SURAT-xyz semoga aku istiqamah';
     const dl = async (label, name) => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label, exact: true }).click()]); const p = `/home/user/qa/shots3/${TAG}-${w}-${name}-${d.suggestedFilename()}`; await d.saveAs(p); r.downloads[name] = p; };
     await page.goto('http://localhost:3100/'); await page.evaluate(() => document.fonts.ready);
     await shot('00-choose');
-    await page.getByRole('button', { name: LOOK, exact: true }).click(); await shot('01-welcome');
+    await page.getByRole('button', { name: new RegExp('^' + LOOK) }).click(); await shot('01-welcome');
     await page.getByRole('button', { name: 'Write Your Letter' }).click(); await shot('02-reflection');
     await page.getByRole('radio').nth(0).click(); await shot('02b-selected');
     await page.getByRole('button', { name: 'Continue Writing' }).click(); await shot('03-editor-empty');

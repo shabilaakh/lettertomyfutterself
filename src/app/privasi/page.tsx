@@ -23,7 +23,7 @@ export default function Privasi() {
         </section>
         <section>
           <h2 className="font-serif text-[22px] italic text-deep-purple">Pilihan tampilan</h2>
-          <p className="mt-2">Pilihan tampilan di awal (perempuan atau laki-laki) hanya mengubah warna dan gaya halaman. Pilihan itu tidak disimpan, tidak dikirim, dan tidak dicatat di data statistik.</p>
+          <p className="mt-2">Pilihan tampilan di awal (Sakinah Edition atau Tawakkul Edition) hanya membedakan tampilan surat, bukan gender pengguna. Pilihan itu tidak disimpan, tidak dikirim, dan tidak dicatat di data statistik.</p>
         </section>
         <section>
           <h2 className="font-serif text-[22px] italic text-deep-purple">Pengingat kalender</h2>

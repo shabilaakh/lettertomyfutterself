@@ -7,9 +7,11 @@ export const COPY = {
   choose: {
     title: "Before you begin.",
     body: "Pilih tampilan yang paling cocok untukmu. Isi dan langkahnya sama.",
-    female: "Perempuan",
-    male: "Laki-laki",
-    note: "Pilihan ini hanya mengubah tampilan. Tidak disimpan dan tidak dicatat.",
+    female: "Sakinah Edition",
+    femaleSub: "Lembut & hangat",
+    male: "Tawakkul Edition",
+    maleSub: "Elegan & tenang",
+    note: "Pilihan hanya membedakan tampilan surat, bukan gender pengguna. Pilihan ini tidak disimpan dan tidak dicatat.",
   },
   welcome: {
     title: ["A Letter to", "My Future Self"],
