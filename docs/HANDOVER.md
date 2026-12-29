@@ -1,14 +1,14 @@
 # FINAL DEVELOPER HANDOVER
-# DIRIKU HARI INI, DIRIKU YANG AKAN DATANG
+# A LETTER TO MY FUTURE SELF
 
 **Brand:** Relax Baitullah  
 **Campaign:** Before the Journey  
-**Product Experience:** A Letter to My Future Self  
+**Product Experience / Campaign Name:** A Letter to My Future Self (used in both languages)  
 **Project Type:** Interactive Reflection Microsite  
 **Language:** Bahasa Indonesia & English  
 **Development Status:** Ready for Development  
 **Design Status:** FINAL. Tawakkul Edition only  
-**Document Version:** 2.0, 30 December 2026
+**Document Version:** 3.0, 30 December 2026
 
 ---
 
@@ -16,7 +16,7 @@
 
 ## 1.1 Background
 
-"Diriku Hari Ini, Diriku yang Akan Datang" merupakan pengalaman refleksi digital yang mengajak pengguna berhenti sejenak, melihat kembali perjalanan hidupnya, mengenali hal-hal yang sedang mereka bawa, mempertahankan nilai yang berarti, dan menuliskan harapan untuk masa depan.
+"A Letter to My Future Self" merupakan pengalaman refleksi digital yang mengajak pengguna berhenti sejenak, melihat kembali perjalanan hidupnya, mengenali hal-hal yang sedang mereka bawa, mempertahankan nilai yang berarti, dan menuliskan harapan untuk masa depan.
 
 Pengalaman ini menggunakan pendekatan *A Letter to My Future Self*.
 
@@ -119,6 +119,12 @@ Values below are taken from the existing Tawakkul Edition build and are the impl
 | Components | Archive folder, paper clip, binder clip, ink postmark, frosted glass panel, gold arrow button |
 
 Note: version 1.0 specified Newsreader for headings. The final Tawakkul design uses Hanken Grotesk for headings, so the Tawakkul design applies.
+
+### Scale and margins
+
+- Content column: maximum 544 px, with 32 px side margins on mobile.
+- Folder padding: 28 px. Main title: 34 to 46 px. Screen titles: 26 to 38 px. Body text: 14 to 15 px.
+- Interactive elements: at least 44 px high.
 
 ## 2.5 Responsive Implementation
 
@@ -239,11 +245,11 @@ The application must follow this sequence:
 7. Reflection Stage 4.
 8. Reflection Processing.
 9. Personalized Reflection Result.
-10. Generated Letter.
-11. Letter Editing.
-12. Digital Card Type Selection (Share Card or Personal Reflection Card).
-13. Download Options.
-14. Completion Screen.
+10. Letter Preview (opening paragraphs only).
+11. Unlock Step: email, phone number, and Instagram follow.
+12. Full Letter: editing, Word download, and calendar reminder.
+13. Digital Card Type Selection and download (Share Card or Personal Reflection Card).
+14. Completion Screen, with all downloads still available.
 
 The visual design of each screen must follow the supplied UI/UX reference.
 
@@ -253,11 +259,11 @@ The visual design of each screen must follow the supplied UI/UX reference.
 
 ## 5.1 Main Title
 
-**DIRIKU HARI INI, DIRIKU YANG AKAN DATANG**
+**A LETTER TO MY FUTURE SELF** (same title in both languages)
 
-*Percakapan kecil dengan diri sendiri.*
+*Percakapan kecil dengan diri sendiri.* / *A small conversation with yourself.*
 
-English version must communicate the same meaning naturally.
+Header: Before the Journey logo on the left, Relax Baitullah logo on the right.
 
 ## 5.2 Main CTA
 
@@ -699,7 +705,17 @@ The generated letter should contain:
 - Do not force every answer into the letter.
 - Handle blank answers gracefully.
 
-## 10.4 Letter Editing
+## 10.4 Letter Preview and Unlock
+
+1. Show the opening paragraphs of the user's own letter, fading out. The rest is not rendered yet.
+2. "Lihat lengkap dan unduh" / "Read and download it all" opens the unlock step.
+3. Required: email, phone number, Instagram confirmation, and consent to store the contact details.
+4. Optional and unticked by default: consent to receive updates.
+5. The follow button opens @relaxbaitullah in a new tab. Instagram does not let a website check a follow, so the user confirms it with a checkbox.
+6. The letter opens only after the details have been saved to Google Sheets. If saving fails, keep the form filled in and show a retry message.
+7. Send only email, phone number, language, and consent. Never send answers, themes, or letter text.
+
+## 10.5 Letter Editing
 
 Users must be able to:
 - Read the generated letter.
@@ -784,7 +800,7 @@ Content:
 - One relevant reflection theme.
 - Tawakkul Edition design.
 - Relax logo.
-- Before the Journey identity, where included in the approved design.
+- Before the Journey logo.
 
 The reflection sentence must be based on the user's actual answers and relevant theme.
 
@@ -899,7 +915,9 @@ Privacy must be treated as a core product requirement.
 ## 14.2 MVP Requirements
 
 - No mandatory login.
-- No mandatory email or phone number.
+- Email and phone number are required only to open the full letter, with explicit consent. They are stored in Google Sheets.
+- Marketing consent is separate, optional, and unticked by default.
+- Google Sheet access is limited to staff who need it.
 - No unnecessary personal information collection.
 - No server-side storage of reflection answers.
 - No exposure of answers to other users.
@@ -913,7 +931,7 @@ Use browser-based local persistence.
 
 The user must be informed:
 - Answers are saved locally.
-- Data is not sent to the server.
+- Reflection answers and letters are not sent to the server. Contact details are.
 - Data may become unavailable if browser data is cleared.
 - Data is not automatically synchronized across devices.
 - Using another browser or device will not automatically restore the session.
@@ -933,6 +951,7 @@ If analytics are implemented, only anonymous events may be tracked:
 - Landing page viewed.
 - Reflection started.
 - Reflection completed.
+- Letter unlocked.
 - Letter downloaded.
 - Share card downloaded.
 - Personal card downloaded.
@@ -1045,6 +1064,10 @@ All messages must follow the selected language.
 - [ ] Results are not presented as diagnoses.
 
 ## Letter
+- [ ] Preview shows only the opening of the letter.
+- [ ] Unlock step validates every required field.
+- [ ] Contact details arrive in Google Sheets, without answers or letter text.
+- [ ] A failed save keeps the letter locked and offers a retry.
 - [ ] Letter is generated.
 - [ ] Actual responses are incorporated.
 - [ ] Letter is coherent.
@@ -1074,7 +1097,7 @@ All messages must follow the selected language.
 
 ## Privacy
 - [ ] No mandatory login.
-- [ ] No unnecessary personal data collection.
+- [ ] Contact details are collected only with consent.
 - [ ] Answers remain local.
 - [ ] No personal answers in analytics.
 - [ ] Clear Data works.

@@ -1,4 +1,3 @@
-import { DESCRIPTOR } from "./config";
 import type { ThemeId } from "./engine";
 import type { Dict } from "./i18n";
 import { makeCanvas, texture } from "./texture";
@@ -13,7 +12,7 @@ export type CardKind = "share" | "personal";
 const CARD_W = 1080;
 const CARD_H = 1920;
 
-type CardFonts = { serif: string; sans: string; brand: string };
+type CardFonts = { serif: string; sans: string };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -22,16 +21,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = reject;
     img.src = src;
   });
-}
-
-/** Recolours the official single-colour brandmark to another official palette colour. */
-function tint(img: HTMLImageElement, color: string): HTMLCanvasElement {
-  const { c, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
-  ctx.drawImage(img, 0, 0);
-  ctx.globalCompositeOperation = "source-in";
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, c.width, c.height);
-  return c;
 }
 
 const C = {
@@ -158,7 +147,6 @@ async function ensureFonts(fonts: CardFonts) {
     document.fonts.load(`400 60px ${fonts.serif}`),
     document.fonts.load(`400 30px ${fonts.sans}`),
     document.fonts.load(`700 30px ${fonts.sans}`),
-    document.fonts.load(`400 30px ${fonts.brand}`),
   ]).catch(() => undefined);
 }
 
@@ -167,7 +155,6 @@ function readFonts(): CardFonts {
   return {
     serif: s.getPropertyValue("--font-newsreader").trim() || "Georgia, serif",
     sans: s.getPropertyValue("--font-hanken").trim() || "Arial, sans-serif",
-    brand: s.getPropertyValue("--font-marcellus").trim() || "Georgia, serif",
   };
 }
 
@@ -218,8 +205,7 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   const fonts = readFonts();
   await ensureFonts(fonts);
   const { c: canvas, ctx } = makeCanvas(CARD_W, CARD_H);
-  const mark = await loadImage("/brand/mark.png");
-  const markIvory = tint(mark, C.ivory);
+  const [campaign, brand] = await Promise.all([loadImage("/brand/before-the-journey.png"), loadImage("/brand/relax-white.png")]);
   const copy = t.themes[theme];
 
   // 1. Desk
@@ -234,26 +220,16 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   diamondOutline(ctx, 1150, 1330, 620);
   texture(ctx, "speckle", 13, 0.06, [0, 0, CARD_W, CARD_H], { scale: 1.6 });
 
-  // 2. Meta row
+  // 2. Campaign logo
   const L = 96;
   const R = CARD_W - 96;
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "rgba(246,242,238,0.85)";
-  ctx.font = `600 40px ${fonts.sans}`;
   ctx.textAlign = "left";
-  ctx.fillText("2026", L, 170);
-  ctx.textAlign = "right";
-  ctx.font = `600 58px ${fonts.sans}`;
-  ctx.fillText("01", R, 176);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(246,242,238,0.72)";
-  ctx.font = `500 26px ${fonts.sans}`;
-  ctx.fillText("RELAX BAITULLAH", 300, 148);
-  ctx.fillText("A LETTER ARCHIVE", 300, 180);
+  ctx.drawImage(campaign, L, 110, 300, 300 * (campaign.height / campaign.width));
 
   // 3. Heading: muted lead, bright second line, both sized to the longer one
   ctx.letterSpacing = "-3px";
-  let hs = 112;
+  let hs = 96;
   const setHead = () => (ctx.font = `600 ${hs}px ${fonts.sans}`);
   for (setHead(); hs > 60 && Math.max(ctx.measureText(t.landing.lead).width, ctx.measureText(t.landing.rest).width) > R - L; hs -= 2) setHead();
   setHead();
@@ -332,18 +308,8 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   paperClip(ctx, fx + fw * 0.5, fy - 46, 2.3, 0.07);
   binderClip(ctx, fx + fw - 64, fy + 420, 2.4);
 
-  // 5. Brand attribution
-  const by = 1700;
-  ctx.drawImage(markIvory, L, by - 62, 72, 72 * (mark.height / mark.width));
-  ctx.textAlign = "left";
-  ctx.fillStyle = C.ivory;
-  ctx.font = `400 34px ${fonts.brand}`;
-  ctx.letterSpacing = "6px";
-  ctx.fillText("RELAX BAITULLAH", L + 96, by - 18);
-  ctx.letterSpacing = "0px";
-  ctx.fillStyle = "rgba(246,242,238,0.85)";
-  ctx.font = `italic 400 32px ${fonts.serif}`;
-  ctx.fillText(DESCRIPTOR, L + 96, by + 26);
+  // 5. Brand logo
+  ctx.drawImage(brand, L, 1650, 250, 250 * (brand.height / brand.width));
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { DICTS, type Lang } from "@/lib/i18n";
-import { AHeading, AScreen, ArchiveGround, Folder, MetaRow } from "./archive/parts";
+import { AHeading, AScreen, ArchiveGround, Folder, Logos } from "./archive/parts";
 import { DraftStrip, LanguageToggle } from "./chrome";
 
 const subscribe = (cb: () => void) => {
@@ -23,14 +23,14 @@ export default function PrivacyPage() {
       <DraftStrip t={t} />
       <ArchiveGround>
         <AScreen className="pb-8">
-          <MetaRow folio="P" />
-          <AHeading lead={t.privacyPage.lead} rest={t.privacyPage.rest} className="mt-12 text-[clamp(36px,10.5vw,52px)]" />
+          <Logos />
+          <AHeading lead={t.privacyPage.lead} rest={t.privacyPage.rest} className="mt-14 text-[clamp(30px,8.4vw,38px)]" />
           <Folder className="mt-8" label="[ P ]" meta={t.common.privacy} clip={false}>
             <div className="mt-6 space-y-6">
               {t.privacyPage.sections.map(([title, body]) => (
                 <section key={title}>
-                  <h2 className="text-[18px] font-semibold">{title}</h2>
-                  <p className="mt-1 text-[15.5px] leading-relaxed text-tinta/90">{body}</p>
+                  <h2 className="text-[16px] font-semibold">{title}</h2>
+                  <p className="mt-1 text-[14.5px] leading-relaxed text-tinta/90">{body}</p>
                 </section>
               ))}
             </div>

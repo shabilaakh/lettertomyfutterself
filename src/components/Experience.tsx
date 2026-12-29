@@ -8,11 +8,13 @@ import { downloadBlob } from "@/lib/download";
 import { QUESTIONS, firstUnanswered, reflect } from "@/lib/engine";
 import { DICTS } from "@/lib/i18n";
 import { buildIcs } from "@/lib/ics";
+import { sendLead, type Lead } from "@/lib/lead";
 import { buildLetter } from "@/lib/letter";
+import { IS_DRAFT } from "@/lib/config";
 import { clearSession, loadSession, newSession, saveSession, type Session, type Step } from "@/lib/session";
 import { ArchiveGround } from "./archive/parts";
 import { Confirm, DraftStrip, Utility } from "./chrome";
-import { Card, Done, Downloads, EditLetter, Landing, Letter, Opening, Processing, Question, Result } from "./screens";
+import { Card, Done, EditLetter, Landing, Letter, Opening, Processing, Question, Result, Teaser, Unlock } from "./screens";
 
 type View = "landing" | "processing" | "done" | Step;
 type Place = { view: View; question: number };
@@ -73,7 +75,11 @@ function App() {
   const allowed = (place: Place): Place => {
     const gap = firstUnanswered(live.current.session.answers);
     const free = place.view === "landing" || place.view === "opening" || place.view === "question";
-    return free || gap === -1 ? place : { view: "question", question: gap };
+    if (!free && gap !== -1) return { view: "question", question: gap };
+    const { unlocked } = live.current.session;
+    if (!unlocked && (place.view === "edit" || place.view === "card" || place.view === "done")) return { ...place, view: "letter" };
+    if (unlocked && place.view === "unlock") return { ...place, view: "letter" };
+    return place;
   };
 
   const go = (view: View, question = live.current.session.question) => {
@@ -112,7 +118,8 @@ function App() {
   const begin = () => {
     cards.current.clear();
     setGotLetter(false);
-    commit(newSession(live.current.session.lang), true);
+    // A second letter on the same visit does not ask for the same details again.
+    commit({ ...newSession(live.current.session.lang), unlocked: live.current.session.unlocked }, true);
     track("reflection_started");
     go("opening", 0);
   };
@@ -189,6 +196,19 @@ function App() {
     }
   };
 
+  const [draftLead, setDraftLead] = useState(false);
+  const unlock = async (lead: Lead) => {
+    const result = await sendLead(lead);
+    // Only a draft build may continue without the Sheet, and it says so on the next screen.
+    const pass = result === "ok" || (IS_DRAFT && result === "not_configured");
+    if (!pass) return result;
+    setDraftLead(result !== "ok");
+    if (result === "ok") track("letter_unlocked");
+    update({ unlocked: true });
+    if (live.current.view === "unlock") go("letter");
+    return "ok" as const;
+  };
+
   const message = cardFailed ? t.card.failed : status ? t.status[status] : "";
   const q = session.question;
   const empty = !letter.trim();
@@ -242,8 +262,22 @@ function App() {
           />
         )}
         {view === "result" && <Result t={t} themes={reflect(session.answers)} onBack={() => go("question", QUESTIONS.length - 1)} onNext={() => go("letter")} />}
-        {view === "letter" && (
-          <Letter t={t} letter={letter} stale={stale} status={message} onBack={() => go("result")} onEdit={() => go("edit")} onReset={() => setAsk("reset")} onDownload={downloadLetter} onNext={() => go("card")} />
+        {view === "letter" && !session.unlocked && <Teaser t={t} letter={letter} onBack={() => go("result")} onUnlock={() => go("unlock")} />}
+        {view === "unlock" && <Unlock t={t} lang={session.lang} onBack={() => go("letter")} onSend={unlock} />}
+        {view === "letter" && session.unlocked && (
+          <Letter
+            t={t}
+            letter={letter}
+            stale={stale}
+            status={message}
+            notice={draftLead ? t.status.draftLead : undefined}
+            onBack={() => go("result")}
+            onEdit={() => go("edit")}
+            onReset={() => setAsk("reset")}
+            onDownload={downloadLetter}
+            onRemind={remind}
+            onNext={() => go("card")}
+          />
         )}
         {view === "edit" && (
           <EditLetter
@@ -261,10 +295,7 @@ function App() {
           />
         )}
         {view === "card" && (
-          <Card t={t} kind={session.card} onKind={(card) => update({ card })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onBack={() => go("letter")} onNext={() => go("downloads")} />
-        )}
-        {view === "downloads" && (
-          <Downloads t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} onRemind={remind} onBack={() => go("card")} onFinish={() => setAsk("finish")} />
+          <Card t={t} kind={session.card} onKind={(card) => update({ card })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onBack={() => go("letter")} onNext={() => setAsk("finish")} />
         )}
         {view === "done" && <Done t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} onRemind={remind} onAgain={begin} />}
         {view !== "processing" && <Utility lang={session.lang} onLang={(lang) => update({ lang })} onClear={active ? () => setAsk("clear") : undefined} t={t} />}

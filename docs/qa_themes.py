@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True).new_page(); pg.goto(BASE)
     for theme, a in CASES.items():
         for l, t in D.items():
-            s = dict(version=1, lang=l, step="result", question=11, answers=dict(zip(Q, a.split())), createdAt="2026-12-30T03:00:00Z", card="share")
+            s = dict(version=1, lang=l, step="result", question=11, answers=dict(zip(Q, a.split())), createdAt="2026-12-30T03:00:00Z", card="share", unlocked=True)
             pg.evaluate("s=>localStorage.setItem('relax.reflection.v1',JSON.stringify(s))", s); pg.reload()
             btn = lambda n: pg.get_by_role("button", name=n, exact=True)
             btn(t["landing"]["resume"]).click(); got = pg.get_by_role("heading", level=2).first.inner_text()

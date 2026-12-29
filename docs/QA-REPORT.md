@@ -8,7 +8,8 @@ Production build, Chrome through Playwright: 390 (ID), 360 (EN), 820 (ID), 1280 
 | Session | Resume at the same question, edits survive reload, start-new confirmation, clear data, damaged session | Pass |
 | Language | Switching keeps answers; an edited letter is not changed | Pass |
 | Engine | All 8 themes reached as dominant, same result in both languages | Pass |
-| Letter | Free text exact, blank answer skipped, special characters and emoji | Pass |
+| Unlock step | Required fields, failed save stays locked, only contact details sent, nothing kept in the browser | Pass (simulated Sheet) |
+| Letter | Preview hides the rest; free text exact, blank answer skipped, special characters and emoji | Pass |
 | DOCX | Final edits included; all other template parts byte-identical | Pass |
 | PNG | 1080 × 1920; all 8 themes, both cards, both languages generated | Pass |
 | ICS | 1 January 2028, 09:00 Asia/Jakarta, selected language | Pass (file content) |
@@ -17,6 +18,7 @@ Production build, Chrome through Playwright: 390 (ID), 360 (EN), 820 (ID), 1280 
 
 ## Not tested yet
 
+- Saving to the real Google Sheet: the Apps Script is not deployed yet.
 - Safari and real phones: downloads, share sheet, Instagram in-app browser.
 - Opening the letter in Microsoft Word and Google Docs. LibreOffice opens it and shows the text, but does not draw the letterhead artwork, and it does the same with the untouched template.
 - Importing the calendar file into Google Calendar, Apple Calendar and Outlook.

@@ -3,10 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Mark from "@/components/Mark";
 import type { CardKind } from "@/lib/card";
-import { DESCRIPTOR, INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/config";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/config";
 import { QUESTIONS, type QuestionId, type Scored } from "@/lib/engine";
 import { DICTS, fill, type Dict, type Lang } from "@/lib/i18n";
-import { ABar, AButton, AHeading, AScreen, Folder, Glass, GoldArrow, InkPostmark, MetaRow } from "./archive/parts";
+import { cleanEmail, cleanPhone, type Lead, type LeadResult } from "@/lib/lead";
+import { ABar, AButton, AHeading, AScreen, Folder, Glass, GoldArrow, InkPostmark, Logos } from "./archive/parts";
 
 const TOTAL = QUESTIONS.length;
 
@@ -26,17 +27,17 @@ export function Landing({ t, lang, onLang, hasSession, notice, onStart, onResume
   t: Dict; lang: Lang; onLang: (l: Lang) => void; hasSession: boolean; notice: string; onStart: () => void; onResume: () => void; onFresh: () => void;
 }) {
   return (
-    <AScreen className="pb-4">
-      <MetaRow folio="01" />
-      <AHeading stack lead={t.landing.lead} rest={t.landing.rest} className="mt-14 text-[clamp(38px,11.5vw,72px)]" />
-      <p className="mt-5 font-serif text-[22px] leading-snug text-light-champagne italic">{t.landing.sub}</p>
+    <AScreen className="pb-8">
+      <Logos />
+      <AHeading stack lead={t.landing.lead} rest={t.landing.rest} className="mt-14 text-[clamp(34px,9.6vw,46px)]" />
+      <p className="mt-3 font-serif text-[18px] leading-snug text-light-champagne italic">{t.landing.sub}</p>
 
-      <Folder className="mt-9" label="[ 01 ]" meta={t.landing.file}>
-        <fieldset className="mt-7 mr-6 max-w-[300px]">
-          <legend className="text-[15px] text-tinta/85">{t.landing.choose}</legend>
+      <Folder className="mt-10" label="[ 01 ]" meta={t.landing.file}>
+        <fieldset className="mt-6 max-w-[210px] sm:max-w-[250px]">
+          <legend className="text-[14px] text-tinta/85">{t.landing.choose}</legend>
           <div className="mt-3 flex flex-col gap-2">
             {(["id", "en"] as const).map((l) => (
-              <label key={l} lang={l} className="flex min-h-12 cursor-pointer items-center justify-between rounded-2xl border border-tinta/25 px-4 text-[15px] font-semibold transition has-checked:border-tinta has-checked:bg-tinta has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-tinta">
+              <label key={l} lang={l} className="flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-tinta/25 px-4 text-[14px] font-semibold transition has-checked:border-tinta has-checked:bg-tinta has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-tinta">
                 <input type="radio" name="lang" className="sr-only" checked={lang === l} onChange={() => onLang(l)} />
                 {DICTS[l].meta.name}
                 {lang === l && <Check />}
@@ -44,8 +45,8 @@ export function Landing({ t, lang, onLang, hasSession, notice, onStart, onResume
             ))}
           </div>
         </fieldset>
-        <div aria-hidden className="h-24" />
-        <InkPostmark className="right-4 bottom-1 rotate-[-12deg] opacity-90" />
+        <div aria-hidden className="h-24 sm:h-2" />
+        <InkPostmark className="right-6 bottom-4 rotate-[-12deg] opacity-90" />
       </Folder>
 
       <div className="mt-auto flex flex-col gap-3 pt-10">
@@ -77,18 +78,18 @@ function Check() {
 export function Opening({ t, onBack, onNext }: { t: Dict; onBack: () => void; onNext: () => void }) {
   const c = t.opening;
   return (
-    <AScreen className="pb-6">
+    <AScreen className="pb-8">
       <Bar t={t} onBack={onBack} n={0} />
-      <AHeading stack lead={c.lead} rest={c.rest} className="mt-8 text-[clamp(36px,10.5vw,56px)]" />
-      <p className="mt-5 font-serif text-[21px] leading-snug text-light-champagne italic">{c.intro}</p>
+      <AHeading stack lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(30px,8.4vw,38px)]" />
+      <p className="mt-4 font-serif text-[18px] leading-snug text-light-champagne italic">{c.intro}</p>
       <Folder className="mt-8" label="[ 02 ]" meta={t.landing.file} clip={false}>
-        <div className="mt-5 space-y-3 text-[16px] leading-relaxed text-tinta/90">
+        <div className="mt-5 space-y-3 text-[15px] leading-relaxed text-tinta/90">
           {c.body.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
       </Folder>
-      <p className="mt-6 text-[13.5px] leading-relaxed text-ivory/80">{t.privacyNotice}</p>
+      <p className="mt-6 text-[13px] leading-relaxed text-ivory/80">{t.privacyNotice}</p>
       <div className="mt-auto pt-8">
         <GoldArrow label={c.cta} onClick={onNext} />
       </div>
@@ -106,28 +107,28 @@ export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
   const showMissing = missing && !value;
   const next = () => (q.kind === "choice" && !value ? setMissing(true) : onNext());
   return (
-    <AScreen className="pb-4">
+    <AScreen className="pb-8">
       <Bar t={t} onBack={onBack} n={index + 1} />
-      <p className="mt-7 text-[11px] font-semibold tracking-[0.14em] text-ivory/70 uppercase">{fill(t.common.stage, { n: q.stage + 1 })}</p>
-      <AHeading lead={stage.lead} rest={stage.rest} className="mt-2 text-[clamp(34px,10vw,44px)]" />
-      <p className="mt-2 text-[15px] text-ivory/70">{stage.desc}</p>
+      <p className="mt-10 text-[11px] font-semibold tracking-[0.14em] text-ivory/70 uppercase">{fill(t.common.stage, { n: q.stage + 1 })}</p>
+      <AHeading lead={stage.lead} rest={stage.rest} className="mt-2 text-[clamp(27px,7.6vw,32px)]" />
+      <p className="mt-1.5 text-[14px] text-ivory/70">{stage.desc}</p>
 
       {q.kind === "choice" ? (
         <fieldset className="mt-8" aria-describedby={showMissing ? "missing" : undefined}>
-          <legend className="font-serif text-[23px] leading-snug text-ivory">{copy.text}</legend>
+          <legend className="font-serif text-[19px] leading-snug text-ivory">{copy.text}</legend>
           <div className="mt-5 flex flex-col gap-2.5">
             {Object.entries(copy.options!).map(([id, o], i) => {
               const active = value === id;
               return (
                 <label
                   key={id}
-                  className={`flex min-h-15 cursor-pointer items-center gap-4 rounded-[22px] px-5 py-3.5 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ivory ${
+                  className={`flex min-h-13 cursor-pointer items-center gap-4 rounded-2xl px-5 py-3 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ivory ${
                     active ? "border border-gold/70 bg-[#120A26] text-ivory shadow-[0_18px_30px_-18px_rgba(0,0,0,0.95)]" : "ar-glass text-ivory/90 hover:bg-white/10"
                   }`}
                 >
                   <input type="radio" name={q.id} className="sr-only" checked={active} onChange={() => onChange(id)} />
-                  <span aria-hidden className={`text-[13px] font-semibold tabular-nums ${active ? "text-gold" : "text-ivory/65"}`}>0{i + 1}</span>
-                  <span className="flex-1 text-[16px] leading-snug">{o.label}</span>
+                  <span aria-hidden className={`text-[12px] font-semibold tabular-nums ${active ? "text-gold" : "text-ivory/65"}`}>0{i + 1}</span>
+                  <span className="flex-1 text-[14.5px] leading-snug">{o.label}</span>
                   {active && <Check />}
                 </label>
               );
@@ -136,11 +137,11 @@ export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
         </fieldset>
       ) : (
         <div className="mt-8">
-          <label htmlFor={q.id} className="block font-serif text-[23px] leading-snug text-ivory">
+          <label htmlFor={q.id} className="block font-serif text-[19px] leading-snug text-ivory">
             {copy.text}
           </label>
           <Folder className="mt-6" label={`[ ${String(index + 1).padStart(2, "0")} ]`} meta={t.common.optional} clip={false}>
-            <div className="ar-sheet mt-4 rounded-[6px] px-4 pt-4 pb-3">
+            <div className="ar-sheet mt-4 rounded-[6px] px-5 pt-5 pb-4">
               <Ruled id={q.id} value={value} onChange={onChange} max={q.max} placeholder={copy.placeholder} min={index === 2 ? 102 : 204} />
               <p className="mt-2 text-right text-[12px] font-semibold tracking-[0.06em] text-tinta/70 tabular-nums">
                 {value.length} / {q.max}
@@ -150,7 +151,7 @@ export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
         </div>
       )}
 
-      <div className="sticky bottom-0 -mx-6 mt-auto bg-gradient-to-t from-[#1B0F36] via-[#1B0F36] to-transparent px-6 pt-9 pb-3">
+      <div className="sticky bottom-0 -mx-8 mt-auto bg-gradient-to-t from-[#1B0F36] via-[#1B0F36] to-transparent px-8 pt-9 pb-3">
         {showMissing && (
           <p id="missing" role="alert" className="mb-3 rounded-2xl border border-gold/50 bg-[#120A26] px-4 py-3 text-[14px] leading-snug text-light-champagne">
             {t.common.required}
@@ -193,7 +194,7 @@ function Ruled({ id, value, onChange, max, placeholder, min }: { id: string; val
       maxLength={max}
       placeholder={placeholder}
       autoComplete="off"
-      className="ar-ruled block w-full resize-none overflow-hidden bg-transparent text-[17px] text-tinta placeholder:text-tinta/60 focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-royal-purple/60"
+      className="ar-ruled block w-full resize-none overflow-hidden bg-transparent text-[16px] text-tinta placeholder:text-tinta/60 focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-royal-purple/60"
     />
   );
 }
@@ -210,8 +211,8 @@ export function Processing({ t, onDone }: { t: Dict; onDone: () => void }) {
   return (
     <AScreen className="justify-center pb-24">
       <Mark className="h-12 self-start bg-gold" />
-      <AHeading lead={t.processing.lead} rest={t.processing.rest} className="mt-8 text-[44px]" />
-      <p className="mt-4 text-[16px] leading-relaxed text-ivory/85" role="status">
+      <AHeading lead={t.processing.lead} rest={t.processing.rest} className="mt-7 text-[32px]" />
+      <p className="mt-3 text-[15px] leading-relaxed text-ivory/85" role="status">
         {t.processing.body}
       </p>
     </AScreen>
@@ -223,16 +224,16 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
   const [main, ...also] = themes;
   const answer = (question: QuestionId, id: string) => (t.questions[question] as { options: Record<string, { label: string }> }).options[id].label;
   return (
-    <AScreen className="pb-6">
+    <AScreen className="pb-8">
       <Bar t={t} onBack={onBack} />
-      <AHeading lead={c.lead} rest={c.rest} className="mt-7 text-[clamp(40px,12vw,56px)]" />
-      <p className="mt-3 text-[16px] leading-relaxed text-ivory/85">{c.intro}</p>
+      <AHeading lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(30px,8.4vw,38px)]" />
+      <p className="mt-3 text-[15px] leading-relaxed text-ivory/85">{c.intro}</p>
 
       <Folder className="mt-8" label="[ 01 ]" meta={c.main} clip={false}>
-        <h2 className="mt-6 text-[30px] leading-[1.08] font-semibold tracking-[-0.02em]">{t.themes[main.id].title}</h2>
-        <p className="mt-3 text-[16px] leading-relaxed text-tinta/90">{t.themes[main.id].body}</p>
+        <h2 className="mt-5 text-[24px] leading-[1.15] font-semibold tracking-[-0.02em]">{t.themes[main.id].title}</h2>
+        <p className="mt-3 text-[15px] leading-relaxed text-tinta/90">{t.themes[main.id].body}</p>
         <p className="mt-5 text-[13px] font-semibold text-tinta/80">{c.from}</p>
-        <ul className="mt-1.5 space-y-1 font-serif text-[16px] leading-snug text-deep-purple italic">
+        <ul className="mt-1.5 space-y-1 font-serif text-[15px] leading-snug text-deep-purple italic">
           {main.from.slice(0, 3).map((f) => (
             <li key={f.question}>{answer(f.question, f.answer)}</li>
           ))}
@@ -240,13 +241,13 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
       </Folder>
 
       {also.length > 0 && (
-        <Glass className="mt-4 p-6">
+        <Glass className="mt-5 p-7">
           <p className="text-[13px] font-semibold text-ivory/75">{c.also}</p>
           <div className="mt-3 space-y-5">
             {also.map((s) => (
               <div key={s.id}>
-                <h2 className="text-[20px] leading-snug font-semibold">{t.themes[s.id].title}</h2>
-                <p className="mt-1 text-[15px] leading-relaxed text-ivory/85">{t.themes[s.id].body}</p>
+                <h2 className="text-[17px] leading-snug font-semibold">{t.themes[s.id].title}</h2>
+                <p className="mt-1 text-[14px] leading-relaxed text-ivory/85">{t.themes[s.id].body}</p>
               </div>
             ))}
           </div>
@@ -254,10 +255,10 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
       )}
 
       <section className="mt-10">
-        <h2 className="text-[24px] font-semibold tracking-[-0.02em]">{c.stepTitle}</h2>
-        <p className="mt-2 font-serif text-[22px] leading-snug text-light-champagne italic">{t.themes[main.id].action}</p>
+        <h2 className="text-[19px] font-semibold tracking-[-0.01em]">{c.stepTitle}</h2>
+        <p className="mt-2 font-serif text-[18px] leading-snug text-light-champagne italic">{t.themes[main.id].action}</p>
       </section>
-      <p className="mt-8 text-[13.5px] leading-relaxed text-ivory/75">{c.note}</p>
+      <p className="mt-8 text-[13px] leading-relaxed text-ivory/75">{c.note}</p>
       <div className="mt-auto pt-8">
         <GoldArrow label={c.cta} onClick={onNext} />
       </div>
@@ -265,36 +266,205 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
   );
 }
 
-export function Letter({ t, letter, stale, status, onBack, onEdit, onReset, onDownload, onNext }: {
-  t: Dict; letter: string; stale: boolean; status: string; onBack: () => void; onEdit: () => void; onReset: () => void; onDownload: () => void; onNext: () => void;
+function Sheet({ t, children }: { t: Dict; children: React.ReactNode }) {
+  return (
+    <article className="ar-sheet relative mt-5 rounded-[6px] px-6 pt-6 pb-7">
+      <div className="space-y-4 text-[15px] leading-[1.75] break-words whitespace-pre-wrap text-tinta">{children}</div>
+      <p className="mt-7 text-right text-[11.5px] font-semibold text-tinta/75">{t.letter.date}</p>
+    </article>
+  );
+}
+
+const paragraphs = (letter: string) => letter.trim().split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>);
+
+/** The participant's own opening paragraphs; the rest is not on the page until the contact step is done. */
+export function Teaser({ t, letter, onBack, onUnlock }: { t: Dict; letter: string; onBack: () => void; onUnlock: () => void }) {
+  const c = t.letter;
+  const cut = letter.trim().split(/\n{2,}/).slice(0, 4).join("\n\n");
+  return (
+    <AScreen className="pb-8">
+      <Bar t={t} onBack={onBack} />
+      <AHeading lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(28px,7.8vw,34px)]" />
+      <p className="mt-3 text-[15px] leading-relaxed text-ivory/85">{c.teaserIntro}</p>
+      <Folder className="mt-8" label="[ 02 ]" meta={c.file} clip={false}>
+        <div className="ar-sheet relative mt-5 overflow-hidden rounded-[6px] px-6 pt-6">
+          <div className="space-y-4 text-[15px] leading-[1.75] break-words whitespace-pre-wrap text-tinta [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]">{paragraphs(cut)}</div>
+          <p className="py-5 text-center text-[13px] font-semibold text-tinta/80">{c.more}</p>
+        </div>
+      </Folder>
+      <div className="mt-auto pt-9">
+        <GoldArrow label={c.unlock} onClick={onUnlock} />
+      </div>
+    </AScreen>
+  );
+}
+
+/** Email, phone number and Instagram step. Following cannot be checked by a website, so it is self-declared. */
+export function Unlock({ t, lang, onBack, onSend }: { t: Dict; lang: Lang; onBack: () => void; onSend: (lead: Lead) => Promise<LeadResult> }) {
+  const c = t.unlock;
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [followed, setFollowed] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const errors = {
+    email: tried && !cleanEmail(email) ? c.errEmail : "",
+    phone: tried && !cleanPhone(phone) ? c.errPhone : "",
+    followed: tried && !followed ? c.errFollow : "",
+    consent: tried && !consent ? c.errConsent : "",
+  };
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const lead = { email: cleanEmail(email), phone: cleanPhone(phone) };
+    setTried(true);
+    setFailed(false);
+    if (!lead.email || !lead.phone || !followed || !consent) {
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
+    setBusy(true);
+    const result = await onSend({ email: lead.email, phone: lead.phone, marketing, lang });
+    setBusy(false);
+    setFailed(result !== "ok");
+  };
+  return (
+    <AScreen className="pb-8">
+      <Bar t={t} onBack={onBack} />
+      <AHeading lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(28px,7.8vw,34px)]" />
+      <p className="mt-3 text-[15px] leading-relaxed text-ivory/85">{c.intro}</p>
+      <form noValidate onSubmit={submit} className="mt-8 flex flex-1 flex-col">
+        <Folder label="[ 03 ]" meta={t.landing.lead + " " + t.landing.rest} clip={false}>
+          <div className="mt-6 space-y-5">
+            <Field id="email" label={c.email} hint={c.emailHint} type="email" autoComplete="email" value={email} onChange={setEmail} error={errors.email} />
+            <Field id="phone" label={c.phone} hint={c.phoneHint} type="tel" autoComplete="tel" value={phone} onChange={setPhone} error={errors.phone} />
+            <div className="border-t border-tinta/15 pt-5">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2.5 rounded-2xl bg-tinta px-5 text-[14px] font-semibold text-ivory hover:bg-deep-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                  <rect x="2" y="2" width="14" height="14" rx="4" />
+                  <circle cx="9" cy="9" r="3.2" />
+                  <circle cx="13" cy="5" r=".6" fill="currentColor" />
+                </svg>
+                {c.follow}
+              </a>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-tinta/80">{c.followNote}</p>
+              <Tick id="followed" label={c.followed} checked={followed} onChange={setFollowed} error={errors.followed} />
+            </div>
+            <div className="border-t border-tinta/15 pt-2">
+              <Tick id="consent" label={c.consent} checked={consent} onChange={setConsent} error={errors.consent} />
+              <Tick id="marketing" label={c.marketing} checked={marketing} onChange={setMarketing} />
+            </div>
+          </div>
+        </Folder>
+        <p className="mt-5 text-[13px] leading-relaxed text-ivory/80">{c.note}</p>
+        <div className="mt-auto pt-8">
+          {failed && (
+            <p role="alert" className="mb-3 rounded-2xl border border-gold/50 bg-[#120A26] px-4 py-3 text-[13.5px] leading-snug text-light-champagne">
+              {c.errSend}
+            </p>
+          )}
+          <AButton type="submit" disabled={busy}>
+            {busy ? c.sending : c.submit}
+          </AButton>
+        </div>
+      </form>
+    </AScreen>
+  );
+}
+
+function Problem({ id, children }: { id: string; children: string }) {
+  return children ? (
+    <p id={id} className="mt-1.5 text-[13px] leading-snug font-semibold text-[#8C1D40]">
+      {children}
+    </p>
+  ) : null;
+}
+
+function Field({ id, label, hint, type, autoComplete, value, onChange, error }: {
+  id: string; label: string; hint: string; type: string; autoComplete: string; value: string; onChange: (v: string) => void; error: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-[13.5px] font-semibold text-tinta">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        type={type}
+        autoComplete={autoComplete}
+        maxLength={254}
+        placeholder={hint}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className="ar-sheet mt-1.5 block min-h-12 w-full rounded-xl border border-tinta/25 px-4 text-[16px] text-tinta placeholder:text-tinta/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-royal-purple aria-invalid:border-[#8C1D40]"
+      />
+      <Problem id={`${id}-error`}>{error}</Problem>
+    </div>
+  );
+}
+
+function Tick({ id, label, checked, onChange, error = "" }: { id: string; label: string; checked: boolean; onChange: (v: boolean) => void; error?: string }) {
+  return (
+    <div>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-[13.5px] leading-snug text-tinta">
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="mt-px h-5 w-5 shrink-0 accent-[#34225E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal-purple"
+        />
+        <span>{label}</span>
+      </label>
+      <Problem id={`${id}-error`}>{error}</Problem>
+    </div>
+  );
+}
+
+/** Full letter, its download, and the reminder. */
+export function Letter({ t, letter, stale, status, notice, onBack, onEdit, onReset, onDownload, onRemind, onNext }: {
+  t: Dict; letter: string; stale: boolean; status: string; notice?: string; onBack: () => void; onEdit: () => void; onReset: () => void; onDownload: () => void; onRemind: () => void; onNext: () => void;
 }) {
   const c = t.letter;
   const empty = !letter.trim();
   return (
-    <AScreen className="pb-6">
+    <AScreen className="pb-8">
       <Bar t={t} onBack={onBack} />
-      <AHeading lead={c.lead} rest={c.rest} className="mt-7 text-[clamp(32px,9.5vw,44px)]" />
-      <p className="mt-3 text-[16px] leading-relaxed text-ivory/85">{c.intro}</p>
-      <Folder className="mt-7" label="[ 02 ]" meta={c.file}>
-        <article className="ar-sheet relative mt-4 rounded-[6px] pt-5 pr-9 pb-6 pl-5">
-          <div className="space-y-4 text-[16.5px] leading-[1.7] break-words whitespace-pre-wrap text-tinta">
-            {empty ? <p className="text-tinta/75">{c.empty}</p> : letter.trim().split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
-          </div>
-          <p className="mt-7 text-right text-[12px] font-semibold text-tinta/75">{c.date}</p>
-        </article>
+      <AHeading lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(28px,7.8vw,34px)]" />
+      <p className="mt-3 text-[15px] leading-relaxed text-ivory/85">{c.intro}</p>
+      {notice && <p className="mt-4 rounded-2xl border border-gold/50 bg-[#120A26] px-4 py-3 text-[13px] leading-snug text-light-champagne">{notice}</p>}
+      <Folder className="mt-8" label="[ 02 ]" meta={c.file} clip={false}>
+        <Sheet t={t}>{empty ? <p className="text-tinta/75">{c.empty}</p> : paragraphs(letter)}</Sheet>
       </Folder>
       {stale && <Stale t={t} onReset={onReset} />}
-      <div className="mt-7 flex flex-col gap-3">
-        <GoldArrow label={c.next} onClick={onNext} />
-        <div className="grid grid-cols-2 gap-2">
-          <AButton variant="glass" className="px-2" onClick={onEdit}>
-            {c.edit}
-          </AButton>
-          <AButton variant="glass" className="px-2" onClick={onDownload} disabled={empty}>
-            {c.download}
-          </AButton>
-        </div>
+      <div className="mt-6 grid grid-cols-2 gap-2.5">
+        <AButton variant="glass" className="px-2" onClick={onEdit}>
+          {c.edit}
+        </AButton>
+        <AButton className="px-2" onClick={onDownload} disabled={empty}>
+          {c.download}
+        </AButton>
+      </div>
+      <Glass className="mt-8 p-7">
+        <h2 className="text-[19px] font-semibold tracking-[-0.01em]">{t.downloads.remindTitle}</h2>
+        <p className="mt-1.5 mb-5 text-[14px] leading-relaxed text-ivory/85">{t.downloads.remindBody}</p>
+        <AButton variant="glass" onClick={onRemind}>
+          {t.downloads.remind}
+        </AButton>
+      </Glass>
+      <div className="mt-4">
         <Status>{status}</Status>
+      </div>
+      <div className="mt-auto pt-6">
+        <GoldArrow label={c.next} onClick={onNext} />
       </div>
     </AScreen>
   );
@@ -318,10 +488,10 @@ export function EditLetter({ t, letter, edited, saved, onChange, onReset, onBack
   return (
     <AScreen className="pb-0">
       <Bar t={t} onBack={onBack} />
-      <AHeading lead={c.editLead} rest={c.editRest} className="mt-6 text-[clamp(34px,10vw,42px)]" />
-      <p className="mt-3 text-[16px] leading-relaxed text-ivory/85">{c.editIntro}</p>
+      <AHeading lead={c.editLead} rest={c.editRest} className="mt-10 text-[clamp(28px,7.8vw,34px)]" />
+      <p className="mt-3 text-[15px] leading-relaxed text-ivory/85">{c.editIntro}</p>
       <Folder className="mt-7" label="[ 02 ]" meta={c.label} clip={false}>
-        <div className="ar-sheet mt-4 rounded-[6px] px-4 pt-4 pb-5">
+        <div className="ar-sheet mt-4 rounded-[6px] px-5 pt-5 pb-6">
           <label htmlFor="letter" className="sr-only">
             {c.label}
           </label>
@@ -333,7 +503,7 @@ export function EditLetter({ t, letter, edited, saved, onChange, onReset, onBack
           {c.reset}
         </button>
       )}
-      <div className="sticky bottom-0 -mx-6 mt-auto bg-gradient-to-t from-[#1B0F36] via-[#1B0F36] to-transparent px-6 pt-8 pb-3">
+      <div className="sticky bottom-0 -mx-8 mt-auto bg-gradient-to-t from-[#1B0F36] via-[#1B0F36] to-transparent px-8 pt-8 pb-3">
         <AButton onClick={onDone}>{c.done}</AButton>
         <p className="mt-2.5 text-center text-[12px] text-ivory/70">{saved ? t.common.saved : t.status.noStorage}</p>
       </div>
@@ -370,9 +540,9 @@ export function Card({ t, kind, onKind, load, status, onDownload, onShare, onBac
   const ready = shown.key === key && shown.url;
   const failed = shown.key === key && !shown.url;
   return (
-    <AScreen className="pb-6">
+    <AScreen className="pb-8">
       <Bar t={t} onBack={onBack} />
-      <AHeading lead={c.lead} rest={c.rest} className="mt-5 text-center text-[36px]" />
+      <AHeading lead={c.lead} rest={c.rest} className="mt-9 text-center text-[clamp(26px,7.2vw,32px)]" />
       <div className="ar-glass mt-6 grid grid-cols-2 gap-1 rounded-2xl p-1">
         {(["share", "personal"] as const).map((k) => (
           <button
@@ -387,7 +557,7 @@ export function Card({ t, kind, onKind, load, status, onDownload, onShare, onBac
         ))}
       </div>
       <p className="mx-auto mt-4 max-w-[40ch] text-center text-[14px] leading-relaxed text-ivory/85">{c.sub[kind]}</p>
-      <Glass className="mx-auto mt-5 w-[min(76vw,316px)] p-2">
+      <Glass className="mx-auto mt-5 w-[min(64vw,256px)] p-2">
         <div className="relative aspect-[9/16] overflow-hidden rounded-[20px] bg-[#120A26]">
           {ready ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -434,45 +604,16 @@ function DownloadButtons({ t, empty, onLetter, onCard }: { t: Dict; empty: boole
   );
 }
 
-export function Downloads({ t, empty, status, onLetter, onCard, onRemind, onBack, onFinish }: {
-  t: Dict; empty: boolean; status: string; onLetter: () => void; onCard: (k: CardKind) => void; onRemind: () => void; onBack: () => void; onFinish: () => void;
-}) {
-  const c = t.downloads;
-  return (
-    <AScreen className="pb-6">
-      <Bar t={t} onBack={onBack} />
-      <AHeading lead={c.lead} rest={c.rest} className="mt-7 text-[clamp(36px,10.5vw,48px)]" />
-      <p className="mt-3 text-[16px] leading-relaxed text-ivory/85">{c.intro}</p>
-      <Glass className="mt-7 p-5">
-        <DownloadButtons t={t} empty={empty} onLetter={onLetter} onCard={onCard} />
-      </Glass>
-      <Folder className="mt-7" label="[ 03 ]" meta="09.00 WIB" clip={false}>
-        <h2 className="mt-5 text-[32px] leading-none font-semibold tracking-[-0.03em]">{c.remindTitle}</h2>
-        <p className="mt-2.5 mb-5 text-[15px] leading-relaxed text-tinta/85">{c.remindBody}</p>
-        <AButton variant="dark" onClick={onRemind}>
-          {c.remind}
-        </AButton>
-      </Folder>
-      <div className="mt-4">
-        <Status>{status}</Status>
-      </div>
-      <div className="mt-auto pt-5">
-        <GoldArrow label={c.finish} onClick={onFinish} />
-      </div>
-    </AScreen>
-  );
-}
-
 export function Done({ t, empty, status, onLetter, onCard, onRemind, onAgain }: {
   t: Dict; empty: boolean; status: string; onLetter: () => void; onCard: (k: CardKind) => void; onRemind: () => void; onAgain: () => void;
 }) {
   const c = t.done;
   return (
-    <AScreen className="pb-4">
-      <MetaRow folio="04" />
-      <AHeading lead={c.lead} rest={c.rest} className="mt-12 text-[clamp(42px,12.5vw,70px)]" />
-      <p className="mt-5 text-[16px] leading-relaxed text-ivory/90">{c.body}</p>
-      <Glass className="mt-8 p-5">
+    <AScreen className="pb-8">
+      <Logos />
+      <AHeading lead={c.lead} rest={c.rest} className="mt-14 text-[clamp(30px,8.6vw,42px)]" />
+      <p className="mt-4 text-[15px] leading-relaxed text-ivory/90">{c.body}</p>
+      <Glass className="mt-9 p-7">
         <p className="mb-4 text-[14px] leading-relaxed text-ivory/85">{c.last}</p>
         <DownloadButtons t={t} empty={empty} onLetter={onLetter} onCard={onCard} />
         <AButton variant="glass" className="mt-2.5" onClick={onRemind}>
@@ -483,13 +624,6 @@ export function Done({ t, empty, status, onLetter, onCard, onRemind, onAgain }: 
         </div>
       </Glass>
       <div className="mt-auto pt-10">
-        <div className="flex items-center gap-2.5">
-          <Mark className="h-8 bg-ivory" />
-          <span className="text-[13px] tracking-[0.16em] text-ivory" style={{ fontFamily: "var(--font-marcellus), Georgia, serif" }}>
-            RELAX BAITULLAH
-          </span>
-        </div>
-        <p className="mt-2 font-serif text-[16px] text-ivory/85 italic">{DESCRIPTOR}</p>
         <div className="mt-2 flex flex-wrap gap-x-6 text-[13px] text-ivory/85">
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
             {INSTAGRAM_HANDLE}

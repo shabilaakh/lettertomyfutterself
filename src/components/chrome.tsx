@@ -15,7 +15,7 @@ export function DraftStrip({ t }: { t: Dict }) {
 
 export function LanguageToggle({ lang, onLang, t }: { lang: Lang; onLang: (l: Lang) => void; t: Dict }) {
   return (
-    <div role="group" aria-label={t.common.language} className="flex items-center gap-1">
+    <div role="group" aria-label={t.common.language} className="-ml-3 flex items-center">
       {(["id", "en"] as const).map((l) => (
         <button
           key={l}
@@ -36,7 +36,7 @@ export function LanguageToggle({ lang, onLang, t }: { lang: Lang; onLang: (l: La
 /** Quiet utility row at the end of every screen. */
 export function Utility({ lang, onLang, onClear, t }: { lang: Lang; onLang: (l: Lang) => void; onClear?: () => void; t: Dict }) {
   return (
-    <div className="relative mx-auto flex w-full max-w-[640px] flex-wrap items-center justify-between gap-x-4 px-6 pb-[max(env(safe-area-inset-bottom),14px)] text-[13px] text-ivory/80">
+    <div className="relative mx-auto flex w-full max-w-[544px] flex-wrap items-center justify-between gap-x-4 px-8 pb-[max(env(safe-area-inset-bottom),24px)] text-[12.5px] text-ivory/80">
       <LanguageToggle lang={lang} onLang={onLang} t={t} />
       <div className="flex gap-x-5">
         {onClear && (

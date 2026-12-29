@@ -1,4 +1,3 @@
-export const DESCRIPTOR = "A Thoughtful Umrah Travel Companion";
 export const INSTAGRAM_URL = "https://www.instagram.com/relaxbaitullah/";
 export const INSTAGRAM_HANDLE = "@relaxbaitullah";
 

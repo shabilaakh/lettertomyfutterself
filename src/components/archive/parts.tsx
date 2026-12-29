@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Mark from "@/components/Mark";
 
 /*
@@ -27,28 +28,24 @@ export function ArchiveGround({ children }: { children: React.ReactNode }) {
 }
 
 export function AScreen({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`screen-enter relative mx-auto flex w-full max-w-[640px] flex-1 flex-col px-6 ${className}`}>{children}</div>;
+  return <div className={`screen-enter relative mx-auto flex w-full max-w-[544px] flex-1 flex-col px-8 ${className}`}>{children}</div>;
 }
 
-/** Editorial meta row: year, brand, project, folio number. */
-export function MetaRow({ folio }: { folio: string }) {
+/** Campaign logo left, brand logo right: equal visual height, supplied artwork only. */
+export function Logos() {
   return (
-    <div className="grid grid-cols-[auto_1fr_auto] items-start gap-4 pt-6 text-[11px] leading-tight tracking-[0.08em] text-ivory/70 uppercase">
-      <span className="text-[15px] font-semibold tracking-normal text-ivory/85">2026</span>
-      <span>
-        Relax Baitullah
-        <br />A Letter Archive
-      </span>
-      <span className="text-[22px] font-semibold tracking-normal text-ivory/85 tabular-nums">{folio}</span>
-    </div>
+    <header className="flex items-center justify-between gap-6 pt-9 sm:pt-12">
+      <Image src="/brand/before-the-journey.png" alt="Before the Journey" width={900} height={352} priority unoptimized className="h-auto w-[116px] sm:w-[132px]" />
+      <Image src="/brand/relax-white.png" alt="Relax Baitullah, umrah &amp; hajj" width={900} height={428} priority unoptimized className="h-auto w-[92px] sm:w-[104px]" />
+    </header>
   );
 }
 
 export function ABar({ onBack, back, value, max, pill, label }: { onBack?: () => void; back: string; value: number; max: number; pill: string; label: string }) {
   return (
-    <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center pt-2">
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center pt-5 sm:pt-8">
       {onBack ? (
-        <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 min-w-11 items-center justify-self-start gap-1 rounded-full px-2 text-[14px] text-ivory/85 hover:text-ivory focus-visible:outline-2 focus-visible:outline-ivory">
+        <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 min-w-11 items-center justify-self-start gap-1 rounded-full px-2 text-[13px] text-ivory/85 hover:text-ivory focus-visible:outline-2 focus-visible:outline-ivory">
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
             <path d="M16 10H4m5-5-5 5 5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -57,7 +54,7 @@ export function ABar({ onBack, back, value, max, pill, label }: { onBack?: () =>
       ) : (
         <span />
       )}
-      <Mark className="h-7 bg-ivory" label="Relax Baitullah" />
+      <Mark className="h-6 bg-ivory" label="Relax Baitullah" />
       <div className="flex items-center justify-self-end gap-2" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
         <span className="relative block h-[3px] w-10 overflow-hidden rounded-full bg-ivory/15 min-[400px]:w-14">
           <span className="absolute inset-y-0 left-0 rounded-full bg-gold transition-[width] duration-300" style={{ width: `${(value / max) * 100}%` }} />
@@ -71,7 +68,7 @@ export function ABar({ onBack, back, value, max, pill, label }: { onBack?: () =>
 /** Grotesk heading; `lead` is set muted, `rest` bright, `accent` in Newsreader Italic. */
 export function AHeading({ lead, rest, accent, className = "", stack = false }: { lead?: string; rest?: string; accent?: string; className?: string; stack?: boolean }) {
   return (
-    <h1 tabIndex={-1} data-heading className={`outline-none font-sans font-semibold tracking-[-0.025em] leading-[1.02] ${className}`}>
+    <h1 tabIndex={-1} data-heading className={`outline-none font-sans font-semibold tracking-[-0.02em] leading-[1.1] ${className}`}>
       {lead && <span className={`ar-fade ${stack ? "block" : ""}`}>{lead} </span>}
       {rest && <span className="text-ivory">{rest}</span>}
       {accent && <span className="font-serif font-normal tracking-normal italic text-light-champagne"> {accent}</span>}
@@ -90,7 +87,7 @@ export function AButton({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "glass" | "dark" | "ghost" }) {
   const base =
-    "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 text-[15px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 text-[14px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
   const styles = {
     primary: "bg-ivory text-tinta shadow-[0_18px_30px_-18px_rgba(0,0,0,0.9)] hover:bg-white focus-visible:outline-ivory",
     glass: "ar-glass text-ivory hover:bg-white/10 focus-visible:outline-ivory",
@@ -112,7 +109,7 @@ export function GoldArrow({ label, onClick, disabled }: { label: string; onClick
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="ar-glass flex min-h-14 flex-1 items-center rounded-2xl px-5 text-left text-[15px] font-semibold text-ivory transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory disabled:cursor-not-allowed disabled:opacity-40"
+        className="ar-glass flex min-h-13 flex-1 items-center rounded-2xl px-5 text-left text-[14px] font-semibold text-ivory transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory disabled:cursor-not-allowed disabled:opacity-40"
       >
         {label}
       </button>
@@ -122,9 +119,9 @@ export function GoldArrow({ label, onClick, disabled }: { label: string; onClick
         disabled={disabled}
         tabIndex={-1}
         aria-hidden
-        className="flex min-h-14 w-[72px] items-center justify-center rounded-2xl bg-gold text-tinta transition hover:bg-light-champagne disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex min-h-13 w-[64px] items-center justify-center rounded-2xl bg-gold text-tinta transition hover:bg-light-champagne disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <svg width="34" height="16" viewBox="0 0 34 16" fill="none">
+        <svg width="28" height="13" viewBox="0 0 34 16" fill="none">
           <path d="M1 8h31m-7-7 7 7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -134,7 +131,7 @@ export function GoldArrow({ label, onClick, disabled }: { label: string; onClick
 
 export function PaperClip({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden className={`absolute drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)] ${className}`} width="22" height="78" viewBox="0 0 22 78" fill="none">
+    <svg aria-hidden className={`absolute drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)] ${className}`} width="18" height="64" viewBox="0 0 22 78" fill="none">
       <defs>
         <linearGradient id="ar-steel" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#8E8A96" />
@@ -149,7 +146,7 @@ export function PaperClip({ className = "" }: { className?: string }) {
 
 export function BinderClip({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden className={`absolute drop-shadow-[0_4px_3px_rgba(0,0,0,0.45)] ${className}`} width="64" height="44" viewBox="0 0 64 44" fill="none">
+    <svg aria-hidden className={`absolute drop-shadow-[0_4px_3px_rgba(0,0,0,0.45)] ${className}`} width="50" height="34" viewBox="0 0 64 44" fill="none">
       <path d="M4 8 22 22M4 36 22 22" stroke="#C9C5CF" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M4 8h0M4 36h0" stroke="#C9C5CF" strokeWidth="6" strokeLinecap="round" />
       <rect x="22" y="6" width="38" height="32" rx="4" fill="#2A2040" />
@@ -168,7 +165,7 @@ export function BinderClip({ className = "" }: { className?: string }) {
 /** Rubber-stamp postmark in ink colour. */
 export function InkPostmark({ className = "", date = "01 · 01 · 2028" }: { className?: string; date?: string }) {
   return (
-    <svg aria-hidden className={`absolute ${className}`} width="118" height="118" viewBox="0 0 118 118" fill="none">
+    <svg aria-hidden className={`absolute ${className}`} width="96" height="96" viewBox="0 0 118 118" fill="none">
       <g stroke="#34225E" strokeOpacity=".62" fill="none">
         <circle cx="59" cy="59" r="52" strokeWidth="2" />
         <circle cx="59" cy="59" r="36" strokeWidth="1.2" />
@@ -205,8 +202,8 @@ export function Folder({
     <div className={`relative pt-6 ${className}`}>
       {/* tab */}
       <span aria-hidden className="ar-folder absolute top-0 left-0 h-9 w-[44%] rounded-t-[14px]" />
-      <div className="ar-folder relative rounded-[18px] rounded-tl-none px-5 pt-6 pb-6 text-tinta">
-        <div className="flex items-start justify-between text-[10.5px] font-semibold tracking-[0.18em] text-tinta/75 uppercase">
+      <div className="ar-folder relative rounded-[18px] rounded-tl-none px-7 pt-6 pb-7 text-tinta">
+        <div className="flex items-start justify-between text-[10px] font-semibold tracking-[0.16em] text-tinta/75 uppercase">
           <span>{label}</span>
           <span>{meta}</span>
         </div>
@@ -214,7 +211,7 @@ export function Folder({
       </div>
       {clip && (
         <>
-          <PaperClip className="-top-1 left-[50%] rotate-[4deg]" />
+          <PaperClip className="top-0 left-[50%] rotate-[4deg]" />
           <BinderClip className="top-[46%] -right-3" />
         </>
       )}

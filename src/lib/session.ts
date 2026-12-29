@@ -4,7 +4,7 @@ import type { Lang } from "./i18n";
 /** Saved in this browser only, until the participant deletes it or finishes. No expiry. */
 const KEY = "relax.reflection.v1";
 
-export const STEPS = ["opening", "question", "result", "letter", "edit", "card", "downloads"] as const;
+export const STEPS = ["opening", "question", "result", "letter", "unlock", "edit", "card"] as const;
 export type Step = (typeof STEPS)[number];
 export type Result = { id: string; score: number }[];
 
@@ -22,13 +22,15 @@ export type Session = {
   editedLetter: string | null;
   /** Generated text at the moment editing began, to notice later changes in answers or language. */
   editedFrom: string | null;
+  /** True after the contact form was accepted. The email and phone number are never kept here. */
+  unlocked: boolean;
   card: "share" | "personal";
   cardEdition: "tawakkul";
 };
 
 export const newSession = (lang: Lang): Session => ({
   version: 1, lang, step: "opening", question: 0, answers: {}, createdAt: new Date().toISOString(),
-  result: null, generatedLetter: null, editedLetter: null, editedFrom: null, card: "share", cardEdition: "tawakkul",
+  result: null, generatedLetter: null, editedLetter: null, editedFrom: null, unlocked: false, card: "share", cardEdition: "tawakkul",
 });
 
 export type Loaded = { state: "empty" | "found" | "corrupt" | "unavailable"; session: Session | null };
@@ -45,6 +47,8 @@ export function loadSession(): Loaded {
   if (!raw) return { state: "empty", session: null };
   try {
     const s = JSON.parse(raw) as Session;
+    // Sessions saved before the contact step had one more screen.
+    if ((s.step as string) === "downloads") s.step = "card";
     if (s.version !== 1 || !STEPS.includes(s.step) || Number.isNaN(Date.parse(s.createdAt))) throw new Error("bad session");
     const text = (v: unknown) => (typeof v === "string" ? v : null);
     const answers: Answers = {};
@@ -55,7 +59,7 @@ export function loadSession(): Loaded {
         ...newSession(s.lang === "en" ? "en" : "id"),
         step: s.step, createdAt: s.createdAt, answers,
         question: Math.min(Math.max(Number(s.question) || 0, 0), QUESTIONS.length - 1),
-        editedLetter: text(s.editedLetter), editedFrom: text(s.editedFrom),
+        editedLetter: text(s.editedLetter), editedFrom: text(s.editedFrom), unlocked: s.unlocked === true,
         card: s.card === "personal" ? "personal" : "share",
       },
     };

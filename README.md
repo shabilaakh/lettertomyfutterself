@@ -1,6 +1,6 @@
-# Diriku Hari Ini, Diriku yang Akan Datang · Relax Baitullah
+# A Letter to My Future Self · Relax Baitullah
 
-Bilingual (ID/EN) reflection microsite in **Tawakkul Edition**: 4 stages, 12 questions, a rule-based reflection, an editable letter (.docx), two PNG cards and a calendar reminder. Brief: `docs/HANDOVER-v2.md`. Next.js 16, TypeScript, Tailwind 4. No database, login or environment variable is required.
+Bilingual (ID/EN) reflection microsite in **Tawakkul Edition**: 4 stages, 12 questions, a rule-based reflection, an editable letter (.docx), two PNG cards and a calendar reminder. Brief: `docs/HANDOVER.md`. Next.js 16, TypeScript, Tailwind 4. No database or login.
 
 ```bash
 npm install
@@ -8,7 +8,16 @@ npm run dev                  # http://localhost:3000
 npm run build && npm start
 ```
 
-`NEXT_PUBLIC_DRAFT=false` removes the draft strip and allows search indexing.
+| Variable | Effect |
+|---|---|
+| `LEADS_WEBHOOK_URL` | Apps Script web app URL that writes to the Google Sheet. Server only. |
+| `NEXT_PUBLIC_DRAFT` | `false` removes the draft strip and allows search indexing |
+
+Without `LEADS_WEBHOOK_URL`, a draft build lets you through the unlock step and says nothing was saved; a public build keeps the letter locked. **Set it before going public.**
+
+## Google Sheets
+
+Paste `integrations/google-sheets.gs` into the Sheet (Extensions > Apps Script), deploy as a web app (execute as you, access: anyone), and store the `/exec` URL in Vercel. The site posts to `/api/lead`, which validates and forwards only email, phone, language and marketing consent. The same email updates its row.
 
 ## Where things live
 
@@ -31,8 +40,9 @@ Each choice gives 2 points to its main theme and 1 to a theme it also touches. T
 
 - One `localStorage` key, `relax.reflection.v1`, saved on every change, no expiry. It is removed by Clear data, replaced by Start new, and removed when the participant confirms Finish. After Finish, outputs stay in memory until the page closes.
 - An edited letter is never overwritten. If answers or language change later, the participant is told and may rebuild it.
+- Contact details go to the Google Sheet and are never kept in the browser; only an "unlocked" flag is.
 - Letter, cards and calendar file are made on the device. The Content-Security-Policy allows only this site's own origin.
-- Analytics: page views plus five events without properties (`reflection_started`, `reflection_completed`, `letter_downloaded`, `share_card_downloaded`, `personal_card_downloaded`). Custom events need a Vercel plan that includes them.
+- Analytics: page views plus six events without properties (`reflection_started`, `reflection_completed`, `letter_unlocked`, `letter_downloaded`, `share_card_downloaded`, `personal_card_downloaded`). Custom events need a Vercel plan that includes them.
 
 ## Letter template
 
@@ -40,4 +50,4 @@ The template is "Kop Surat Final.docx". Only the document body is filled; header
 
 ## Tests
 
-`python3 docs/qa_flow.py` and `python3 docs/qa_themes.py` against `npx next start -p 3100`. Results: `docs/QA-REPORT.md`.
+`python3 docs/qa_flow.py` and `python3 docs/qa_themes.py` against `LEADS_WEBHOOK_URL=http://localhost:3199 npx next start -p 3100` (the flow test plays the Sheet). Results: `docs/QA-REPORT.md`.

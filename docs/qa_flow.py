@@ -1,5 +1,7 @@
-"""End-to-end QA: python3 docs/qa_flow.py [base_url] [output_dir]. Needs Playwright and Chrome."""
-import json, sys, re, zipfile
+"""End-to-end QA: python3 docs/qa_flow.py [base_url] [output_dir]. Needs Playwright and Chrome.
+Start the site with LEADS_WEBHOOK_URL=http://localhost:3199 first; this script plays the Google Sheet there."""
+import json, sys, re, zipfile, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -8,6 +10,14 @@ OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp/qa"); OUT.mkdir(exist_ok=
 D = {l: json.loads((Path(__file__).parent.parent / f"src/i18n/{l}.json").read_text()) for l in ("id", "en")}
 SECRET = "RAHASIA <xyz> & $& \"kutip\" 🌙"
 fails = []
+leads, sheet_ok = [], [True]
+class Sheet(BaseHTTPRequestHandler):
+    def do_POST(self):
+        d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if sheet_ok[0]: leads.append(d)
+        b = json.dumps({"ok": sheet_ok[0]}).encode(); self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def log_message(self, *a): pass
+threading.Thread(target=HTTPServer(("127.0.0.1", 3199), Sheet).serve_forever, daemon=True).start()
 def check(name, ok):
     print("PASS" if ok else "FAIL", name)
     if not ok: fails.append(name)
@@ -19,7 +29,7 @@ def run(p, lang, w, h, engine="chromium"):
     pg = c.new_page(); reqs, errs = [], []
     pg.on("request", lambda r: reqs.append(r.url + " " + (r.post_data or "")))
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "_vercel" not in (m.text + str(m.location)) else None)
+    pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "_vercel" not in (m.text + str(m.location)) and "/api/lead" not in (m.text + str(m.location)) else None)
     btn = lambda n: pg.get_by_role("button", name=n, exact=True)
     overflow, small = [], set()
     def shot(n):
@@ -54,32 +64,40 @@ def run(p, lang, w, h, engine="chromium"):
         btn(t["common"]["next"]).click()
     shot("05-processing")
     heading(t["result"]["rest"]).wait_for(); shot("06-result")
-    btn(t["result"]["cta"]).click(); body = pg.locator("article").inner_text(); shot("07-letter")
+    btn(t["result"]["cta"]).click(); shot("07-teaser")
+    check(f"{tag} teaser hides the rest", t["letter"]["sign"] not in pg.locator("main").inner_text() and btn(t["letter"]["download"]).count() == 0)
+    u = t["unlock"]; btn(t["letter"]["unlock"]).click(); btn(u["submit"]).click(); check(f"{tag} four form errors", all(pg.get_by_text(u[k]).is_visible() for k in ("errEmail", "errPhone", "errFollow", "errConsent"))); shot("08-unlock-errors")
+    pg.locator("#email").fill("Nama.Uji@Example.com "); pg.locator("#phone").fill("0812-3456-7890"); pg.locator("#followed").check(); pg.locator("#consent").check()
+    sheet_ok[0] = False; btn(u["submit"]).click(); pg.get_by_text(u["errSend"]).wait_for(); check(f"{tag} failed save stays locked and keeps the form", pg.locator("#email").input_value() != ""); sheet_ok[0] = True; shot("09-unlock")
+    n = len(leads); btn(u["submit"]).click(); pg.locator("article").wait_for()
+    check(f"{tag} sheet receives contact only", leads[n:] == [{"email": "nama.uji@example.com", "phone": "+6281234567890", "marketing": False, "lang": lang}])
+    check(f"{tag} contact not kept in browser", "example.com" not in pg.evaluate("JSON.stringify(localStorage)").lower())
+    body = pg.locator("article").inner_text(); shot("10-letter")
     check(f"{tag} free text exact in letter", SECRET in body and "{x}" not in body and "undefined" not in body)
-    btn(t["letter"]["edit"]).click(); ta = pg.locator("#letter"); ta.fill(ta.input_value() + "\n\nTAMBAHAN & <edit>"); shot("08-edit")
+    btn(t["letter"]["edit"]).click(); ta = pg.locator("#letter"); ta.fill(ta.input_value() + "\n\nTAMBAHAN & <edit>"); shot("11-edit")
     pg.reload(); btn(t["landing"]["resume"]).click(); check(f"{tag} edit survives reload", "TAMBAHAN & <edit>" in pg.locator("#letter").input_value())
     btn(t["letter"]["done"]).click()
     btn(o["meta"]["name"]).click(); check(f"{tag} edited letter untouched by language switch", "TAMBAHAN" in pg.locator("article").inner_text() and pg.get_by_text(o["letter"]["stale"]).is_visible()); btn(t["meta"]["name"]).click()
     f = dl(t["letter"]["download"]); z = zipfile.ZipFile(f); x = z.read("word/document.xml").decode(); src = zipfile.ZipFile(Path(__file__).parent.parent / "public/templates/relax-letter-template.docx")
     check(f"{tag} docx has edited letter", "TAMBAHAN &amp; &lt;edit&gt;" in x and "🌙" in x)
     check(f"{tag} docx keeps every other template part", all(z.read(n) == src.read(n) for n in src.namelist() if n != "word/document.xml"))
-    btn(t["letter"]["next"]).click(); pg.locator("img").wait_for(); shot("09-card-share"); a = dl(t["card"]["downloadShare"])
-    btn(t["card"]["tabs"]["personal"]).click(); pg.locator("img").wait_for(); shot("10-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
+    ics = dl(t["downloads"]["remind"]).read_bytes().decode(); btn(t["letter"]["next"]).click(); pg.locator("img[src^=blob]").wait_for(); shot("12-card-share"); a = dl(t["card"]["downloadShare"])
+    btn(t["card"]["tabs"]["personal"]).click(); pg.locator("img[src^=blob]").wait_for(); shot("13-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
     from PIL import Image
     check(f"{tag} cards 1080x1920", Image.open(a).size == Image.open(a2).size == (1080, 1920))
-    btn(t["card"]["next"]).click(); ics = dl(t["downloads"]["remind"]).read_bytes().decode(); shot("11-downloads")
     check(f"{tag} ics", "DTSTART;TZID=Asia/Jakarta:20280101T090000" in ics and t["calendar"]["title"] in ics.replace("\r\n ", ""))
-    btn(t["downloads"]["finish"]).click(); shot("12-finish"); btn(t["common"]["cancel"]).click(); check(f"{tag} cancel keeps data", pg.evaluate("localStorage.length") == 1)
-    btn(t["downloads"]["finish"]).click(); btn(t["downloads"]["finishOk"]).click(); shot("13-done")
+
+    btn(t["card"]["next"]).click(); shot("14-finish"); btn(t["common"]["cancel"]).click(); check(f"{tag} cancel keeps data", pg.evaluate("localStorage.length") == 1)
+    btn(t["card"]["next"]).click(); btn(t["downloads"]["finishOk"]).click(); shot("15-done")
     check(f"{tag} finish clears storage", pg.evaluate("localStorage.length") == 0)
     check(f"{tag} letter still downloadable after finish", b"TAMBAHAN" in zipfile.ZipFile(dl(t["letter"]["download"])).read("word/document.xml"))
     pg.reload(); check(f"{tag} fresh landing after finish", pg.get_by_role("button", name=D["id"]["landing"]["start"]).is_visible())
     # clear data and start-new confirmation
     btn(D["id"]["landing"]["start"]).click(); btn(D["id"]["opening"]["cta"]).click(); pg.reload(); btn(D["id"]["landing"]["fresh"]).click()
-    check(f"{tag} start new asks first", pg.get_by_role("dialog").is_visible()); btn(D["id"]["common"]["cancel"]).click(); shot("14-returning")
+    check(f"{tag} start new asks first", pg.get_by_role("dialog").is_visible()); btn(D["id"]["common"]["cancel"]).click(); shot("16-returning")
     btn(D["id"]["common"]["clear"]).click(); btn(D["id"]["dialogs"]["clearOk"]).click(); check(f"{tag} clear data works", pg.evaluate("localStorage.length") == 0 and btn(D["id"]["landing"]["start"]).is_visible())
     pg.evaluate("localStorage.setItem('relax.reflection.v1','{oops')"); pg.reload(); check(f"{tag} corrupt session message", pg.get_by_text(D["id"]["status"]["corrupt"]).is_visible())
-    pg.goto(BASE + "/privasi#" + lang); shot("15-privacy")
+    pg.goto(BASE + "/privasi#" + lang); shot("17-privacy")
     check(f"{tag} no answers in any request", not any(re.search("RAHASIA|TAMBAHAN|Jawaban", r) for r in reqs))
     check(f"{tag} no third-party requests", all(r.startswith((BASE, "blob:", "data:")) for r in reqs))
     check(f"{tag} no overflow {overflow}", not overflow); check(f"{tag} targets >= 44px {small}", not small); check(f"{tag} no errors {errs[:3]}", not errs)

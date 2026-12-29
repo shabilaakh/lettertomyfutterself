@@ -18,11 +18,11 @@ const hanken = localFont({ variable: "--font-hanken", src: "../fonts/hanken-grot
 
 // Sharing metadata is static: it never contains anything a participant wrote.
 export const metadata: Metadata = {
-  title: "Diriku Hari Ini, Diriku yang Akan Datang · Relax Baitullah",
+  title: "A Letter to My Future Self · Relax Baitullah",
   description: "Percakapan kecil dengan diri sendiri.",
   robots: IS_DRAFT ? { index: false, follow: false } : undefined,
   openGraph: {
-    title: "Diriku Hari Ini, Diriku yang Akan Datang",
+    title: "A Letter to My Future Self",
     description: "Percakapan kecil dengan diri sendiri.",
     siteName: "Relax Baitullah",
     type: "website",
