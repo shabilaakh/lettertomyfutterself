@@ -14,7 +14,7 @@ export const cleanPhone = (v: unknown) => {
   return /^\+62[1-9]\d{7,11}$/.test(s) || /^\+(?!62)[1-9]\d{7,14}$/.test(s) ? s : null;
 };
 
-export type Lead = { email: string; phone: string; marketing: boolean; lang: string };
+export type Lead = { name: string; email: string; phone: string; marketing: boolean; lang: string };
 export type LeadResult = "ok" | "not_configured" | "failed";
 
 export async function sendLead(lead: Lead): Promise<LeadResult> {

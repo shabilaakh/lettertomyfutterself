@@ -13,10 +13,17 @@
     "clear": "Hapus data",
     "saved": "Tersimpan otomatis di browser ini",
     "step": "Pertanyaan {n} dari {total}",
-    "stage": "Tahap {n} dari 4",
+    "stage": "Untuk {name} · {stop}",
     "optional": "Boleh dikosongkan",
     "required": "Pilih satu jawaban yang paling dekat denganmu untuk melanjutkan.",
-    "draft": "Draf uji · belum untuk publik"
+    "draft": "Draf uji · belum untuk publik",
+    "stops": [
+      "Perhentian pertama",
+      "Perhentian kedua",
+      "Perhentian ketiga",
+      "Perhentian terakhir"
+    ],
+    "arrived": "Perjalanan selesai, suratmu siap"
   },
   "landing": {
     "lead": "A Letter to",
@@ -27,7 +34,7 @@
     "start": "Mulai Refleksi",
     "resume": "Lanjutkan Refleksi",
     "fresh": "Mulai Refleksi Baru",
-    "resumeNote": "Refleksi terakhirmu masih tersimpan di browser ini."
+    "resumeNote": "Selamat datang kembali, {name}. Refleksi terakhirmu masih tersimpan di browser ini."
   },
   "opening": {
     "lead": "Sebuah jeda",
@@ -331,13 +338,13 @@
     }
   },
   "processing": {
-    "lead": "Merangkai",
-    "rest": "jawabanmu.",
-    "body": "Sebentar, kami menyusun refleksi dan suratmu di perangkat ini."
+    "lead": "Sebentar, {name}.",
+    "rest": "Kami merangkai jawabanmu.",
+    "body": "Refleksi dan suratmu sedang disusun di perangkat ini."
   },
   "result": {
-    "lead": "Gambaran",
-    "rest": "Dirimu",
+    "lead": "Gambaran Dirimu,",
+    "rest": "{name}",
     "intro": "Dari jawaban yang kamu pilih, inilah yang paling banyak muncul hari ini.",
     "main": "Paling menonjol",
     "also": "Juga hadir",
@@ -401,10 +408,10 @@
     "lead": "Surat untuk Diriku",
     "rest": "di Masa Depan",
     "file": "Surat pribadi",
-    "greeting": "Untuk diriku di masa depan,",
+    "greeting": "Dear {name},",
     "opening": "Aku menulis surat ini pada {date}. Saat kamu membacanya kembali, mungkin ada yang sudah berubah. Aku ingin menitipkan sedikit cerita tentang diriku hari ini.",
     "closing": "Terima kasih sudah kembali membaca surat ini.",
-    "sign": "Dari dirimu, hari ini.",
+    "sign": "Dari {name}, hari ini.",
     "intro": "Surat ini disusun dari jawabanmu. Ubah sesukamu sampai terasa seperti suaramu.",
     "edit": "Edit surat",
     "download": "Unduh Surat",
@@ -420,22 +427,22 @@
     "resetTitle": "Susun ulang surat?",
     "resetBody": "Hasil editanmu akan diganti dengan surat baru dari jawaban dan bahasa yang sedang kamu pilih.",
     "resetOk": "Ya, susun ulang",
-    "stale": "Jawaban atau bahasa sudah berubah sejak surat ini kamu edit. Tulisanmu sengaja tidak kami ubah.",
+    "stale": "Nama, jawaban, atau bahasa sudah berubah sejak surat ini kamu edit. Tulisanmu sengaja tidak kami ubah.",
     "fileName": "Surat-untuk-Diriku-di-Masa-Depan.docx",
-    "teaserIntro": "Ini cuplikan suratmu. Bagian selanjutnya sudah siap.",
+    "teaserIntro": "Ini cuplikan suratmu, {name}. Bagian selanjutnya sudah siap.",
     "unlock": "Lihat lengkap dan unduh",
     "more": "Lanjutan surat terbuka di langkah berikutnya"
   },
   "card": {
-    "lead": "Kartu",
-    "rest": "refleksimu.",
+    "lead": "Kartu refleksi",
+    "rest": "{name}.",
     "tabs": {
       "share": "Share Card",
       "personal": "Personal Reflection Card"
     },
     "sub": {
-      "share": "Untuk Story-mu. Isi surat dan tulisan pribadimu tidak ada di kartu ini.",
-      "personal": "Untuk kamu simpan sendiri. Isi suratmu tidak ada di kartu ini."
+      "share": "Untuk Story-mu. Kartu ini memuat namamu, tetapi tidak memuat isi surat atau tulisan pribadimu.",
+      "personal": "Untuk kamu simpan sendiri. Kartu ini memuat namamu, tetapi tidak memuat isi suratmu."
     },
     "downloadShare": "Unduh Share Card",
     "downloadPersonal": "Unduh Personal Reflection Card",
@@ -449,7 +456,8 @@
     "date": "1 Januari 2028",
     "step": "Satu Langkah Hari Ini",
     "fileShare": "share-card-relax-baitullah.png",
-    "filePersonal": "kartu-refleksi-relax-baitullah.png"
+    "filePersonal": "kartu-refleksi-relax-baitullah.png",
+    "dear": "Dear {name},"
   },
   "downloads": {
     "remindTitle": "1 Januari 2028",
@@ -462,14 +470,16 @@
   },
   "done": {
     "lead": "Sampai bertemu lagi,",
-    "rest": "diriku.",
+    "rest": "{name}.",
     "body": "Refleksimu sudah selesai dan data yang tersimpan sudah dihapus dari browser ini.",
     "last": "Surat dan kartumu masih bisa diunduh selama halaman ini terbuka.",
-    "again": "Mulai Refleksi Baru"
+    "again": "Mulai Refleksi Baru",
+    "social": "Tetap dekat dengan Relax",
+    "socialNote": "Pilih yang paling nyaman untukmu."
   },
   "calendar": {
     "title": "Baca Kembali Surat untuk Diriku",
-    "description": "Luangkan waktu untuk membaca kembali surat yang pernah kamu tulis untuk dirimu sendiri.",
+    "description": "Dear {name}, luangkan waktu untuk membaca kembali surat yang pernah kamu tulis untuk dirimu sendiri.",
     "fileName": "baca-kembali-suratku-2028.ics"
   },
   "dialogs": {
@@ -477,7 +487,7 @@
     "freshBody": "Sesi yang tersimpan, termasuk jawaban dan suratmu, akan diganti dan tidak bisa dikembalikan.",
     "freshOk": "Ya, mulai baru",
     "clearTitle": "Hapus data refleksi?",
-    "clearBody": "Semua jawaban, hasil refleksi, dan surat akan dihapus dari browser ini dan tidak bisa dikembalikan. Email dan nomor HP yang sudah kamu kirim tidak ikut terhapus.",
+    "clearBody": "Semua jawaban, hasil refleksi, dan surat akan dihapus dari browser ini dan tidak bisa dikembalikan. Nama, email, dan nomor HP yang sudah kamu kirim tidak ikut terhapus.",
     "clearOk": "Ya, hapus"
   },
   "status": {
@@ -490,7 +500,7 @@
     "cleared": "Data refleksi sudah dihapus dari browser ini.",
     "noStorage": "Browser ini tidak mengizinkan penyimpanan. Kamu tetap bisa lanjut, tetapi jawaban hilang kalau halaman ditutup.",
     "corrupt": "Sesi sebelumnya tidak bisa dipulihkan. Kamu bisa memulai refleksi baru.",
-    "draftLead": "Mode draf: Google Sheets belum tersambung, jadi email dan nomor HP tadi tidak tersimpan."
+    "draftLead": "Mode draf: Google Sheets belum tersambung, jadi nama, email, dan nomor HP tadi tidak tersimpan."
   },
   "privacyPage": {
     "lead": "Cara refleksimu",
@@ -499,7 +509,7 @@
     "sections": [
       [
         "Tersimpan di perangkatmu",
-        "Jawaban, hasil refleksi, surat, bahasa, dan langkah terakhirmu disimpan di browser ini sampai kamu menghapusnya atau menyelesaikan refleksi."
+        "Nama, jawaban, hasil refleksi, surat, bahasa, dan langkah terakhirmu disimpan di browser ini sampai kamu menghapusnya atau menyelesaikan refleksi."
       ],
       [
         "Tidak dikirim ke server",
@@ -514,14 +524,14 @@
         "Kami hanya menghitung kunjungan, refleksi yang dimulai atau selesai, dan jenis file yang diunduh. Jawaban, tema, dan isi surat tidak ikut tercatat."
       ],
       [
-        "Email dan nomor HP",
-        "Untuk membuka surat lengkap, kamu mengisi email dan nomor HP. Keduanya dikirim ke Relax Baitullah dan disimpan di Google Sheets, bersama waktu pengisian, bahasa, dan pilihan persetujuanmu. Kami hanya mengirim kabar kalau kamu memilihnya. Untuk melihat, mengubah, atau menghapus data ini, hubungi relaxbaitullah@gmail.com."
+        "Nama, email, dan nomor HP",
+        "Untuk membuka surat lengkap, kamu mengisi email dan nomor HP. Keduanya dikirim bersama namamu ke Relax Baitullah dan disimpan di Google Sheets, bersama waktu pengisian, bahasa, dan pilihan persetujuanmu. Kami hanya mengirim kabar kalau kamu memilihnya. Untuk melihat, mengubah, atau menghapus data ini, hubungi relaxbaitullah@gmail.com."
       ]
     ]
   },
   "unlock": {
     "lead": "Satu langkah",
-    "rest": "menuju suratmu.",
+    "rest": "menuju suratmu, {name}.",
     "intro": "Isi email dan nomor HP, lalu ikuti Instagram Relax Baitullah untuk membuka surat lengkapmu.",
     "email": "Email",
     "emailHint": "nama@email.com",
@@ -530,9 +540,9 @@
     "follow": "Ikuti @relaxbaitullah",
     "followNote": "Instagram terbuka di tab baru. Setelah mengikuti, kembali ke halaman ini.",
     "followed": "Aku sudah mengikuti @relaxbaitullah",
-    "consent": "Aku setuju Relax Baitullah menyimpan email dan nomor HP-ku sebagai peserta campaign ini.",
+    "consent": "Aku setuju Relax Baitullah menyimpan nama, email, dan nomor HP-ku sebagai peserta campaign ini.",
     "marketing": "Kirimi aku kabar dan informasi umrah dari Relax Baitullah. (Opsional)",
-    "note": "Hanya email dan nomor HP yang dikirim. Jawaban dan isi suratmu tetap di perangkatmu.",
+    "note": "Hanya nama, email, dan nomor HP yang dikirim. Jawaban dan isi suratmu tetap di perangkatmu.",
     "submit": "Buka suratku",
     "sending": "Menyimpan…",
     "errEmail": "Tulis alamat email yang lengkap, misalnya nama@email.com.",
@@ -540,5 +550,15 @@
     "errFollow": "Ikuti Instagram kami, lalu centang pernyataan ini.",
     "errConsent": "Persetujuan ini diperlukan untuk menyimpan datamu.",
     "errSend": "Datamu belum tersimpan. Periksa koneksi, lalu coba lagi. Suratmu tetap aman di browser ini."
+  },
+  "name": {
+    "lead": "Sebelum mulai,",
+    "rest": "siapa namamu?",
+    "intro": "Surat ini akan ditujukan kepadamu.",
+    "label": "Nama panggilan",
+    "placeholder": "Misalnya, Aisyah",
+    "note": "Namamu tampil di surat, kartu, dan pengingatmu. Pakai nama panggilan kalau lebih nyaman.",
+    "error": "Tulis nama panggilanmu untuk melanjutkan.",
+    "cta": "Lanjut"
   }
 }

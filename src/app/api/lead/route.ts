@@ -1,7 +1,8 @@
+import { cleanName } from "@/lib/i18n";
 import { cleanEmail, cleanPhone } from "@/lib/lead";
 
 /**
- * Passes email, phone and consent to the Google Sheet through its Apps Script web app.
+ * Passes name, email, phone and consent to the Google Sheet through its Apps Script web app.
  * LEADS_WEBHOOK_URL stays on the server. Answers and letters are never accepted here:
  * only the fields named below are read, and nothing is logged.
  */
@@ -19,9 +20,10 @@ export async function POST(req: Request) {
   } catch {
     return fail(400);
   }
+  const name = cleanName(body.name);
   const email = cleanEmail(body.email);
   const phone = cleanPhone(body.phone);
-  if (!email || !phone || body.consent !== true || body.followed !== true) return fail(400);
+  if (!name || !email || !phone || body.consent !== true || body.followed !== true) return fail(400);
 
   const url = process.env.LEADS_WEBHOOK_URL;
   if (!url) return fail(501);
@@ -29,7 +31,7 @@ export async function POST(req: Request) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, phone, marketing: body.marketing === true, lang: body.lang === "en" ? "en" : "id" }),
+      body: JSON.stringify({ name, email, phone, marketing: body.marketing === true, lang: body.lang === "en" ? "en" : "id" }),
       signal: AbortSignal.timeout(15000),
     });
     // Apps Script answers 200 even for its own errors, so the body decides.

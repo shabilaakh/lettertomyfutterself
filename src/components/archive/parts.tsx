@@ -10,17 +10,8 @@ import Mark from "@/components/Mark";
 export function ArchiveGround({ children }: { children: React.ReactNode }) {
   return (
     <section className="ar-ground relative flex flex-1 flex-col overflow-clip bg-[#1B0F36] text-ivory">
-      {/* Two soft rounded-diamond outlines, from the reference boards */}
-      <svg aria-hidden className="pointer-events-none absolute -right-28 top-[38%] w-[460px] opacity-70" viewBox="0 0 460 460" fill="none">
-        <rect x="120" y="60" width="240" height="240" rx="56" transform="rotate(45 240 180)" stroke="url(#ar-edge)" strokeWidth="1.2" />
-        <rect x="190" y="150" width="240" height="240" rx="56" transform="rotate(45 310 270)" stroke="url(#ar-edge)" strokeWidth="1.2" />
-        <defs>
-          <linearGradient id="ar-edge" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#F6F2EE" stopOpacity=".28" />
-            <stop offset="1" stopColor="#F6F2EE" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-      </svg>
+      {/* Relax calligraphy as a barely-there watermark; it stays put while the page scrolls */}
+      <span aria-hidden className="ar-calligraphy pointer-events-none fixed -right-[34vw] bottom-[-6vh] aspect-[1000/957] w-[118vw] sm:-right-24 sm:w-[min(62vw,820px)]" />
       <span aria-hidden className="pointer-events-none absolute -top-40 -left-24 h-[420px] w-[420px] rounded-full bg-[#5B4C84] opacity-35 blur-[110px]" />
       {children}
     </section>
@@ -31,21 +22,21 @@ export function AScreen({ children, className = "" }: { children: React.ReactNod
   return <div className={`screen-enter relative mx-auto flex w-full max-w-[544px] flex-1 flex-col px-8 ${className}`}>{children}</div>;
 }
 
-/** Campaign logo left, brand logo right: equal visual height, supplied artwork only. */
+/** Campaign logo left, brand logo right: equal width, supplied artwork only. */
 export function Logos() {
   return (
     <header className="flex items-center justify-between gap-6 pt-9 sm:pt-12">
-      <Image src="/brand/before-the-journey.png" alt="Before the Journey" width={900} height={352} priority unoptimized className="h-auto w-[116px] sm:w-[132px]" />
-      <Image src="/brand/relax-white.png" alt="Relax Baitullah, umrah &amp; hajj" width={900} height={428} priority unoptimized className="h-auto w-[92px] sm:w-[104px]" />
+      <Image src="/brand/before-the-journey.png" alt="Before the Journey" width={900} height={352} priority unoptimized className="h-auto w-[88px] sm:w-[100px]" />
+      <Image src="/brand/relax-white.png" alt="Relax Baitullah, umrah &amp; hajj" width={900} height={428} priority unoptimized className="h-auto w-[88px] sm:w-[100px]" />
     </header>
   );
 }
 
-export function ABar({ onBack, back, value, max, pill, label }: { onBack?: () => void; back: string; value: number; max: number; pill: string; label: string }) {
+export function ABar({ onBack, back }: { onBack?: () => void; back: string }) {
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center pt-5 sm:pt-8">
+    <div className="flex min-h-11 items-center justify-between pt-5 sm:pt-8">
       {onBack ? (
-        <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 min-w-11 items-center justify-self-start gap-1 rounded-full px-2 text-[13px] text-ivory/85 hover:text-ivory focus-visible:outline-2 focus-visible:outline-ivory">
+        <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 min-w-11 items-center gap-1 rounded-full px-2 text-[13px] text-ivory/85 hover:text-ivory focus-visible:outline-2 focus-visible:outline-ivory">
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
             <path d="M16 10H4m5-5-5 5 5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -54,13 +45,62 @@ export function ABar({ onBack, back, value, max, pill, label }: { onBack?: () =>
       ) : (
         <span />
       )}
-      <Mark className="h-6 bg-ivory" label="Relax Baitullah" />
-      <div className="flex items-center justify-self-end gap-2" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
-        <span className="relative block h-[3px] w-10 overflow-hidden rounded-full bg-ivory/15 min-[400px]:w-14">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-gold transition-[width] duration-300" style={{ width: `${(value / max) * 100}%` }} />
-        </span>
-        <span className="rounded-full bg-ivory px-2 py-0.5 text-[11px] font-semibold text-tinta tabular-nums">{pill}</span>
-      </div>
+      <Mark className="h-7 bg-ivory" label="Relax Baitullah" />
+    </div>
+  );
+}
+
+const STEPS = 12;
+/** The winding road: x and y for any point t between 0 (start) and 1 (the letter). */
+const road = (t: number) => [16 + t * 440, 34 + 15 * Math.sin(t * Math.PI * 4)] as const;
+const trace = (to: number) => {
+  const n = Math.max(2, Math.round(to * 96));
+  return Array.from({ length: n + 1 }, (_, i) => road((i / n) * to).map((v) => v.toFixed(1)).join(" ")).join("L");
+};
+const WHOLE_ROAD = `M${trace(1)}`;
+
+/**
+ * Progress as a journey map: twelve steps on one road, an eight-pointed star at each of the
+ * four stages, and the letter as the destination. `at` is 0 before the first question.
+ */
+export function JourneyMap({ at, arrived = false, label, className = "" }: { at: number; arrived?: boolean; label: string; className?: string }) {
+  const here = arrived ? 1 : Math.max(0, at - 1) / STEPS;
+  return (
+    <div role="progressbar" aria-label="A Letter to My Future Self" aria-valuemin={0} aria-valuemax={STEPS} aria-valuenow={arrived ? STEPS : at} aria-valuetext={label} className={className}>
+      <svg viewBox="0 0 480 68" fill="none" className="block h-auto w-full overflow-visible" aria-hidden>
+        <path d={WHOLE_ROAD} stroke="#F6F2EE" strokeOpacity=".34" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" />
+        {here > 0 && <path d={`M${trace(here)}`} stroke="#CEB498" strokeWidth="2.4" strokeLinecap="round" />}
+        {Array.from({ length: STEPS }, (_, i) => {
+          const [x, y] = road(i / STEPS);
+          const passed = arrived || i < at - 1;
+          const now = !arrived && i === at - 1;
+          const fill = passed || now ? "#CEB498" : "#1B0F36";
+          const stroke = passed || now ? "#CEB498" : "rgba(246,242,238,.6)";
+          const star = i % 3 === 0;
+          const s = now ? 7.5 : 6;
+          return (
+            <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+              {now && <circle r="17" fill="#CEB498" fillOpacity=".2" className="ar-here" />}
+              {star ? (
+                <>
+                  <rect x={-s} y={-s} width={s * 2} height={s * 2} fill={fill} stroke={stroke} strokeWidth="1.6" />
+                  <rect x={-s} y={-s} width={s * 2} height={s * 2} fill={fill} stroke={stroke} strokeWidth="1.6" transform="rotate(45)" />
+                  <rect x={-s + 0.9} y={-s + 0.9} width={s * 2 - 1.8} height={s * 2 - 1.8} fill={fill} />
+                </>
+              ) : (
+                <circle r={now ? 7 : 3.6} fill={fill} stroke={stroke} strokeWidth="1.6" />
+              )}
+              {now && <circle r="2.6" fill="#1B0F36" />}
+            </g>
+          );
+        })}
+        {/* Destination: the letter */}
+        <g transform="translate(456 34)" stroke={arrived ? "#CEB498" : "rgba(246,242,238,.75)"} strokeWidth="1.8" strokeLinejoin="round">
+          {arrived && <circle r="24" fill="#CEB498" fillOpacity=".2" stroke="none" className="ar-here" />}
+          <rect x="-15" y="-10.5" width="30" height="21" rx="3" fill={arrived ? "#CEB498" : "#1B0F36"} />
+          <path d="m-14-8.5 14 10.5 14-10.5" stroke={arrived ? "#1B0F36" : undefined} />
+        </g>
+      </svg>
     </div>
   );
 }
@@ -68,7 +108,7 @@ export function ABar({ onBack, back, value, max, pill, label }: { onBack?: () =>
 /** Grotesk heading; `lead` is set muted, `rest` bright, `accent` in Newsreader Italic. */
 export function AHeading({ lead, rest, accent, className = "", stack = false }: { lead?: string; rest?: string; accent?: string; className?: string; stack?: boolean }) {
   return (
-    <h1 tabIndex={-1} data-heading className={`outline-none font-sans font-semibold tracking-[-0.02em] leading-[1.1] ${className}`}>
+    <h1 tabIndex={-1} data-heading className={`break-words outline-none font-sans font-semibold tracking-[-0.02em] leading-[1.1] ${className}`}>
       {lead && <span className={`ar-fade ${stack ? "block" : ""}`}>{lead} </span>}
       {rest && <span className="text-ivory">{rest}</span>}
       {accent && <span className="font-serif font-normal tracking-normal italic text-light-champagne"> {accent}</span>}

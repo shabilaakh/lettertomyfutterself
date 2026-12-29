@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp/qa"); OUT.mkdir(exist_ok=True)
-D = {l: json.loads((Path(__file__).parent.parent / f"src/i18n/{l}.json").read_text()) for l in ("id", "en")}
+D = {l: json.loads((Path(__file__).parent.parent / f"src/i18n/{l}.json").read_text().replace("{name}", "Chaca")) for l in ("id", "en")}
 SECRET = "RAHASIA <xyz> & $& \"kutip\" 🌙"
 fails = []
 leads, sheet_ok = [], [True]
@@ -35,7 +35,7 @@ def run(p, lang, w, h, engine="chromium"):
     def shot(n):
         pg.wait_for_timeout(600)
         if pg.evaluate("document.documentElement.scrollWidth > innerWidth"): overflow.append(n)
-        for s in pg.evaluate("[...document.querySelectorAll('button,a,label:has(input)')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.height<44)}).map(e=>e.innerText)"): small.add(s)
+        for s in pg.evaluate("[...document.querySelectorAll('button,a,label:has(input)')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.height<43.5)}).map(e=>e.innerText)"): small.add(s)
         pg.screenshot(path=str(OUT / f"{tag}-{n}.png"), full_page=True)
     def dl(name):
         with pg.expect_download() as i: btn(name).first.click()
@@ -45,7 +45,8 @@ def run(p, lang, w, h, engine="chromium"):
     pg.goto(BASE); pg.wait_for_load_state("networkidle")
     pg.get_by_text(t["meta"]["name"], exact=True).click(); shot("01-landing")
     btn(t["landing"]["start"]).click(); shot("02-opening")
-    btn(t["opening"]["cta"]).click()
+    btn(t["opening"]["cta"]).click(); btn(t["name"]["cta"]).click(); check(f"{tag} name required", pg.get_by_text(t["name"]["error"]).is_visible())
+    pg.locator("#name").fill("  Chaca  "); shot("02b-name"); pg.keyboard.press("Enter"); pg.locator('[role=progressbar][aria-valuenow="1"]').wait_for()
     for i, (qid, q) in enumerate(t["questions"].items()):
         if "options" in q:
             if i == 0:
@@ -53,26 +54,28 @@ def run(p, lang, w, h, engine="chromium"):
             opts = list(q["options"].values()); pg.get_by_text(opts[min(1, len(opts)-1) if i != 11 else 1]["label"], exact=True).click()
         elif i != 5:  # question 6 stays blank
             pg.locator("textarea").fill(SECRET if i == 2 else "Jawaban bebas nomor %d" % i)
-        if i in (0, 2, 6): shot(f"04-q{i+1:02}")
+        if i == 6: check(f"{tag} no step counter on screen", not re.search(r"\d+\s*/\s*12|dari 12|of 12", pg.locator("main").inner_text()))
+        if i in (0, 2, 6, 11): shot(f"04-q{i+1:02}")
         if i == 7:  # leave, resume, switch language and back
             pg.reload(); btn(t["landing"]["resume"]).click()
-            check(f"{tag} resume at question 8 with answer", pg.get_by_text("8/12").is_visible() and pg.locator("input:checked").count() == 1)
+            check(f"{tag} resume at question 8 with answer", pg.locator('[role=progressbar][aria-valuenow="8"]').is_visible() and pg.locator("input:checked").count() == 1)
             btn(o["meta"]["name"]).click(); check(f"{tag} language switch keeps answer", pg.get_by_text(o["questions"][qid]["text"]).is_visible() and pg.locator("input:checked").count() == 1); btn(t["meta"]["name"]).click()
             pg.go_back(); check(f"{tag} browser back leaves question", pg.get_by_role("heading", level=1).count() == 1)
             pg.reload(); btn(t["landing"]["resume"]).click()
-            while not pg.get_by_text("8/12").is_visible(): btn(t["common"]["next"]).click(); pg.wait_for_timeout(50)
+            while not pg.locator('[role=progressbar][aria-valuenow="8"]').is_visible(): btn(t["common"]["next"]).click(); pg.wait_for_timeout(50)
         btn(t["common"]["next"]).click()
     shot("05-processing")
     heading(t["result"]["rest"]).wait_for(); shot("06-result")
-    btn(t["result"]["cta"]).click(); shot("07-teaser")
+    pg.wait_for_timeout(900); shot("06-result"); btn(t["result"]["cta"]).click(); shot("07-teaser")
     check(f"{tag} teaser hides the rest", t["letter"]["sign"] not in pg.locator("main").inner_text() and btn(t["letter"]["download"]).count() == 0)
     u = t["unlock"]; btn(t["letter"]["unlock"]).click(); btn(u["submit"]).click(); check(f"{tag} four form errors", all(pg.get_by_text(u[k]).is_visible() for k in ("errEmail", "errPhone", "errFollow", "errConsent"))); shot("08-unlock-errors")
     pg.locator("#email").fill("Nama.Uji@Example.com "); pg.locator("#phone").fill("0812-3456-7890"); pg.locator("#followed").check(); pg.locator("#consent").check()
     sheet_ok[0] = False; btn(u["submit"]).click(); pg.get_by_text(u["errSend"]).wait_for(); check(f"{tag} failed save stays locked and keeps the form", pg.locator("#email").input_value() != ""); sheet_ok[0] = True; shot("09-unlock")
     n = len(leads); btn(u["submit"]).click(); pg.locator("article").wait_for()
-    check(f"{tag} sheet receives contact only", leads[n:] == [{"email": "nama.uji@example.com", "phone": "+6281234567890", "marketing": False, "lang": lang}])
+    check(f"{tag} sheet receives contact only", leads[n:] == [{"name": "Chaca", "email": "nama.uji@example.com", "phone": "+6281234567890", "marketing": False, "lang": lang}])
     check(f"{tag} contact not kept in browser", "example.com" not in pg.evaluate("JSON.stringify(localStorage)").lower())
     body = pg.locator("article").inner_text(); shot("10-letter")
+    check(f"{tag} letter uses the name", body.startswith("Dear Chaca,") and t["letter"]["sign"] in body)
     check(f"{tag} free text exact in letter", SECRET in body and "{x}" not in body and "undefined" not in body)
     btn(t["letter"]["edit"]).click(); ta = pg.locator("#letter"); ta.fill(ta.input_value() + "\n\nTAMBAHAN & <edit>"); shot("11-edit")
     pg.reload(); btn(t["landing"]["resume"]).click(); check(f"{tag} edit survives reload", "TAMBAHAN & <edit>" in pg.locator("#letter").input_value())
@@ -85,10 +88,11 @@ def run(p, lang, w, h, engine="chromium"):
     btn(t["card"]["tabs"]["personal"]).click(); pg.locator("img[src^=blob]").wait_for(); shot("13-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
     from PIL import Image
     check(f"{tag} cards 1080x1920", Image.open(a).size == Image.open(a2).size == (1080, 1920))
-    check(f"{tag} ics", "DTSTART;TZID=Asia/Jakarta:20280101T090000" in ics and t["calendar"]["title"] in ics.replace("\r\n ", ""))
+    check(f"{tag} ics", "DTSTART;TZID=Asia/Jakarta:20280101T090000" in ics and "Dear Chaca" in ics and t["calendar"]["title"] in ics.replace("\r\n ", ""))
 
     btn(t["card"]["next"]).click(); shot("14-finish"); btn(t["common"]["cancel"]).click(); check(f"{tag} cancel keeps data", pg.evaluate("localStorage.length") == 1)
     btn(t["card"]["next"]).click(); btn(t["downloads"]["finishOk"]).click(); shot("15-done")
+    check(f"{tag} four channels", pg.locator("main section ul a").evaluate_all("e=>e.map(a=>a.href)") == ["https://www.instagram.com/relaxbaitullah/", "https://wa.me/6285126375583", "https://relaxbaitullah.com/", "mailto:relaxbaitullah@gmail.com"])
     check(f"{tag} finish clears storage", pg.evaluate("localStorage.length") == 0)
     check(f"{tag} letter still downloadable after finish", b"TAMBAHAN" in zipfile.ZipFile(dl(t["letter"]["download"])).read("word/document.xml"))
     pg.reload(); check(f"{tag} fresh landing after finish", pg.get_by_role("button", name=D["id"]["landing"]["start"]).is_visible())

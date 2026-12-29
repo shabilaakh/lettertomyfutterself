@@ -13,10 +13,17 @@
     "clear": "Clear data",
     "saved": "Saved automatically in this browser",
     "step": "Question {n} of {total}",
-    "stage": "Stage {n} of 4",
+    "stage": "For {name} · {stop}",
     "optional": "You can leave this blank",
     "required": "Choose the answer that feels closest to you to continue.",
-    "draft": "Test draft · not for public release"
+    "draft": "Test draft · not for public release",
+    "stops": [
+      "First stop",
+      "Second stop",
+      "Third stop",
+      "Last stop"
+    ],
+    "arrived": "Journey complete, your letter is ready"
   },
   "landing": {
     "lead": "A Letter to",
@@ -27,7 +34,7 @@
     "start": "Begin Reflection",
     "resume": "Continue Reflection",
     "fresh": "Start a New Reflection",
-    "resumeNote": "Your last reflection is still saved in this browser."
+    "resumeNote": "Welcome back, {name}. Your last reflection is still saved in this browser."
   },
   "opening": {
     "lead": "A pause",
@@ -331,13 +338,13 @@
     }
   },
   "processing": {
-    "lead": "Gathering",
-    "rest": "your answers.",
-    "body": "One moment. Your reflection and letter are being put together on this device."
+    "lead": "One moment, {name}.",
+    "rest": "We're gathering your answers.",
+    "body": "Your reflection and letter are being put together on this device."
   },
   "result": {
-    "lead": "A Glimpse",
-    "rest": "of You",
+    "lead": "A Glimpse of You,",
+    "rest": "{name}",
     "intro": "From the answers you chose, this is what came up most today.",
     "main": "Most present",
     "also": "Also present",
@@ -401,10 +408,10 @@
     "lead": "A Letter to",
     "rest": "My Future Self",
     "file": "Personal letter",
-    "greeting": "To my future self,",
+    "greeting": "Dear {name},",
     "opening": "I'm writing this letter on {date}. By the time you read it again, some things may have changed. I want to leave you a small piece of who I am today.",
     "closing": "Thank you for coming back to this letter.",
-    "sign": "From you, today.",
+    "sign": "From {name}, today.",
     "intro": "This letter is built from your answers. Change anything until it sounds like you.",
     "edit": "Edit letter",
     "download": "Download Letter",
@@ -420,22 +427,22 @@
     "resetTitle": "Rebuild your letter?",
     "resetBody": "Your edits will be replaced with a new letter based on your current answers and language.",
     "resetOk": "Yes, rebuild",
-    "stale": "Your answers or language have changed since you edited this letter. We left your writing exactly as it is.",
+    "stale": "Your name, answers, or language have changed since you edited this letter. We left your writing exactly as it is.",
     "fileName": "A-Letter-to-My-Future-Self.docx",
-    "teaserIntro": "Here is a preview of your letter. The rest is ready for you.",
+    "teaserIntro": "Here is a preview of your letter, {name}. The rest is ready for you.",
     "unlock": "Read and download it all",
     "more": "The rest opens in the next step"
   },
   "card": {
-    "lead": "Your",
+    "lead": "{name}’s",
     "rest": "reflection card.",
     "tabs": {
       "share": "Share Card",
       "personal": "Personal Reflection Card"
     },
     "sub": {
-      "share": "Made for your Story. Your letter and private words are not on this card.",
-      "personal": "Made for you to keep. Your letter is not on this card."
+      "share": "Made for your Story. It shows your name, but not your letter or private words.",
+      "personal": "Made for you to keep. It shows your name, but not your letter."
     },
     "downloadShare": "Download Share Card",
     "downloadPersonal": "Download Personal Reflection Card",
@@ -449,7 +456,8 @@
     "date": "1 January 2028",
     "step": "One Step for Today",
     "fileShare": "share-card-relax-baitullah.png",
-    "filePersonal": "reflection-card-relax-baitullah.png"
+    "filePersonal": "reflection-card-relax-baitullah.png",
+    "dear": "Dear {name},"
   },
   "downloads": {
     "remindTitle": "1 January 2028",
@@ -462,14 +470,16 @@
   },
   "done": {
     "lead": "Until we meet again,",
-    "rest": "future me.",
+    "rest": "{name}.",
     "body": "Your reflection is complete, and the saved data has been deleted from this browser.",
     "last": "You can still download your letter and cards while this page is open.",
-    "again": "Start a New Reflection"
+    "again": "Start a New Reflection",
+    "social": "Stay close to Relax",
+    "socialNote": "Choose whichever suits you."
   },
   "calendar": {
     "title": "Revisit Your Letter to Yourself",
-    "description": "Take a moment to read the letter you once wrote to your future self.",
+    "description": "Dear {name}, take a moment to read the letter you once wrote to your future self.",
     "fileName": "revisit-your-letter-2028.ics"
   },
   "dialogs": {
@@ -477,7 +487,7 @@
     "freshBody": "Your saved session, including your answers and letter, will be replaced and can't be recovered.",
     "freshOk": "Yes, start new",
     "clearTitle": "Clear your reflection data?",
-    "clearBody": "All answers, results, and your letter will be deleted from this browser and can't be recovered. Details you have already sent, such as your email and phone number, are not affected.",
+    "clearBody": "All answers, results, and your letter will be deleted from this browser and can't be recovered. Details you have already sent, such as your name, email, and phone number, are not affected.",
     "clearOk": "Yes, clear it"
   },
   "status": {
@@ -490,7 +500,7 @@
     "cleared": "Your reflection data has been deleted from this browser.",
     "noStorage": "This browser doesn't allow storage. You can still continue, but your answers will be lost if you close the page.",
     "corrupt": "We couldn't restore your previous session. You can start a new reflection.",
-    "draftLead": "Draft mode: Google Sheets isn't connected yet, so that email and phone number were not saved."
+    "draftLead": "Draft mode: Google Sheets isn't connected yet, so that name, email, and phone number were not saved."
   },
   "privacyPage": {
     "lead": "How your reflection",
@@ -499,7 +509,7 @@
     "sections": [
       [
         "Saved on your device",
-        "Your answers, results, letter, language, and last step are saved in this browser until you delete them or finish the reflection."
+        "Your name, answers, results, letter, language, and last step are saved in this browser until you delete them or finish the reflection."
       ],
       [
         "Not sent to a server",
@@ -514,14 +524,14 @@
         "We only count visits, reflections started or completed, and the type of file downloaded. Answers, themes, and letters are never recorded."
       ],
       [
-        "Email and phone number",
-        "To open your full letter, you provide an email address and phone number. They are sent to Relax Baitullah and stored in Google Sheets, with the time, language, and consent choices. We only send you updates if you choose to receive them. To see, change, or delete these details, contact relaxbaitullah@gmail.com."
+        "Name, email, and phone number",
+        "To open your full letter, you provide an email address and phone number. They are sent with your name to Relax Baitullah and stored in Google Sheets, with the time, language, and consent choices. We only send you updates if you choose to receive them. To see, change, or delete these details, contact relaxbaitullah@gmail.com."
       ]
     ]
   },
   "unlock": {
     "lead": "One more step",
-    "rest": "to your letter.",
+    "rest": "to your letter, {name}.",
     "intro": "Add your email and phone number, then follow Relax Baitullah on Instagram to open your full letter.",
     "email": "Email",
     "emailHint": "name@email.com",
@@ -530,9 +540,9 @@
     "follow": "Follow @relaxbaitullah",
     "followNote": "Instagram opens in a new tab. Come back to this page after you follow.",
     "followed": "I've followed @relaxbaitullah",
-    "consent": "I agree that Relax Baitullah may store my email and phone number as a participant in this campaign.",
+    "consent": "I agree that Relax Baitullah may store my name, email, and phone number as a participant in this campaign.",
     "marketing": "Send me updates and umrah information from Relax Baitullah. (Optional)",
-    "note": "Only your email and phone number are sent. Your answers and letter stay on your device.",
+    "note": "Only your name, email, and phone number are sent. Your answers and letter stay on your device.",
     "submit": "Open my letter",
     "sending": "Saving…",
     "errEmail": "Enter a complete email address, such as name@email.com.",
@@ -540,5 +550,15 @@
     "errFollow": "Follow us on Instagram, then tick this box.",
     "errConsent": "We need your agreement to store your details.",
     "errSend": "Your details weren't saved. Check your connection and try again. Your letter is still safe in this browser."
+  },
+  "name": {
+    "lead": "Before we begin,",
+    "rest": "what's your name?",
+    "intro": "This letter will be addressed to you.",
+    "label": "What should we call you?",
+    "placeholder": "For example, Aisyah",
+    "note": "Your name appears in your letter, cards, and reminder. A nickname is fine.",
+    "error": "Enter a name to continue.",
+    "cta": "Continue"
   }
 }

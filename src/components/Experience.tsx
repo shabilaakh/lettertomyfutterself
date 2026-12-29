@@ -6,7 +6,7 @@ import type { CardKind } from "@/lib/card";
 import { buildDocx } from "@/lib/docx";
 import { downloadBlob } from "@/lib/download";
 import { QUESTIONS, firstUnanswered, reflect } from "@/lib/engine";
-import { DICTS } from "@/lib/i18n";
+import { DICTS, dictFor } from "@/lib/i18n";
 import { buildIcs } from "@/lib/ics";
 import { sendLead, type Lead } from "@/lib/lead";
 import { buildLetter } from "@/lib/letter";
@@ -14,7 +14,7 @@ import { IS_DRAFT } from "@/lib/config";
 import { clearSession, loadSession, newSession, saveSession, type Session, type Step } from "@/lib/session";
 import { ArchiveGround } from "./archive/parts";
 import { Confirm, DraftStrip, Utility } from "./chrome";
-import { Card, Done, EditLetter, Landing, Letter, Opening, Processing, Question, Result, Teaser, Unlock } from "./screens";
+import { Card, Done, EditLetter, Landing, Letter, Name, Opening, Processing, Question, Result, Teaser, Unlock } from "./screens";
 
 type View = "landing" | "processing" | "done" | Step;
 type Place = { view: View; question: number };
@@ -28,7 +28,7 @@ export default function Experience() {
 
 function withOutputs(s: Session): Session {
   if (firstUnanswered(s.answers) !== -1) return { ...s, result: null, generatedLetter: null };
-  return { ...s, result: reflect(s.answers).map(({ id, score }) => ({ id, score })), generatedLetter: buildLetter(s.answers, DICTS[s.lang], s.createdAt) };
+  return { ...s, result: reflect(s.answers).map(({ id, score }) => ({ id, score })), generatedLetter: buildLetter(s.answers, dictFor(s.lang, s.name), s.createdAt) };
 }
 
 /**
@@ -49,7 +49,7 @@ function App() {
   const live = useRef({ session, active, view });
   const cards = useRef(new Map<string, Promise<Blob>>());
 
-  const t = DICTS[session.lang];
+  const t = dictFor(session.lang, session.name);
   const letter = session.editedLetter ?? session.generatedLetter ?? buildLetter(session.answers, t, session.createdAt);
   const stale = session.editedLetter !== null && session.editedFrom !== null && session.editedFrom !== buildLetter(session.answers, t, session.createdAt);
 
@@ -74,7 +74,9 @@ function App() {
   /** Screens after the questions need every choice answered. */
   const allowed = (place: Place): Place => {
     const gap = firstUnanswered(live.current.session.answers);
-    const free = place.view === "landing" || place.view === "opening" || place.view === "question";
+    const free = place.view === "landing" || place.view === "opening" || place.view === "name" || place.view === "question";
+    // Sessions started before names were asked continue here.
+    if (!live.current.session.name && place.view !== "landing" && place.view !== "opening") return { ...place, view: "name" };
     if (!free && gap !== -1) return { view: "question", question: gap };
     const { unlocked } = live.current.session;
     if (!unlocked && (place.view === "edit" || place.view === "card" || place.view === "done")) return { ...place, view: "letter" };
@@ -112,8 +114,8 @@ function App() {
   }, []);
   useEffect(() => {
     document.documentElement.lang = session.lang;
-    document.title = `${t.landing.lead} ${t.landing.rest} · Relax Baitullah`;
-  }, [session.lang, t]);
+    document.title = `${DICTS[session.lang].landing.lead} ${DICTS[session.lang].landing.rest} · Relax Baitullah`;
+  }, [session.lang]);
 
   const begin = () => {
     cards.current.clear();
@@ -134,10 +136,10 @@ function App() {
   const loadCard = (kind: CardKind): Promise<Blob> => {
     const s = live.current.session;
     const theme = reflect(s.answers)[0].id;
-    const key = `${kind}:${theme}:${s.lang}`;
+    const key = `${kind}:${theme}:${s.lang}:${s.name}`;
     const hit = cards.current.get(key);
     if (hit) return hit;
-    const made = import("@/lib/card").then((m) => m.generateCard(kind, theme, DICTS[s.lang]));
+    const made = import("@/lib/card").then((m) => m.generateCard(kind, theme, dictFor(s.lang, s.name)));
     cards.current.set(key, made);
     made.catch(() => cards.current.delete(key));
     return made;
@@ -235,7 +237,18 @@ function App() {
         {view === "landing" && (
           <Landing t={t} lang={session.lang} onLang={(lang) => update({ lang })} hasSession={active} notice={message} onStart={begin} onResume={() => go(session.step)} onFresh={() => setAsk("fresh")} />
         )}
-        {view === "opening" && <Opening t={t} onBack={() => go("landing")} onNext={() => go("question", 0)} />}
+        {view === "opening" && <Opening t={t} onBack={() => go("landing")} onNext={() => go("name")} />}
+        {view === "name" && (
+          <Name
+            t={t}
+            name={session.name}
+            onBack={() => go("opening")}
+            onNext={(name) => {
+              update({ name });
+              go("question");
+            }}
+          />
+        )}
         {view === "question" && (
           <Question
             key={q}
@@ -244,7 +257,7 @@ function App() {
             value={session.answers[QUESTIONS[q].id] ?? ""}
             saved={saved}
             onChange={(v) => update({ answers: { ...live.current.session.answers, [QUESTIONS[q].id]: v } })}
-            onBack={() => (q === 0 ? go("opening") : go("question", q - 1))}
+            onBack={() => (q === 0 ? go("name") : go("question", q - 1))}
             onNext={() => {
               if (q < QUESTIONS.length - 1) return go("question", q + 1);
               if (firstUnanswered(live.current.session.answers) !== -1) return go("result");
@@ -263,7 +276,7 @@ function App() {
         )}
         {view === "result" && <Result t={t} themes={reflect(session.answers)} onBack={() => go("question", QUESTIONS.length - 1)} onNext={() => go("letter")} />}
         {view === "letter" && !session.unlocked && <Teaser t={t} letter={letter} onBack={() => go("result")} onUnlock={() => go("unlock")} />}
-        {view === "unlock" && <Unlock t={t} lang={session.lang} onBack={() => go("letter")} onSend={unlock} />}
+        {view === "unlock" && <Unlock t={t} lang={session.lang} name={session.name} onBack={() => go("letter")} onSend={unlock} />}
         {view === "letter" && session.unlocked && (
           <Letter
             t={t}

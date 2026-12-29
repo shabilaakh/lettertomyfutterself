@@ -1,16 +1,17 @@
 import { QUESTIONS, isValidAnswer, type Answers } from "./engine";
-import type { Lang } from "./i18n";
+import { cleanName, type Lang } from "./i18n";
 
 /** Saved in this browser only, until the participant deletes it or finishes. No expiry. */
 const KEY = "relax.reflection.v1";
 
-export const STEPS = ["opening", "question", "result", "letter", "unlock", "edit", "card"] as const;
+export const STEPS = ["opening", "name", "question", "result", "letter", "unlock", "edit", "card"] as const;
 export type Step = (typeof STEPS)[number];
 export type Result = { id: string; score: number }[];
 
 export type Session = {
   version: 1;
   lang: Lang;
+  name: string;
   step: Step;
   question: number;
   answers: Answers;
@@ -29,7 +30,7 @@ export type Session = {
 };
 
 export const newSession = (lang: Lang): Session => ({
-  version: 1, lang, step: "opening", question: 0, answers: {}, createdAt: new Date().toISOString(),
+  version: 1, lang, name: "", step: "opening", question: 0, answers: {}, createdAt: new Date().toISOString(),
   result: null, generatedLetter: null, editedLetter: null, editedFrom: null, unlocked: false, card: "share", cardEdition: "tawakkul",
 });
 
@@ -57,7 +58,7 @@ export function loadSession(): Loaded {
       state: "found",
       session: {
         ...newSession(s.lang === "en" ? "en" : "id"),
-        step: s.step, createdAt: s.createdAt, answers,
+        name: cleanName(s.name), step: s.step, createdAt: s.createdAt, answers,
         question: Math.min(Math.max(Number(s.question) || 0, 0), QUESTIONS.length - 1),
         editedLetter: text(s.editedLetter), editedFrom: text(s.editedFrom), unlocked: s.unlocked === true,
         card: s.card === "personal" ? "personal" : "share",

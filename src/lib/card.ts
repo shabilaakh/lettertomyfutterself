@@ -4,7 +4,7 @@ import { makeCanvas, texture } from "./texture";
 
 /**
  * Tawakkul Edition cards, 1080 × 1920, drawn on the device: dark desk, ivory archive folder,
- * paper clip, binder clip and ink postmark. Inputs are the theme and the chosen language only:
+ * paper clip, binder clip and ink postmark. Inputs are the theme, the language and the name:
  * the letter and free-text answers never reach this file.
  */
 export type CardKind = "share" | "personal";
@@ -36,20 +36,6 @@ const C = {
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number | number[]) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
-}
-
-function diamondOutline(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(Math.PI / 4);
-  const g = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
-  g.addColorStop(0, "rgba(246,242,238,0.26)");
-  g.addColorStop(1, "rgba(246,242,238,0)");
-  ctx.strokeStyle = g;
-  ctx.lineWidth = 2.4;
-  roundRect(ctx, -size / 2, -size / 2, size, size, size * 0.23);
-  ctx.stroke();
-  ctx.restore();
 }
 
 function paperClip(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, angle: number) {
@@ -205,7 +191,7 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   const fonts = readFonts();
   await ensureFonts(fonts);
   const { c: canvas, ctx } = makeCanvas(CARD_W, CARD_H);
-  const [campaign, brand] = await Promise.all([loadImage("/brand/before-the-journey.png"), loadImage("/brand/relax-white.png")]);
+  const [campaign, brand, motif] = await Promise.all([loadImage("/brand/before-the-journey.png"), loadImage("/brand/relax-white.png"), loadImage("/brand/calligraphy.png")]);
   const copy = t.themes[theme];
 
   // 1. Desk
@@ -216,8 +202,9 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   glow.addColorStop(1, "rgba(91,76,132,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
-  diamondOutline(ctx, 980, 1150, 620);
-  diamondOutline(ctx, 1150, 1330, 620);
+  ctx.globalAlpha = 0.075;
+  ctx.drawImage(motif, 130, 900, 1180, 1180 * (motif.height / motif.width));
+  ctx.globalAlpha = 1;
   texture(ctx, "speckle", 13, 0.06, [0, 0, CARD_W, CARD_H], { scale: 1.6 });
 
   // 2. Campaign logo
@@ -225,7 +212,7 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   const R = CARD_W - 96;
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
-  ctx.drawImage(campaign, L, 110, 300, 300 * (campaign.height / campaign.width));
+  ctx.drawImage(campaign, L, 120, 240, 240 * (campaign.height / campaign.width));
 
   // 3. Heading: muted lead, bright second line, both sized to the longer one
   ctx.letterSpacing = "-3px";
@@ -281,6 +268,11 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   ctx.textAlign = "center";
   const sans = (w: number) => (s: number) => `${w} ${s}px ${fonts.sans}`;
   const italic = (s: number) => `italic 400 ${s}px ${fonts.serif}`;
+  ctx.font = italic(44);
+  let dear = t.card.dear;
+  while (ctx.measureText(dear).width > fw - 200) dear = `${[...dear].slice(0, -3).join("")}…,`;
+  ctx.fillStyle = C.royalPurple;
+  ctx.fillText(dear, cx, fy + 186);
   const title: Block = { font: sans(600), size: kind === "share" ? 66 : 62, lh: 1.12, text: copy.title, color: C.tinta, gap: 0 };
   setBlocks(
     ctx,
@@ -292,7 +284,7 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
           { font: sans(700), size: 26, lh: 1.3, text: t.card.step.toUpperCase(), color: C.tinta, gap: 44 },
           { font: italic, size: 42, lh: 1.3, text: copy.action, color: C.deepPurple, gap: 14 },
         ],
-    cx, fy + 150, fw - 184, fh - 350,
+    cx, fy + 206, fw - 184, fh - 400,
   );
 
   // Date, right of the postmark
@@ -309,7 +301,7 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Pro
   binderClip(ctx, fx + fw - 64, fy + 420, 2.4);
 
   // 5. Brand logo
-  ctx.drawImage(brand, L, 1650, 250, 250 * (brand.height / brand.width));
+  ctx.drawImage(brand, L, 1650, 240, 240 * (brand.height / brand.width));
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
 }

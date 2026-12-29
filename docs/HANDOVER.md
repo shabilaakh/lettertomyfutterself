@@ -239,17 +239,20 @@ The application must follow this sequence:
 1. Landing Page.
 2. Language Selection.
 3. Opening Screen.
-4. Reflection Stage 1.
-5. Reflection Stage 2.
-6. Reflection Stage 3.
-7. Reflection Stage 4.
-8. Reflection Processing.
-9. Personalized Reflection Result.
-10. Letter Preview (opening paragraphs only).
-11. Unlock Step: email, phone number, and Instagram follow.
-12. Full Letter: editing, Word download, and calendar reminder.
-13. Digital Card Type Selection and download (Share Card or Personal Reflection Card).
-14. Completion Screen, with all downloads still available.
+4. Name Step (required, up to 30 characters; a nickname is fine).
+5. Reflection Stage 1.
+6. Reflection Stage 2.
+7. Reflection Stage 3.
+8. Reflection Stage 4.
+9. Reflection Processing.
+10. Personalized Reflection Result.
+11. Letter Preview (opening paragraphs only).
+12. Unlock Step: email, phone number, and Instagram follow.
+13. Full Letter: editing, Word download, and calendar reminder.
+14. Digital Card Type Selection and download (Share Card or Personal Reflection Card).
+15. Completion Screen, with all downloads still available and one-tap links to Instagram, WhatsApp, website, and email.
+
+**Personalization:** the name appears in the stage label, processing, result, letter greeting ("Dear X,") and signature, unlock step, cards, reminder, completion, and the welcome-back message. All copy uses a `{name}` placeholder in both languages.
 
 The visual design of each screen must follow the supplied UI/UX reference.
 
@@ -263,7 +266,9 @@ The visual design of each screen must follow the supplied UI/UX reference.
 
 *Percakapan kecil dengan diri sendiri.* / *A small conversation with yourself.*
 
-Header: Before the Journey logo on the left, Relax Baitullah logo on the right.
+Header: Before the Journey logo on the left, Relax Baitullah logo on the right, both small and equally wide.
+
+Background motif: the official Relax calligraphy in soft lavender at about 5% opacity.
 
 ## 5.2 Main CTA
 
@@ -330,7 +335,7 @@ The reflection journey consists of four stages and 12 questions.
 Each stage must contain:
 - Stage title.
 - Short description.
-- Progress indicator.
+- Progress shown as a journey map: one winding road, twelve steps, an eight-pointed star at each of the four stages, and the letter as the destination. No "1/12" counter on screen; screen readers still hear the position.
 - Questions.
 - Multiple-choice options.
 - Open-ended text inputs where applicable.
@@ -713,7 +718,7 @@ The generated letter should contain:
 4. Optional and unticked by default: consent to receive updates.
 5. The follow button opens @relaxbaitullah in a new tab. Instagram does not let a website check a follow, so the user confirms it with a checkbox.
 6. The letter opens only after the details have been saved to Google Sheets. If saving fails, keep the form filled in and show a retry message.
-7. Send only email, phone number, language, and consent. Never send answers, themes, or letter text.
+7. Send only name, email, phone number, language, and consent. Never send answers, themes, or letter text.
 
 ## 10.5 Letter Editing
 
@@ -1065,6 +1070,7 @@ All messages must follow the selected language.
 
 ## Letter
 - [ ] Preview shows only the opening of the letter.
+- [ ] Name is required and appears in the letter, cards, reminder, and screens.
 - [ ] Unlock step validates every required field.
 - [ ] Contact details arrive in Google Sheets, without answers or letter text.
 - [ ] A failed save keeps the letter locked and offers a retry.

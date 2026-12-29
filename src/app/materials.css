@@ -46,3 +46,14 @@
 }
 
 dialog.ar-dialog::backdrop { background: rgba(12, 6, 26, .72); }
+
+/* Official Relax calligraphy in soft lavender. Raise the opacity here to make the motif stronger. */
+.ar-calligraphy {
+  background: url("/brand/calligraphy.png") center / contain no-repeat;
+  opacity: .055;
+}
+
+/* You are here, on the journey map. */
+@keyframes ar-here { 50% { transform: scale(1.25); opacity: .55; } }
+.ar-here { animation: ar-here 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ar-here { animation: none; } }

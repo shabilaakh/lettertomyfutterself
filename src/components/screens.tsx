@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Mark from "@/components/Mark";
 import type { CardKind } from "@/lib/card";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/config";
+import { CHANNELS, INSTAGRAM_URL } from "@/lib/config";
 import { QUESTIONS, type QuestionId, type Scored } from "@/lib/engine";
-import { DICTS, fill, type Dict, type Lang } from "@/lib/i18n";
+import { DICTS, cleanName, fill, type Dict, type Lang } from "@/lib/i18n";
 import { cleanEmail, cleanPhone, type Lead, type LeadResult } from "@/lib/lead";
-import { ABar, AButton, AHeading, AScreen, Folder, Glass, GoldArrow, InkPostmark, Logos } from "./archive/parts";
+import { ABar, AButton, AHeading, AScreen, Folder, Glass, GoldArrow, InkPostmark, JourneyMap, Logos } from "./archive/parts";
 
-const TOTAL = QUESTIONS.length;
-
-function Bar({ t, onBack, n = TOTAL }: { t: Dict; onBack?: () => void; n?: number }) {
-  return <ABar onBack={onBack} back={t.common.back} value={n} max={TOTAL} pill={`${n}/${TOTAL}`} label={fill(t.common.step, { n, total: TOTAL })} />;
+/** Back button, with the journey map on the screens that are part of the road. */
+function Bar({ t, onBack, at, arrived }: { t: Dict; onBack?: () => void; at?: number; arrived?: boolean }) {
+  const q = at ? QUESTIONS[at - 1] : undefined;
+  const label = arrived ? t.common.arrived : q ? `${t.common.stops[q.stage]}. ${fill(t.common.step, { n: at!, total: QUESTIONS.length })}` : t.landing.start;
+  return (
+    <>
+      <ABar onBack={onBack} back={t.common.back} />
+      {(at !== undefined || arrived) && <JourneyMap at={at ?? 0} arrived={arrived} label={label} className="mt-5" />}
+    </>
+  );
 }
 
 function Status({ children }: { children: string }) {
@@ -79,7 +84,7 @@ export function Opening({ t, onBack, onNext }: { t: Dict; onBack: () => void; on
   const c = t.opening;
   return (
     <AScreen className="pb-8">
-      <Bar t={t} onBack={onBack} n={0} />
+      <Bar t={t} onBack={onBack} at={0} />
       <AHeading stack lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(30px,8.4vw,38px)]" />
       <p className="mt-4 font-serif text-[18px] leading-snug text-light-champagne italic">{c.intro}</p>
       <Folder className="mt-8" label="[ 02 ]" meta={t.landing.file} clip={false}>
@@ -97,6 +102,44 @@ export function Opening({ t, onBack, onNext }: { t: Dict; onBack: () => void; on
   );
 }
 
+/** The name goes into the letter, cards and reminder, so it is asked before the first question. */
+export function Name({ t, name, onBack, onNext }: { t: Dict; name: string; onBack: () => void; onNext: (name: string) => void }) {
+  const c = t.name;
+  const [value, setValue] = useState(name);
+  const [tried, setTried] = useState(false);
+  const error = tried && !cleanName(value) ? c.error : "";
+  const submit = () => {
+    setTried(true);
+    if (cleanName(value)) onNext(cleanName(value));
+    else document.getElementById("name")?.focus();
+  };
+  return (
+    <AScreen className="pb-8">
+      <Bar t={t} onBack={onBack} at={0} />
+      <AHeading stack lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(30px,8.4vw,38px)]" />
+      <p className="mt-4 font-serif text-[18px] leading-snug text-light-champagne italic">{c.intro}</p>
+      <form
+        noValidate
+        className="mt-9 flex flex-1 flex-col"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <Folder label="[ 02 ]" meta={t.landing.file} clip={false}>
+          <div className="mt-6">
+            <Field id="name" label={c.label} hint={c.placeholder} type="text" autoComplete="given-name" max={30} value={value} onChange={setValue} error={error} />
+            <p className="mt-3 text-[13px] leading-relaxed text-tinta/80">{c.note}</p>
+          </div>
+        </Folder>
+        <div className="mt-auto sm:mt-0 pt-9">
+          <GoldArrow label={c.cta} onClick={submit} />
+        </div>
+      </form>
+    </AScreen>
+  );
+}
+
 export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
   t: Dict; index: number; value: string; saved: boolean; onChange: (v: string) => void; onBack: () => void; onNext: () => void;
 }) {
@@ -108,8 +151,8 @@ export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
   const next = () => (q.kind === "choice" && !value ? setMissing(true) : onNext());
   return (
     <AScreen className="pb-8">
-      <Bar t={t} onBack={onBack} n={index + 1} />
-      <p className="mt-10 text-[11px] font-semibold tracking-[0.14em] text-ivory/70 uppercase">{fill(t.common.stage, { n: q.stage + 1 })}</p>
+      <Bar t={t} onBack={onBack} at={index + 1} />
+      <p className="mt-7 text-[11px] font-semibold tracking-[0.14em] text-ivory/70 uppercase">{fill(t.common.stage, { stop: t.common.stops[q.stage] })}</p>
       <AHeading lead={stage.lead} rest={stage.rest} className="mt-2 text-[clamp(27px,7.6vw,32px)]" />
       <p className="mt-1.5 text-[14px] text-ivory/70">{stage.desc}</p>
 
@@ -210,7 +253,7 @@ export function Processing({ t, onDone }: { t: Dict; onDone: () => void }) {
   }, []);
   return (
     <AScreen className="justify-center pb-24">
-      <Mark className="h-12 self-start bg-gold" />
+      <JourneyMap at={12} arrived label={t.common.arrived} />
       <AHeading lead={t.processing.lead} rest={t.processing.rest} className="mt-7 text-[32px]" />
       <p className="mt-3 text-[15px] leading-relaxed text-ivory/85" role="status">
         {t.processing.body}
@@ -225,7 +268,7 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
   const answer = (question: QuestionId, id: string) => (t.questions[question] as { options: Record<string, { label: string }> }).options[id].label;
   return (
     <AScreen className="pb-8">
-      <Bar t={t} onBack={onBack} />
+      <Bar t={t} onBack={onBack} arrived />
       <AHeading lead={c.lead} rest={c.rest} className="mt-10 text-[clamp(30px,8.4vw,38px)]" />
       <p className="mt-3 text-[15px] leading-relaxed text-ivory/85">{c.intro}</p>
 
@@ -300,7 +343,7 @@ export function Teaser({ t, letter, onBack, onUnlock }: { t: Dict; letter: strin
 }
 
 /** Email, phone number and Instagram step. Following cannot be checked by a website, so it is self-declared. */
-export function Unlock({ t, lang, onBack, onSend }: { t: Dict; lang: Lang; onBack: () => void; onSend: (lead: Lead) => Promise<LeadResult> }) {
+export function Unlock({ t, lang, name, onBack, onSend }: { t: Dict; lang: Lang; name: string; onBack: () => void; onSend: (lead: Lead) => Promise<LeadResult> }) {
   const c = t.unlock;
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -327,7 +370,7 @@ export function Unlock({ t, lang, onBack, onSend }: { t: Dict; lang: Lang; onBac
       return;
     }
     setBusy(true);
-    const result = await onSend({ email: lead.email, phone: lead.phone, marketing, lang });
+    const result = await onSend({ name, email: lead.email, phone: lead.phone, marketing, lang });
     setBusy(false);
     setFailed(result !== "ok");
   };
@@ -383,8 +426,8 @@ function Problem({ id, children }: { id: string; children: string }) {
   ) : null;
 }
 
-function Field({ id, label, hint, type, autoComplete, value, onChange, error }: {
-  id: string; label: string; hint: string; type: string; autoComplete: string; value: string; onChange: (v: string) => void; error: string;
+function Field({ id, label, hint, type, autoComplete, value, onChange, error, max = 254 }: {
+  id: string; label: string; hint: string; type: string; autoComplete: string; value: string; onChange: (v: string) => void; error: string; max?: number;
 }) {
   return (
     <div>
@@ -396,7 +439,7 @@ function Field({ id, label, hint, type, autoComplete, value, onChange, error }: 
         name={id}
         type={type}
         autoComplete={autoComplete}
-        maxLength={254}
+        maxLength={max}
         placeholder={hint}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -623,16 +666,70 @@ export function Done({ t, empty, status, onLetter, onCard, onRemind, onAgain }: 
           <Status>{status}</Status>
         </div>
       </Glass>
-      <div className="mt-auto sm:mt-0 pt-10">
-        <div className="mt-2 flex flex-wrap gap-x-6 text-[13px] text-ivory/85">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
-            {INSTAGRAM_HANDLE}
-          </a>
-          <button type="button" onClick={onAgain} className="min-h-11 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
-            {c.again}
-          </button>
-        </div>
+      <section className="mt-10">
+        <h2 className="text-[19px] font-semibold tracking-[-0.01em]">{c.social}</h2>
+        <p className="mt-1 text-[14px] text-ivory/80">{c.socialNote}</p>
+        <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+          {CHANNELS.map((ch) => (
+            <li key={ch.id}>
+              <a
+                href={ch.url}
+                target={ch.id === "email" ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                className="ar-glass flex min-h-15 items-center gap-3.5 rounded-2xl px-4 py-2.5 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+              >
+                <ChannelIcon id={ch.id} />
+                <span className="min-w-0">
+                  <span className="block text-[14px] leading-tight font-semibold">{ch.name}</span>
+                  <span className="mt-0.5 block truncate text-[12.5px] text-ivory/75">{ch.detail}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className="mt-8">
+        <AButton variant="ghost" onClick={onAgain}>
+          {c.again}
+        </AButton>
       </div>
     </AScreen>
+  );
+}
+
+function ChannelIcon({ id }: { id: (typeof CHANNELS)[number]["id"] }) {
+  const shape = {
+    instagram: (
+      <>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4.2" />
+        <circle cx="17" cy="7" r=".7" fill="currentColor" />
+      </>
+    ),
+    whatsapp: (
+      <>
+        <path d="M3.5 20.5 4.8 16a8.5 8.5 0 1 1 3.3 3.2z" />
+        <path d="M9 8.6c-.4 3.2 2.9 6.6 6.2 6.4l.6-1.7-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-.9-2z" />
+      </>
+    ),
+    website: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
+      </>
+    ),
+    email: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="3" />
+        <path d="m4 7.5 8 6 8-6" />
+      </>
+    ),
+  }[id];
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold text-tinta">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {shape}
+      </svg>
+    </span>
   );
 }

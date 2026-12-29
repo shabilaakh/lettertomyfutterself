@@ -17,7 +17,7 @@ Without `LEADS_WEBHOOK_URL`, a draft build lets you through the unlock step and 
 
 ## Google Sheets
 
-Paste `integrations/google-sheets.gs` into the Sheet (Extensions > Apps Script), deploy as a web app (execute as you, access: anyone), and store the `/exec` URL in Vercel. The site posts to `/api/lead`, which validates and forwards only email, phone, language and marketing consent. The same email updates its row.
+Paste `integrations/google-sheets.gs` into the Sheet (Extensions > Apps Script), deploy as a web app (execute as you, access: anyone), and store the `/exec` URL in Vercel. The site posts to `/api/lead`, which validates and forwards only name, email, phone, language and marketing consent. The same email updates its row.
 
 ## Where things live
 
@@ -51,3 +51,5 @@ The template is "Kop Surat Final.docx". Only the document body is filled; header
 ## Tests
 
 `python3 docs/qa_flow.py` and `python3 docs/qa_themes.py` against `LEADS_WEBHOOK_URL=http://localhost:3199 npx next start -p 3100` (the flow test plays the Sheet). Results: `docs/QA-REPORT.md`.
+
+Copy may use `{name}`; `dictFor()` in `src/lib/i18n.ts` fills it in everywhere.

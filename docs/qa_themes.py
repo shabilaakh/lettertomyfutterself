@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp/qa"); OUT.mkdir(exist_ok=True)
-D = {l: json.loads((Path(__file__).parent.parent / f"src/i18n/{l}.json").read_text()) for l in ("id", "en")}
+D = {l: json.loads((Path(__file__).parent.parent / f"src/i18n/{l}.json").read_text().replace("{name}", "Chaca")) for l in ("id", "en")}
 Q = ["stage1_q1", "stage1_q2", "stage2_q1", "stage2_q2", "stage3_q1", "stage3_q2", "stage4_q1", "stage4_q3"]
 CASES = {
  "direction": "changed_view still_learning purpose accepting curiosity clear_purpose new_chance not_lost",
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg = b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True).new_page(); pg.goto(BASE)
     for theme, a in CASES.items():
         for l, t in D.items():
-            s = dict(version=1, lang=l, step="result", question=11, answers=dict(zip(Q, a.split())), createdAt="2026-12-30T03:00:00Z", card="share", unlocked=True)
+            s = dict(version=1, lang=l, name="Chaca", step="result", question=11, answers=dict(zip(Q, a.split())), createdAt="2026-12-30T03:00:00Z", card="share", unlocked=True)
             pg.evaluate("s=>localStorage.setItem('relax.reflection.v1',JSON.stringify(s))", s); pg.reload()
             btn = lambda n: pg.get_by_role("button", name=n, exact=True)
             btn(t["landing"]["resume"]).click(); got = pg.get_by_role("heading", level=2).first.inner_text()
