@@ -6,6 +6,9 @@ const KEY = "relax.reflection.v1";
 
 export const STEPS = ["opening", "name", "question", "result", "letter", "unlock", "edit", "card"] as const;
 export type Step = (typeof STEPS)[number];
+export const TEMPLATES = ["kaligrafi", "amplop", "kertas", "hening"] as const;
+export type Template = (typeof TEMPLATES)[number];
+
 export type Result = { id: string; score: number }[];
 
 export type Session = {
@@ -26,12 +29,12 @@ export type Session = {
   /** True after the contact form was accepted. The email and phone number are never kept here. */
   unlocked: boolean;
   card: "share" | "personal";
-  cardEdition: "tawakkul";
+  template: Template;
 };
 
 export const newSession = (lang: Lang): Session => ({
   version: 1, lang, name: "", step: "opening", question: 0, answers: {}, createdAt: new Date().toISOString(),
-  result: null, generatedLetter: null, editedLetter: null, editedFrom: null, unlocked: false, card: "share", cardEdition: "tawakkul",
+  result: null, generatedLetter: null, editedLetter: null, editedFrom: null, unlocked: false, card: "share", template: "kaligrafi",
 });
 
 export type Loaded = { state: "empty" | "found" | "corrupt" | "unavailable"; session: Session | null };
@@ -62,6 +65,7 @@ export function loadSession(): Loaded {
         question: Math.min(Math.max(Number(s.question) || 0, 0), QUESTIONS.length - 1),
         editedLetter: text(s.editedLetter), editedFrom: text(s.editedFrom), unlocked: s.unlocked === true,
         card: s.card === "personal" ? "personal" : "share",
+        template: TEMPLATES.includes(s.template) ? s.template : "kaligrafi",
       },
     };
   } catch {

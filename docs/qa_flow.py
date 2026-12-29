@@ -84,8 +84,8 @@ def run(p, lang, w, h, engine="chromium"):
     f = dl(t["letter"]["download"]); z = zipfile.ZipFile(f); x = z.read("word/document.xml").decode(); src = zipfile.ZipFile(Path(__file__).parent.parent / "public/templates/relax-letter-template.docx")
     check(f"{tag} docx has edited letter", "TAMBAHAN &amp; &lt;edit&gt;" in x and "🌙" in x)
     check(f"{tag} docx keeps every other template part", all(z.read(n) == src.read(n) for n in src.namelist() if n != "word/document.xml"))
-    ics = dl(t["downloads"]["remind"]).read_bytes().decode(); btn(t["letter"]["next"]).click(); pg.locator("img[src^=blob]").wait_for(); shot("12-card-share"); a = dl(t["card"]["downloadShare"])
-    btn(t["card"]["tabs"]["personal"]).click(); pg.locator("img[src^=blob]").wait_for(); shot("13-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
+    ics = dl(t["downloads"]["remind"]).read_bytes().decode(); btn(t["letter"]["next"]).click(); pg.locator("[data-card]").wait_for(); shot("12-card-share"); a = dl(t["card"]["downloadShare"])
+    btn(t["card"]["tabs"]["personal"]).click(); pg.locator("[data-card]").wait_for(); shot("13-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
     from PIL import Image
     check(f"{tag} cards 1080x1920", Image.open(a).size == Image.open(a2).size == (1080, 1920))
     check(f"{tag} ics", "DTSTART;TZID=Asia/Jakarta:20280101T090000" in ics and "Dear Chaca" in ics and t["calendar"]["title"] in ics.replace("\r\n ", ""))

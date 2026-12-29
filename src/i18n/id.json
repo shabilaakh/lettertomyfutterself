@@ -457,7 +457,15 @@
     "step": "Satu Langkah Hari Ini",
     "fileShare": "share-card-relax-baitullah.png",
     "filePersonal": "kartu-refleksi-relax-baitullah.png",
-    "dear": "Dear {name},"
+    "dear": "Dear {name},",
+    "campaign": "A Letter to My Future Self",
+    "pick": "Pilih tampilan kartumu",
+    "templates": {
+      "kaligrafi": "Kaligrafi",
+      "amplop": "Amplop",
+      "kertas": "Kertas",
+      "hening": "Hening"
+    }
   },
   "downloads": {
     "remindTitle": "1 Januari 2028",

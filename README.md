@@ -28,7 +28,8 @@ Paste `integrations/google-sheets.gs` into the Sheet (Extensions > Apps Script),
 | `src/lib/letter.ts` | Letter assembly |
 | `src/lib/session.ts` | Browser storage |
 | `src/lib/docx.ts` | Fills `public/templates/relax-letter-template.docx` |
-| `src/lib/card.ts`, `ics.ts` | PNG cards, calendar file |
+| `src/lib/card.ts`, `ics.ts` | Four PNG card designs, calendar file |
+| `public/cards/` | Arabic word artwork per theme and the silk background |
 | `src/components/Experience.tsx`, `screens.tsx` | State and navigation, screens |
 | `src/components/archive/parts.tsx`, `src/app/materials.css` | Approved Tawakkul components and materials |
 

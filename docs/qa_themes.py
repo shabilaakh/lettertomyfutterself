@@ -31,7 +31,9 @@ with sync_playwright() as p:
             btn(t["letter"]["next"]).click()
             for k, n in (("share", "downloadShare"), ("personal", "downloadPersonal")):
                 btn(t["card"]["tabs"][k]).click()
-                with pg.expect_download() as i: btn(t["card"][n]).click()
-                i.value.save_as(OUT / f"theme-{l}-{k}-{theme}.png")
+                for d, label in t["card"]["templates"].items():
+                    pg.get_by_text(label, exact=True).click(); pg.locator(f'[data-card^="{k}:{d}:"]').wait_for()
+                    with pg.expect_download() as i: btn(t["card"][n]).click()
+                    i.value.save_as(OUT / f"theme-{l}-{k}-{d}-{theme}.png")
             print("PASS" if ok else "FAIL", l, theme, "->", got); bad += not ok
 sys.exit(bad)

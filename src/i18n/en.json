@@ -457,7 +457,15 @@
     "step": "One Step for Today",
     "fileShare": "share-card-relax-baitullah.png",
     "filePersonal": "reflection-card-relax-baitullah.png",
-    "dear": "Dear {name},"
+    "dear": "Dear {name},",
+    "campaign": "A Letter to My Future Self",
+    "pick": "Choose your card style",
+    "templates": {
+      "kaligrafi": "Calligraphy",
+      "amplop": "Envelope",
+      "kertas": "Paper",
+      "hening": "Stillness"
+    }
   },
   "downloads": {
     "remindTitle": "1 January 2028",

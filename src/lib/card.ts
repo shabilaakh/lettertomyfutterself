@@ -1,18 +1,23 @@
 import type { ThemeId } from "./engine";
 import type { Dict } from "./i18n";
+import type { Template } from "./session";
 import { makeCanvas, texture } from "./texture";
 
 /**
- * Tawakkul Edition cards, 1080 × 1920, drawn on the device: dark desk, ivory archive folder,
- * paper clip, binder clip and ink postmark. Inputs are the theme, the language and the name:
- * the letter and free-text answers never reach this file.
+ * Four card designs, 1080 × 1920, drawn on the device. One focal point per card, the rest is
+ * empty space; nothing important sits in the top or bottom 130 px, which Stories cover.
+ * Inputs are the theme, the language and the name: letters and free text never reach this file.
  */
 export type CardKind = "share" | "personal";
 
-const CARD_W = 1080;
-const CARD_H = 1920;
+const W = 1080;
+const H = 1920;
+const C = { night: "#1B0F36", ink: "#34225E", purple: "#4D3E75", soft: "#6D5F92", gold: "#CEB498", bronze: "#8A6A35", ivory: "#F6F2EE", paper: "#EFE9E1" };
 
-type CardFonts = { serif: string; sans: string };
+type Ctx = CanvasRenderingContext2D;
+type Fonts = { serif: string; sans: string };
+type Block = { text: string; font: (size: number) => string; size: number; lh: number; color: string; gap?: number; rule?: string };
+type Box = { x: number; w: number; y: number; h: number; align: "left" | "center"; anchor: "top" | "middle" | "bottom" };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -23,130 +28,24 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-const C = {
-  night: "#1B0F36",
-  royalPurple: "#5B4C84",
-  deepPurple: "#4D3E75",
-  tinta: "#34225E",
-  gold: "#CEB498",
-  ivory: "#F6F2EE",
-  folder: "#ECE6E1",
-};
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number | number[]) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+function tint(img: HTMLImageElement, color: string) {
+  const { c, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
+  ctx.drawImage(img, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, c.width, c.height);
+  return c;
 }
 
-function paperClip(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, angle: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.scale(scale, scale);
-  const g = ctx.createLinearGradient(0, 0, 22, 0);
-  g.addColorStop(0, "#8E8A96");
-  g.addColorStop(0.45, "#F4F2F6");
-  g.addColorStop(1, "#77737F");
-  ctx.shadowColor = "rgba(0,0,0,0.4)";
-  ctx.shadowBlur = 4;
-  ctx.shadowOffsetY = 3;
-  ctx.strokeStyle = g;
-  ctx.lineWidth = 2.2;
-  ctx.lineCap = "round";
-  ctx.stroke(new Path2D("M15 22V62a5 5 0 0 1-10 0V12a8 8 0 0 1 16 0v52a10 10 0 0 1-20 0V24"));
-  ctx.restore();
-}
-
-function binderClip(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.shadowColor = "rgba(0,0,0,0.5)";
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 4;
-  ctx.strokeStyle = "#C9C5CF";
-  ctx.lineWidth = 2.4;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(4, 8);
-  ctx.lineTo(22, 22);
-  ctx.lineTo(4, 36);
-  ctx.stroke();
-  ctx.fillStyle = "#2A2040";
-  roundRect(ctx, 22, 6, 38, 32, 4);
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  const g = ctx.createLinearGradient(0, 6, 0, 38);
-  g.addColorStop(0, "rgba(246,242,238,0.3)");
-  g.addColorStop(0.5, "rgba(246,242,238,0)");
-  g.addColorStop(1, "rgba(0,0,0,0.25)");
-  ctx.fillStyle = g;
-  roundRect(ctx, 22, 6, 38, 32, 4);
-  ctx.fill();
-  ctx.restore();
-}
-
-function postmark(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, fonts: CardFonts) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-0.2);
-  ctx.strokeStyle = "rgba(52,34,94,0.55)";
-  ctx.fillStyle = "rgba(52,34,94,0.6)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
-  ctx.stroke();
-  const text = "RELAX BAITULLAH · LETTER ARCHIVE · ";
-  ctx.font = `700 ${Math.round(r * 0.17)}px ${fonts.sans}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const chars = [...text];
-  chars.forEach((ch, i) => {
-    ctx.save();
-    ctx.rotate((i / chars.length) * Math.PI * 2);
-    ctx.fillText(ch, 0, -r * 0.84);
-    ctx.restore();
-  });
-  ctx.font = `700 ${Math.round(r * 0.17)}px ${fonts.sans}`;
-  ctx.fillText("OPEN ON", 0, -r * 0.14);
-  ctx.fillText("01 · 01 · 2028", 0, r * 0.16);
-  // cancellation waves
-  ctx.lineWidth = 2.2;
-  for (let k = 0; k < 4; k++) {
-    ctx.beginPath();
-    const yy = -r * 0.4 + k * r * 0.26;
-    ctx.moveTo(r * 1.1, yy);
-    for (let t = 0; t <= 1; t += 0.05) ctx.lineTo(r * 1.1 + t * r * 1.8, yy + Math.sin(t * Math.PI * 4) * 7);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-async function ensureFonts(fonts: CardFonts) {
-  if (typeof document === "undefined" || !document.fonts) return;
-  await Promise.all([
-    document.fonts.load(`italic 400 60px ${fonts.serif}`),
-    document.fonts.load(`400 60px ${fonts.serif}`),
-    document.fonts.load(`400 30px ${fonts.sans}`),
-    document.fonts.load(`700 30px ${fonts.sans}`),
-  ]).catch(() => undefined);
-}
-
-function readFonts(): CardFonts {
+async function readFonts(): Promise<Fonts> {
   const s = getComputedStyle(document.documentElement);
-  return {
-    serif: s.getPropertyValue("--font-newsreader").trim() || "Georgia, serif",
-    sans: s.getPropertyValue("--font-hanken").trim() || "Arial, sans-serif",
-  };
+  const get = (name: string, fallback: string) => s.getPropertyValue(name).trim() || fallback;
+  const f = { serif: get("--font-newsreader", "Georgia, serif"), sans: get("--font-hanken", "Arial, sans-serif") };
+  await Promise.all([`400 60px ${f.serif}`, `italic 400 60px ${f.serif}`, `400 30px ${f.sans}`, `600 30px ${f.sans}`].map((x) => document.fonts.load(x))).catch(() => undefined);
+  return f;
 }
 
-type Block = { font: (size: number) => string; size: number; lh: number; text: string; color: string; gap: number };
-
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
+function wrap(ctx: Ctx, text: string, width: number) {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {
@@ -159,149 +58,243 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
   return [...lines, line];
 }
 
-/** Sets blocks centred in a box, shrinking all of them together until they fit. */
-function setBlocks(ctx: CanvasRenderingContext2D, blocks: Block[], cx: number, top: number, width: number, height: number) {
-  for (let k = 1; k > 0.5; k -= 0.03) {
-    const set = blocks.map((b) => {
-      ctx.font = b.font(Math.round(b.size * k));
-      return { b, lines: wrap(ctx, b.text, width), lh: b.size * k * b.lh };
-    });
-    const total = set.reduce((h, s, i) => h + s.lines.length * s.lh + (i ? s.b.gap * k : 0), 0);
-    if (total > height) continue;
-    let y = top + (height - total) / 2;
-    set.forEach((s, i) => {
-      if (i) y += s.b.gap * k;
-      ctx.font = s.b.font(Math.round(s.b.size * k));
-      ctx.fillStyle = s.b.color;
-      for (const l of s.lines) {
-        ctx.fillText(l, cx, y + s.lh * 0.76);
-        y += s.lh;
-      }
-      if (i === 0) {
-        ctx.fillStyle = C.gold;
-        ctx.fillRect(cx - 60, y + (blocks[1].gap * k) / 2 - 2, 120, 4);
-      }
-    });
-    return;
+/** Same number of lines, but evenly long: no single word left alone on the last line. */
+function balance(ctx: Ctx, text: string, width: number) {
+  const best = wrap(ctx, text, width);
+  for (let w = width - 12; w > width * 0.5; w -= 12) {
+    const next = wrap(ctx, text, w);
+    if (next.length > best.length || next.some((l) => ctx.measureText(l).width > w)) break;
+    best.splice(0, best.length, ...next);
   }
-  throw new Error("Card text does not fit");
+  return best;
 }
 
-export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Promise<Blob> {
-  const fonts = readFonts();
-  await ensureFonts(fonts);
-  const { c: canvas, ctx } = makeCanvas(CARD_W, CARD_H);
-  const [campaign, brand, motif] = await Promise.all([loadImage("/brand/before-the-journey.png"), loadImage("/brand/relax-white.png"), loadImage("/brand/calligraphy.png")]);
-  const copy = t.themes[theme];
+/** Sets text blocks in a box, shrinking them together if a translation runs long. */
+function set(ctx: Ctx, blocks: Block[], b: Box) {
+  for (let k = 1; k >= 0.6; k -= 0.02) {
+    const rows = blocks.map((t) => {
+      ctx.font = t.font(t.size * k);
+      return { t, lines: balance(ctx, t.text, b.w), lh: t.size * k * t.lh, gap: (t.gap ?? 0) * k };
+    });
+    const total = rows.reduce((n, r) => n + r.gap + r.lines.length * r.lh, 0);
+    const wide = rows.some((r) => {
+      ctx.font = r.t.font(r.t.size * k);
+      return r.lines.some((l) => ctx.measureText(l).width > b.w + 1);
+    });
+    if ((total > b.h || wide) && k > 0.61) continue;
+    let y = b.anchor === "top" ? b.y : b.anchor === "middle" ? b.y - total / 2 : b.y - total;
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = b.align;
+    const x = b.align === "center" ? b.x + b.w / 2 : b.x;
+    for (const r of rows) {
+      if (r.t.rule) {
+        ctx.fillStyle = r.t.rule;
+        ctx.fillRect(b.align === "center" ? x - 32 : x, y + r.gap / 2 - 1, 64, 2);
+      }
+      y += r.gap;
+      ctx.font = r.t.font(r.t.size * k);
+      ctx.fillStyle = r.t.color;
+      for (const l of r.lines) {
+        ctx.fillText(l, x, y + r.lh / 2 + r.t.size * k * 0.32);
+        y += r.lh;
+      }
+    }
+    return;
+  }
+}
 
-  // 1. Desk
+function glow(ctx: Ctx, cx: number, cy: number, rx: number, ry: number, color: string) {
   ctx.fillStyle = C.night;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const glow = ctx.createRadialGradient(140, 120, 0, 140, 120, 760);
-  glow.addColorStop(0, "rgba(91,76,132,0.55)");
-  glow.addColorStop(1, "rgba(91,76,132,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-  ctx.globalAlpha = 0.075;
-  ctx.drawImage(motif, 130, 900, 1180, 1180 * (motif.height / motif.width));
-  ctx.globalAlpha = 1;
-  texture(ctx, "speckle", 13, 0.06, [0, 0, CARD_W, CARD_H], { scale: 1.6 });
-
-  // 2. Campaign logo
-  const L = 96;
-  const R = CARD_W - 96;
-  ctx.textBaseline = "alphabetic";
-  ctx.textAlign = "left";
-  ctx.drawImage(campaign, L, 120, 240, 240 * (campaign.height / campaign.width));
-
-  // 3. Heading: muted lead, bright second line, both sized to the longer one
-  ctx.letterSpacing = "-3px";
-  let hs = 96;
-  const setHead = () => (ctx.font = `600 ${hs}px ${fonts.sans}`);
-  for (setHead(); hs > 60 && Math.max(ctx.measureText(t.landing.lead).width, ctx.measureText(t.landing.rest).width) > R - L; hs -= 2) setHead();
-  setHead();
-  const fade = ctx.createLinearGradient(L, 0, L + 700, 0);
-  fade.addColorStop(0, "rgba(246,242,238,0.34)");
-  fade.addColorStop(1, "rgba(246,242,238,0.62)");
-  ctx.fillStyle = fade;
-  ctx.fillText(t.landing.lead, L, 496 - hs * 1.04);
-  ctx.fillStyle = C.ivory;
-  ctx.fillText(t.landing.rest, L, 496);
-  ctx.letterSpacing = "0px";
-
-  // 4. Folder
-  const fx = L;
-  const fy = 600;
-  const fw = R - L;
-  const fh = kind === "share" ? 930 : 970;
+  ctx.fillRect(0, 0, W, H);
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.75)";
-  ctx.shadowBlur = 60;
-  ctx.shadowOffsetY = 34;
-  ctx.fillStyle = C.folder;
-  roundRect(ctx, fx, fy - 56, fw * 0.42, 90, [28, 28, 0, 0]);
-  ctx.fill();
-  roundRect(ctx, fx, fy, fw, fh, [0, 36, 36, 36]);
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, color);
+  g.addColorStop(1, "rgba(27,15,54,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(-W, (-H * rx) / ry, W * 2, (H * 2 * rx) / ry);
+  ctx.restore();
+  texture(ctx, "speckle", 13, 0.04, [0, 0, W, H], { scale: 1.6 });
+}
+
+function envelope(ctx: Ctx, cy: number, name: string, motif: HTMLImageElement, f: Fonts) {
+  const w = 640;
+  const h = 420;
+  ctx.save();
+  ctx.translate(W / 2, cy);
+  ctx.rotate(-0.07);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.6)";
+  ctx.shadowBlur = 80;
+  ctx.shadowOffsetY = 50;
+  const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+  g.addColorStop(0, "#F8F4EF");
+  g.addColorStop(1, "#E6DED8");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, 8);
   ctx.fill();
   ctx.restore();
-  ctx.save();
-  roundRect(ctx, fx, fy, fw, fh, [0, 36, 36, 36]);
-  ctx.rect(fx, fy - 56, fw * 0.42, 90);
-  ctx.clip();
-  texture(ctx, "paper", 9, 0.45, [fx, fy - 56, fw, fh + 56]);
-  ctx.fillStyle = "rgba(52,34,94,0.08)";
-  for (let gy = fy + 24; gy < fy + fh; gy += 28) for (let gx = fx + 24; gx < fx + fw; gx += 28) ctx.fillRect(gx, gy, 2, 2);
-  ctx.restore();
-
-  // Folder labels
-  ctx.fillStyle = "rgba(52,34,94,0.75)";
-  ctx.font = `700 24px ${fonts.sans}`;
-  ctx.letterSpacing = "4px";
-  ctx.textAlign = "left";
-  ctx.fillText(kind === "share" ? "[ 01 ]" : "[ 02 ]", fx + 48, fy + 70);
-  ctx.textAlign = "right";
-  ctx.fillText(t.landing.file.toUpperCase(), fx + fw - 48, fy + 70);
-  ctx.letterSpacing = "0px";
-
-  // Content, centered in the folder
-  const cx = fx + fw / 2;
+  // Stamp with perforated edge
+  const [sx, sy, sw, sh] = [w / 2 - 154, -h / 2 + 40, 112, 138];
+  ctx.fillStyle = C.purple;
+  ctx.fillRect(sx, sy, sw, sh);
+  ctx.fillStyle = "#EFE9E4";
+  const hole = (x: number, y: number) => {
+    ctx.beginPath();
+    ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  for (let i = 0; i <= 8; i++) [sy, sy + sh].forEach((y) => hole(sx + (i * sw) / 8, y));
+  for (let i = 0; i <= 10; i++) [sx, sx + sw].forEach((x) => hole(x, sy + (i * sh) / 10));
+  ctx.drawImage(motif, sx + 19, sy + 34, 74, 74 * (motif.height / motif.width));
+  // Postmark
+  const [px, py] = [sx - 34, sy + 96];
+  ctx.strokeStyle = "rgba(52,34,94,.5)";
+  [[60, 2], [47, 1.2]].forEach(([r, l]) => {
+    ctx.lineWidth = l;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.fillStyle = "rgba(52,34,94,.62)";
   ctx.textAlign = "center";
-  const sans = (w: number) => (s: number) => `${w} ${s}px ${fonts.sans}`;
-  const italic = (s: number) => `italic 400 ${s}px ${fonts.serif}`;
-  ctx.font = italic(44);
-  let dear = t.card.dear;
-  while (ctx.measureText(dear).width > fw - 200) dear = `${[...dear].slice(0, -3).join("")}…,`;
-  ctx.fillStyle = C.royalPurple;
-  ctx.fillText(dear, cx, fy + 186);
-  const title: Block = { font: sans(600), size: kind === "share" ? 66 : 62, lh: 1.12, text: copy.title, color: C.tinta, gap: 0 };
-  setBlocks(
-    ctx,
-    kind === "share"
-      ? [title, { font: italic, size: 60, lh: 1.32, text: copy.card, color: C.deepPurple, gap: 96 }]
-      : [
-          title,
-          { font: sans(400), size: 34, lh: 1.42, text: copy.body, color: C.royalPurple, gap: 80 },
-          { font: sans(700), size: 26, lh: 1.3, text: t.card.step.toUpperCase(), color: C.tinta, gap: 44 },
-          { font: italic, size: 42, lh: 1.3, text: copy.action, color: C.deepPurple, gap: 14 },
-        ],
-    cx, fy + 206, fw - 184, fh - 400,
-  );
+  ctx.font = `600 15px ${f.sans}`;
+  ctx.fillText("1 JAN", px, py - 4);
+  ctx.font = `600 18px ${f.sans}`;
+  ctx.fillText("2028", px, py + 18);
+  // Addressee, as handwriting would sit
+  ctx.textAlign = "left";
+  ctx.fillStyle = C.ink;
+  let size = 62;
+  for (ctx.font = `italic 400 ${size}px ${f.serif}`; ctx.measureText(name).width > w - 128 && size > 28; size -= 2) ctx.font = `italic 400 ${size}px ${f.serif}`;
+  ctx.fillText(name, -w / 2 + 64, h / 2 - 82);
+  ctx.restore();
+}
 
-  // Date, right of the postmark
-  ctx.textAlign = "right";
-  ctx.fillStyle = "rgba(52,34,94,0.75)";
-  ctx.font = `500 25px ${fonts.sans}`;
-  ctx.fillText(t.card.opened, fx + fw - 48, fy + fh - 84);
-  ctx.fillStyle = C.tinta;
-  ctx.font = `600 34px ${fonts.sans}`;
-  ctx.fillText(t.card.date, fx + fw - 48, fy + fh - 44);
+export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict, template: Template): Promise<Blob> {
+  const copy = t.themes[theme];
+  const share = kind === "share";
+  const [f, campaign, brand, motif, silk, word, arabic] = await Promise.all([
+    readFonts(),
+    loadImage("/brand/before-the-journey.png"),
+    loadImage("/brand/relax-white.png"),
+    loadImage("/brand/calligraphy.png"),
+    // The Arabic lettering is supplied as artwork, so it looks the same in every browser.
+    ...(template === "kaligrafi" ? [loadImage("/cards/silk.jpg"), loadImage(`/cards/word-${theme}.png`), loadImage("/cards/campaign-ar.png")] : []),
+  ]);
+  const { c: canvas, ctx } = makeCanvas(W, H);
+  ctx.imageSmoothingQuality = "high";
+  const serif = (s: number) => `400 ${s}px ${f.serif}`;
+  const italic = (s: number) => `italic 400 ${s}px ${f.serif}`;
+  const sans = (s: number) => `400 ${s}px ${f.sans}`;
+  const bold = (s: number) => `600 ${s}px ${f.sans}`;
+  const logo = (img: HTMLImageElement, x: number, cy: number, w: number, color?: string) => {
+    const h = w * (img.height / img.width);
+    ctx.drawImage(color ? tint(img, color) : img, x, cy - h / 2, w, h);
+  };
+  const footer = (dark: boolean) => {
+    ctx.textAlign = "center";
+    ctx.font = italic(27);
+    ctx.fillStyle = dark ? "rgba(246,242,238,.7)" : C.soft;
+    ctx.fillText(t.card.campaign, W / 2, 1650);
+    logo(campaign, W / 2 - 182, 1730, 150, dark ? undefined : C.purple);
+    logo(brand, W / 2 + 32, 1730, 150, dark ? undefined : C.purple);
+  };
+  const details = (main: string, body: string, accent: string, k = 1, rule?: string): Block[] => [
+    { text: copy.body, font: sans, size: 31 * k, lh: 1.6, color: body, gap: 30 },
+    { text: t.card.step, font: bold, size: 27 * k, lh: 1.4, color: accent, gap: rule ? 110 : 60, rule },
+    { text: copy.action, font: italic, size: 39 * k, lh: 1.42, color: main, gap: 12 },
+  ];
 
-  postmark(ctx, fx + 150, fy + fh - 66, 92, fonts);
-  paperClip(ctx, fx + fw * 0.5, fy - 46, 2.3, 0.07);
-  binderClip(ctx, fx + fw - 64, fy + 420, 2.4);
+  if (template === "hening") {
+    glow(ctx, 920, 150, 1100, 1000, "#3A2A63");
+    ctx.globalAlpha = 0.07;
+    ctx.drawImage(motif, 200, -190, 1500, 1500 * (motif.height / motif.width));
+    ctx.globalAlpha = 1;
+    const dear: Block = { text: t.card.dear, font: italic, size: 40, lh: 1.3, color: C.gold };
+    set(
+      ctx,
+      share
+        ? [dear, { text: copy.card, font: serif, size: 74, lh: 1.24, color: C.ivory, gap: 40 }]
+        : [dear, { text: copy.title, font: serif, size: 78, lh: 1.12, color: C.ivory, gap: 28 }, ...details(C.ivory, "rgba(246,242,238,.8)", C.gold)],
+      { x: 120, w: 800, y: share ? 1450 : 1530, h: share ? 800 : 960, align: "left", anchor: "bottom" },
+    );
+    ctx.textAlign = "left";
+    ctx.font = italic(27);
+    ctx.fillStyle = "rgba(246,242,238,.7)";
+    ctx.fillText(t.card.campaign, 120, 1650);
+    logo(campaign, 120, 1730, 150);
+    logo(brand, 326, 1730, 150);
+  }
 
-  // 5. Brand logo
-  ctx.drawImage(brand, L, 1650, 240, 240 * (brand.height / brand.width));
+  if (template === "kertas") {
+    ctx.fillStyle = C.ivory;
+    ctx.fillRect(0, 0, W, H);
+    texture(ctx, "paper", 9, 0.12, [0, 0, W, H]);
+    ctx.strokeStyle = "#B0926D";
+    ctx.lineWidth = 2.6;
+    for (const a of [0, Math.PI / 4]) {
+      ctx.save();
+      ctx.translate(W / 2, 282);
+      ctx.rotate(a);
+      ctx.strokeRect(-19, -19, 38, 38);
+      ctx.restore();
+    }
+    const dear: Block = { text: t.card.dear, font: italic, size: 38, lh: 1.3, color: C.soft };
+    set(
+      ctx,
+      share
+        ? [dear, { text: copy.card, font: serif, size: 58, lh: 1.4, color: C.ink, gap: 36 }]
+        : [dear, { text: copy.title, font: serif, size: 64, lh: 1.16, color: C.ink, gap: 26 }, ...details(C.ink, "rgba(52,34,94,.84)", C.ink, 1, C.gold)],
+      { x: 190, w: 700, y: 910, h: 1060, align: "center", anchor: "middle" },
+    );
+    footer(false);
+  }
+
+  if (template === "amplop") {
+    glow(ctx, W / 2, 730, 900, 700, "#43326F");
+    envelope(ctx, share ? 770 : 600, t.card.dear, motif, f);
+    set(
+      ctx,
+      share
+        ? [{ text: copy.card, font: serif, size: 50, lh: 1.42, color: C.ivory }]
+        : [{ text: copy.title, font: serif, size: 58, lh: 1.15, color: C.ivory }, ...details(C.ivory, "rgba(246,242,238,.8)", C.gold, 0.96)],
+      { x: 170, w: 740, y: share ? 1130 : 920, h: share ? 420 : 640, align: "center", anchor: "top" },
+    );
+    footer(true);
+  }
+
+  if (template === "kaligrafi" && silk && word && arabic) {
+    ctx.drawImage(silk, 0, 0, W, H);
+    const [w, h] = share ? [740, 1000] : [800, 1340];
+    const x = (W - w) / 2;
+    const y = (H - h) / 2;
+    ctx.save();
+    ctx.shadowColor = "rgba(10,4,24,.5)";
+    ctx.shadowBlur = 70;
+    ctx.shadowOffsetY = 26;
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    texture(ctx, "paper", 9, 0.1, [x, y, w, h]);
+    const head = `${t.card.campaign}   /   ${t.card.dear.replace(/,$/, "")}`;
+    set(ctx, [{ text: head, font: serif, size: 25, lh: 1.4, color: C.soft }], { x: x + 50, w: w - 100, y: y + 60, h: 36, align: "center", anchor: "top" });
+    // One word per theme is the only focal point
+    const fit = Math.min((share ? 450 : 400) / word.width, (share ? 390 : 330) / word.height);
+    const mid = y + (share ? 375 : 325);
+    ctx.drawImage(word, (W - word.width * fit) / 2, mid - (word.height * fit) / 2, word.width * fit, word.height * fit);
+    if (share) {
+      set(ctx, [{ text: copy.card, font: italic, size: 36, lh: 1.42, color: C.ink }], { x: x + 100, w: w - 200, y: y + 700, h: 165, align: "center", anchor: "middle" });
+    } else {
+      set(ctx, [{ text: copy.title, font: serif, size: 46, lh: 1.18, color: C.ink }, ...details(C.ink, "rgba(52,34,94,.84)", C.bronze, 0.9)], { x: x + 90, w: w - 180, y: y + 580, h: 570, align: "center", anchor: "top" });
+    }
+    const fy = y + h - 84;
+    logo(campaign, x + 50, fy, 118, C.purple);
+    logo(brand, x + w - 50 - 114, fy, 114, C.purple);
+    ctx.drawImage(arabic, W / 2 - 145, fy - (145 * arabic.height) / arabic.width, 290, 290 * (arabic.height / arabic.width));
+  }
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
 }

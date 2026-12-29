@@ -832,11 +832,33 @@ Content:
 
 Avoid overcrowding the layout.
 
-## 12.4 Card Edition
+## 12.4 Card Design
 
-Both cards use **Tawakkul Edition**: elegant, simple, calm. There is no edition selection.
+Users choose one of four designs for both cards. Each has one focal point and wide empty margins; the user's name appears on all of them.
 
-Use the supplied Relax card design.
+| Design | Idea |
+|---|---|
+| Kaligrafi (default) | Ivory sheet on dark purple silk, one Arabic word per theme |
+| Amplop | Envelope addressed to the user |
+| Kertas | Ivory paper with a single gold star |
+| Hening | Large type over a faint Relax calligraphy |
+
+These are layout choices within Tawakkul Edition. They never affect the reflection result.
+
+Arabic words in Kaligrafi:
+
+| Theme | Word | Meaning |
+|---|---|---|
+| direction | وِجْهَة Wijhah | direction |
+| resilience | بِدَايَة Bidayah | beginning |
+| acceptance | رِضَا Ridha | acceptance, contentment |
+| connection | صِلَة Shilah | bond |
+| growth | هِمَّة Himmah | resolve, aspiration |
+| spirituality | قُرْب Qurb | closeness |
+| selfcare | رِفْق Rifq | gentleness |
+| gratitude | شُكْر Syukur | gratitude |
+
+Arabic campaign line: رسالة إلى نفسي في المستقبل. An Arabic speaker must check spelling and word choice before release.
 
 ## 12.5 Export Requirements
 

@@ -133,13 +133,13 @@ function App() {
     setStatus("cleared");
   };
 
-  const loadCard = (kind: CardKind): Promise<Blob> => {
+  const loadCard = (kind: CardKind, template = live.current.session.template): Promise<Blob> => {
     const s = live.current.session;
     const theme = reflect(s.answers)[0].id;
-    const key = `${kind}:${theme}:${s.lang}:${s.name}`;
+    const key = `${kind}:${template}:${theme}:${s.lang}:${s.name}`;
     const hit = cards.current.get(key);
     if (hit) return hit;
-    const made = import("@/lib/card").then((m) => m.generateCard(kind, theme, dictFor(s.lang, s.name)));
+    const made = import("@/lib/card").then((m) => m.generateCard(kind, theme, dictFor(s.lang, s.name), template));
     cards.current.set(key, made);
     made.catch(() => cards.current.delete(key));
     return made;
@@ -308,7 +308,7 @@ function App() {
           />
         )}
         {view === "card" && (
-          <Card t={t} kind={session.card} onKind={(card) => update({ card })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onBack={() => go("letter")} onNext={() => setAsk("finish")} />
+          <Card t={t} kind={session.card} onKind={(card) => update({ card })} template={session.template} onTemplate={(template) => update({ template })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onBack={() => go("letter")} onNext={() => setAsk("finish")} />
         )}
         {view === "done" && <Done t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} onRemind={remind} onAgain={begin} />}
         {view !== "processing" && <Utility lang={session.lang} onLang={(lang) => update({ lang })} onClear={active ? () => setAsk("clear") : undefined} t={t} />}

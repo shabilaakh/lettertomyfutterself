@@ -5,6 +5,7 @@ import type { CardKind } from "@/lib/card";
 import { CHANNELS, INSTAGRAM_URL } from "@/lib/config";
 import { QUESTIONS, type QuestionId, type Scored } from "@/lib/engine";
 import { DICTS, cleanName, fill, type Dict, type Lang } from "@/lib/i18n";
+import { TEMPLATES, type Template } from "@/lib/session";
 import { cleanEmail, cleanPhone, type Lead, type LeadResult } from "@/lib/lead";
 import { ABar, AButton, AHeading, AScreen, Folder, Glass, GoldArrow, InkPostmark, JourneyMap, Logos } from "./archive/parts";
 
@@ -554,13 +555,40 @@ export function EditLetter({ t, letter, edited, saved, onChange, onReset, onBack
   );
 }
 
-export function Card({ t, kind, onKind, load, status, onDownload, onShare, onBack, onNext }: {
-  t: Dict; kind: CardKind; onKind: (k: CardKind) => void; load: (k: CardKind) => Promise<Blob>; status: string;
+/** Small live preview of one design, showing the participant's own card. */
+function Thumb({ kind, template, version, load }: { kind: CardKind; template: Template; version: string; load: (k: CardKind, d: Template) => Promise<Blob> }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    let live = true;
+    let made = "";
+    load(kind, template).then(
+      (b) => {
+        if (live) setUrl((made = URL.createObjectURL(b)));
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+    // `version` covers the language; `load` reads the same values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, template, version]);
+  return (
+    <span className="block aspect-[9/16] w-full overflow-hidden rounded-[10px] bg-[#120A26]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {url && <img src={url} alt="" className="h-full w-full" />}
+    </span>
+  );
+}
+
+export function Card({ t, kind, onKind, template, onTemplate, load, status, onDownload, onShare, onBack, onNext }: {
+  t: Dict; kind: CardKind; onKind: (k: CardKind) => void; template: Template; onTemplate: (d: Template) => void; load: (k: CardKind, d?: Template) => Promise<Blob>; status: string;
   onDownload: (k: CardKind) => void; onShare: (k: CardKind) => void; onBack: () => void; onNext: () => void;
 }) {
   const c = t.card;
   const [attempt, setAttempt] = useState(0);
-  const key = `${kind}:${t.meta.short}:${attempt}`;
+  const key = `${kind}:${template}:${t.meta.short}:${attempt}`;
   const [shown, setShown] = useState<{ key: string; url: string | null }>({ key: "", url: null });
   useEffect(() => {
     let live = true;
@@ -577,7 +605,7 @@ export function Card({ t, kind, onKind, load, status, onDownload, onShare, onBac
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-    // `key` covers kind, language and retries; `load` reads the same values.
+    // `key` covers kind, design, language and retries; `load` reads the same values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const ready = shown.key === key && shown.url;
@@ -604,7 +632,7 @@ export function Card({ t, kind, onKind, load, status, onDownload, onShare, onBac
         <div className="relative aspect-[9/16] overflow-hidden rounded-[20px] bg-[#120A26]">
           {ready ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shown.url!} alt={`${c.alt}: ${c.tabs[kind]}`} className="h-full w-full" />
+            <img src={shown.url!} alt={`${c.alt}: ${c.tabs[kind]}, ${c.templates[template]}`} data-card={key} className="h-full w-full" />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center text-[14px] text-ivory/85" role="status">
               {failed ? c.failed : c.loading}
@@ -617,6 +645,18 @@ export function Card({ t, kind, onKind, load, status, onDownload, onShare, onBac
           )}
         </div>
       </Glass>
+      <fieldset className="mt-7">
+        <legend className="mx-auto text-center text-[14px] text-ivory/85">{c.pick}</legend>
+        <div className="mt-3 grid grid-cols-4 gap-2.5">
+          {TEMPLATES.map((d) => (
+            <label key={d} className="cursor-pointer rounded-[14px] p-1 text-center outline-1 outline-transparent transition has-checked:outline-2 has-checked:outline-gold has-focus-visible:outline-2 has-focus-visible:outline-ivory">
+              <input type="radio" name="template" className="sr-only" checked={template === d} onChange={() => onTemplate(d)} />
+              <Thumb kind={kind} template={d} version={t.meta.short} load={load} />
+              <span className={`mt-1.5 block pb-1 text-[12px] font-semibold ${template === d ? "text-gold" : "text-ivory/80"}`}>{c.templates[d]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className="mt-6 flex flex-col gap-3">
         <AButton onClick={() => onDownload(kind)} disabled={!ready}>
           {kind === "share" ? c.downloadShare : c.downloadPersonal}
