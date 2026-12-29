@@ -276,7 +276,7 @@ export function Letter({ t, letter, stale, status, onBack, onEdit, onReset, onDo
       <AHeading lead={c.lead} rest={c.rest} className="mt-7 text-[clamp(32px,9.5vw,44px)]" />
       <p className="mt-3 text-[16px] leading-relaxed text-ivory/85">{c.intro}</p>
       <Folder className="mt-7" label="[ 02 ]" meta={c.file}>
-        <article className="ar-sheet relative mt-4 rounded-[6px] px-5 pt-5 pb-6">
+        <article className="ar-sheet relative mt-4 rounded-[6px] pt-5 pr-9 pb-6 pl-5">
           <div className="space-y-4 text-[16.5px] leading-[1.7] break-words whitespace-pre-wrap text-tinta">
             {empty ? <p className="text-tinta/75">{c.empty}</p> : letter.trim().split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
           </div>
