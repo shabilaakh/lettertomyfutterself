@@ -1,0 +1,159 @@
+{
+  "meta": { "locale": "id-ID", "name": "Bahasa Indonesia", "short": "ID" },
+  "common": {
+    "back": "Sebelumnya", "next": "Lanjut", "cancel": "Batal", "language": "Bahasa", "privacy": "Privasi", "clear": "Hapus data",
+    "saved": "Tersimpan otomatis di browser ini", "step": "Pertanyaan {n} dari {total}", "stage": "Tahap {n} dari 4", "optional": "Boleh dikosongkan",
+    "required": "Pilih satu jawaban yang paling dekat denganmu untuk melanjutkan.", "draft": "Draf uji · belum untuk publik"
+  },
+  "landing": {
+    "lead": "Diriku Hari Ini,", "rest": "Diriku yang Akan Datang", "sub": "Percakapan kecil dengan diri sendiri.",
+    "choose": "Pilih bahasa", "file": "Personal file", "start": "Mulai Refleksi",
+    "resume": "Lanjutkan Refleksi", "fresh": "Mulai Refleksi Baru", "resumeNote": "Refleksi terakhirmu masih tersimpan di browser ini."
+  },
+  "opening": {
+    "lead": "Sebuah jeda", "rest": "untuk dirimu sendiri",
+    "intro": "Sebelum melangkah lebih jauh, mari berhenti sejenak.",
+    "body": [
+      "Ingat kembali hal-hal yang telah kamu lalui. Perjalanan yang membentukmu, hal-hal yang diam-diam kamu perjuangkan, dan harapan yang masih kamu simpan.",
+      "Tidak ada jawaban benar atau salah. Tidak ada penilaian tentang seberapa jauh kamu sudah melangkah.",
+      "Ini bukan tentang menjadi orang lain.",
+      "Ini tentang mengenali dirimu sendiri, hari ini."
+    ],
+    "cta": "Sudah siap memulai?"
+  },
+  "privacyNotice": "Jawaban refleksimu disimpan di browser pada perangkat yang kamu gunakan. Jawaban tidak dikirim ke server. Jika kamu menghapus data browser atau menggunakan perangkat lain, sesi yang tersimpan mungkin tidak dapat diakses.",
+  "stages": [
+    { "lead": "Menengok", "rest": "Kembali", "desc": "Peristiwa yang membentuk dirimu." },
+    { "lead": "", "rest": "Mengakui", "desc": "Hal-hal yang selama ini kamu bawa." },
+    { "lead": "", "rest": "Mempertahankan", "desc": "Hal-hal yang ingin tetap kamu jaga." },
+    { "lead": "Menatap", "rest": "ke Depan", "desc": "Harapan yang ingin kamu bawa." }
+  ],
+  "questions": {
+    "stage1_q1": { "text": "Ketika mengingat perjalananmu belakangan ini, momen apa yang paling membekas?", "options": {
+      "changed_view": { "label": "Pengalaman yang mengubah cara pandangku terhadap kehidupan.", "letter": "Yang paling membekas dari perjalananku belakangan ini adalah pengalaman yang mengubah cara pandangku terhadap kehidupan." },
+      "hard_time": { "label": "Masa sulit yang berhasil aku lewati.", "letter": "Yang paling membekas dari perjalananku belakangan ini adalah masa sulit yang berhasil aku lewati." },
+      "true_happiness": { "label": "Momen ketika aku benar-benar merasa bahagia.", "letter": "Yang paling membekas dari perjalananku belakangan ini adalah momen ketika aku benar-benar merasa bahagia." },
+      "someone_meaningful": { "label": "Seseorang yang memberikan arti dalam hidupku.", "letter": "Yang paling membekas dari perjalananku belakangan ini adalah seseorang yang memberikan arti dalam hidupku." },
+      "brave_decision": { "label": "Keputusan yang membutuhkan keberanian.", "letter": "Yang paling membekas dari perjalananku belakangan ini adalah sebuah keputusan yang membutuhkan keberanian." },
+      "unimagined": { "label": "Sesuatu yang tidak pernah aku bayangkan sebelumnya.", "letter": "Yang paling membekas dari perjalananku belakangan ini adalah sesuatu yang tidak pernah aku bayangkan sebelumnya." } } },
+    "stage1_q2": { "text": "Apa yang kamu pelajari tentang dirimu dari pengalaman tersebut?", "options": {
+      "stronger": { "label": "Ternyata aku lebih kuat dari yang kukira.", "letter": "Dari situ aku tahu, ternyata aku lebih kuat dari yang kukira." },
+      "let_go": { "label": "Aku perlu belajar mengikhlaskan.", "letter": "Dari situ aku tahu, aku perlu belajar mengikhlaskan." },
+      "not_all_now": { "label": "Aku tidak harus memahami semuanya sekarang.", "letter": "Dari situ aku tahu, aku tidak harus memahami semuanya sekarang." },
+      "treat_better": { "label": "Aku berhak memperlakukan diriku dengan lebih baik.", "letter": "Dari situ aku tahu, aku berhak memperlakukan diriku dengan lebih baik." },
+      "begin_again": { "label": "Aku selalu punya kesempatan untuk memulai kembali.", "letter": "Dari situ aku tahu, selalu ada kesempatan untuk memulai kembali." },
+      "still_learning": { "label": "Aku masih mencoba memahami semuanya.", "letter": "Sampai hari ini, aku masih mencoba memahami semuanya." } } },
+    "stage1_q3": { "text": "Jika perjalananmu selama ini memiliki sebuah judul, apa judul yang akan kamu berikan?", "placeholder": "Tulis judul perjalananmu…", "letter": "Kalau perjalanan ini punya judul, aku akan menamainya {x}" },
+    "stage2_q1": { "text": "Apa yang paling banyak memenuhi pikiranmu akhir-akhir ini?", "options": {
+      "uncertainty": { "label": "Ketidakpastian tentang masa depan.", "letter": "Akhir-akhir ini, pikiranku banyak dipenuhi ketidakpastian tentang masa depan." },
+      "expectations": { "label": "Ekspektasi diri sendiri dan orang lain.", "letter": "Akhir-akhir ini, pikiranku banyak dipenuhi ekspektasi, dari diriku sendiri dan dari orang lain." },
+      "relationships": { "label": "Hubungan dengan orang-orang di sekitarku.", "letter": "Akhir-akhir ini, aku banyak memikirkan hubungan dengan orang-orang di sekitarku." },
+      "career": { "label": "Pekerjaan, karier, dan pencapaian.", "letter": "Akhir-akhir ini, aku banyak memikirkan pekerjaan, karier, dan pencapaian." },
+      "purpose": { "label": "Mencari arah dan tujuan hidup.", "letter": "Akhir-akhir ini, aku banyak memikirkan arah dan tujuan hidupku." },
+      "self_peace": { "label": "Belajar berdamai dengan diri sendiri.", "letter": "Akhir-akhir ini, aku sedang belajar berdamai dengan diri sendiri." } } },
+    "stage2_q2": { "text": "Hal apa yang sebenarnya layak kamu apresiasi dari dirimu sendiri?", "options": {
+      "kept_trying": { "label": "Tetap berusaha meskipun keadaan tidak mudah.", "letter": "Tapi ada yang layak kuapresiasi: aku tetap berusaha meskipun keadaan tidak mudah." },
+      "tried_again": { "label": "Mencoba kembali setelah mengalami kekecewaan.", "letter": "Tapi ada yang layak kuapresiasi: aku mencoba kembali setelah mengalami kekecewaan." },
+      "present_for_loved": { "label": "Tetap hadir untuk orang-orang yang kusayangi.", "letter": "Tapi ada yang layak kuapresiasi: aku tetap hadir untuk orang-orang yang kusayangi." },
+      "hard_choices": { "label": "Berani mengambil keputusan sulit.", "letter": "Tapi ada yang layak kuapresiasi: aku berani mengambil keputusan sulit." },
+      "accepting": { "label": "Belajar menerima hal-hal di luar kendaliku.", "letter": "Tapi ada yang layak kuapresiasi: aku mau belajar menerima hal-hal di luar kendaliku." },
+      "day_by_day": { "label": "Bertahan dan menjalani hari demi hari.", "letter": "Tapi ada yang layak kuapresiasi: aku bertahan dan menjalani hari demi hari." } } },
+    "stage2_q3": { "text": "Jika kamu bisa mengatakan sesuatu kepada dirimu yang pernah melewati masa tersulit, apa yang ingin kamu katakan?", "placeholder": "Untuk diriku yang dulu…", "letter": "Kepada diriku yang pernah melewati masa tersulit, aku ingin berkata: {x}" },
+    "stage3_q1": { "text": "Dari semua hal yang telah kamu lalui, bagian mana dari dirimu yang tidak ingin kamu kehilangan?", "options": {
+      "kindness": { "label": "Kebaikan hatiku.", "letter": "Dari semua yang telah kulalui, aku tidak ingin kehilangan kebaikan hatiku." },
+      "curiosity": { "label": "Rasa ingin tahuku.", "letter": "Dari semua yang telah kulalui, aku tidak ingin kehilangan rasa ingin tahuku." },
+      "courage": { "label": "Keberanianku.", "letter": "Dari semua yang telah kulalui, aku tidak ingin kehilangan keberanianku." },
+      "faith": { "label": "Keimananku.", "letter": "Dari semua yang telah kulalui, aku tidak ingin kehilangan keimananku." },
+      "care_for_others": { "label": "Kepedulianku terhadap orang lain.", "letter": "Dari semua yang telah kulalui, aku tidak ingin kehilangan kepedulianku terhadap orang lain." },
+      "ability_restart": { "label": "Kemampuanku untuk memulai kembali.", "letter": "Dari semua yang telah kulalui, aku tidak ingin kehilangan kemampuanku untuk bangkit dan memulai lagi." },
+      "see_good": { "label": "Kemampuanku melihat kebaikan dalam hal-hal sederhana.", "letter": "Dari semua yang telah kulalui, aku tidak ingin kehilangan kemampuanku melihat kebaikan dalam hal-hal sederhana." } } },
+    "stage3_q2": { "text": "Apa yang paling berarti dalam cara kamu ingin menjalani kehidupan?", "options": {
+      "clear_purpose": { "label": "Hidup dengan tujuan yang jelas.", "letter": "Yang paling berarti bagiku adalah hidup dengan tujuan yang jelas." },
+      "meaningful_bonds": { "label": "Memiliki hubungan yang bermakna.", "letter": "Yang paling berarti bagiku adalah memiliki hubungan yang bermakna." },
+      "keep_growing": { "label": "Terus bertumbuh menjadi pribadi yang lebih baik.", "letter": "Yang paling berarti bagiku adalah terus bertumbuh menjadi pribadi yang lebih baik." },
+      "freedom": { "label": "Memiliki kebebasan menentukan jalan hidup.", "letter": "Yang paling berarti bagiku adalah memiliki kebebasan menentukan jalan hidup." },
+      "close_to_allah": { "label": "Menjaga kedekatan dengan Allah.", "letter": "Yang paling berarti bagiku adalah menjaga kedekatan dengan Allah." },
+      "benefit_others": { "label": "Memberikan manfaat bagi orang lain.", "letter": "Yang paling berarti bagiku adalah memberikan manfaat bagi orang lain." },
+      "everyday_calm": { "label": "Menemukan ketenangan dalam keseharian.", "letter": "Yang paling berarti bagiku adalah menemukan ketenangan dalam keseharian." } } },
+    "stage3_q3": { "text": "Apa satu hal yang ingin kamu ingat tentang dirimu hari ini, ketika suatu saat membaca surat ini kembali?", "placeholder": "Aku ingin mengingat bahwa…", "letter": "Satu hal yang kutitipkan supaya kamu ingat tentang diriku hari ini: {x}" },
+    "stage4_q1": { "text": "Apa yang diam-diam kamu harapkan untuk babak kehidupan berikutnya?", "options": {
+      "new_chance": { "label": "Kesempatan untuk memulai kembali.", "letter": "Diam-diam, untuk babak berikutnya aku berharap ada kesempatan untuk memulai kembali." },
+      "deeper_bonds": { "label": "Hubungan yang lebih bermakna.", "letter": "Diam-diam, untuk babak berikutnya aku mengharapkan hubungan yang lebih bermakna." },
+      "career_growth": { "label": "Pertumbuhan dalam karier.", "letter": "Diam-diam, untuk babak berikutnya aku mengharapkan pertumbuhan dalam karier." },
+      "time_loved": { "label": "Lebih banyak waktu bersama orang-orang tersayang.", "letter": "Diam-diam, untuk babak berikutnya aku mengharapkan lebih banyak waktu bersama orang-orang tersayang." },
+      "better_self_bond": { "label": "Hubungan yang lebih baik dengan diri sendiri.", "letter": "Diam-diam, untuk babak berikutnya aku mengharapkan hubungan yang lebih baik dengan diriku sendiri." },
+      "closer_to_allah": { "label": "Kedekatan yang lebih kuat dengan Allah.", "letter": "Diam-diam, untuk babak berikutnya aku mengharapkan kedekatan yang lebih kuat dengan Allah." },
+      "courage_delayed": { "label": "Keberanian untuk mewujudkan sesuatu yang selama ini tertunda.", "letter": "Diam-diam, untuk babak berikutnya aku mengharapkan keberanian untuk mewujudkan sesuatu yang selama ini tertunda." } } },
+    "stage4_q2": { "text": "Apa sesuatu yang belum bisa kamu kendalikan, tetapi sedang kamu pelajari untuk menerimanya?", "placeholder": "Aku sedang belajar menerima…", "letter": "Ada juga yang belum bisa kukendalikan, tetapi sedang kupelajari untuk kuterima: {x}" },
+    "stage4_q3": { "text": "Ketika kehidupan tidak berjalan sesuai rencana, apa yang ingin kamu ingatkan kepada dirimu sendiri?", "options": {
+      "no_rush": { "label": "Aku tidak harus terburu-buru menjalani hidup.", "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: kamu tidak harus terburu-buru menjalaninya." },
+      "surrender_outcome": { "label": "Aku hanya perlu berusaha sebaik mungkin dan menyerahkan hasilnya kepada Allah.", "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: kamu hanya perlu berusaha sebaik mungkin dan menyerahkan hasilnya kepada Allah." },
+      "progress_stays": { "label": "Hambatan tidak menghapus kemajuan yang sudah aku capai.", "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: hambatan tidak menghapus kemajuan yang sudah kamu capai." },
+      "always_restart": { "label": "Aku selalu punya kesempatan untuk memulai kembali.", "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: kamu boleh memulai lagi." },
+      "not_lost": { "label": "Tidak mengetahui jawabannya bukan berarti aku tersesat.", "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: tidak mengetahui jawabannya bukan berarti kamu tersesat." },
+      "good_in_every": { "label": "Selalu ada kebaikan yang bisa ditemukan dalam setiap perjalanan.", "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: selalu ada kebaikan yang bisa ditemukan dalam setiap perjalanan." } } }
+  },
+  "processing": { "lead": "Merangkai", "rest": "jawabanmu.", "body": "Sebentar, kami menyusun refleksi dan suratmu di perangkat ini." },
+  "result": {
+    "lead": "Gambaran", "rest": "Dirimu", "intro": "Dari jawaban yang kamu pilih, inilah yang paling banyak muncul hari ini.",
+    "main": "Paling menonjol", "also": "Juga hadir", "from": "Terlihat dari jawabanmu",
+    "stepTitle": "Satu Langkah Hari Ini", "note": "Ini refleksi dari jawaban yang kamu pilih hari ini, bukan diagnosis psikologis, penilaian keimanan, atau gambaran utuh tentang kepribadianmu.",
+    "cta": "Baca suratmu"
+  },
+  "themes": {
+    "direction": { "title": "Sedang Mencari Arah", "body": "Sebagian jawabanmu menyinggung arah dan tujuan. Belum punya semua jawaban tidak berarti kamu tertinggal. Kamu sedang memilih apa yang benar-benar penting.", "action": "Tuliskan tiga hal yang penting bagimu, lalu pilih satu yang ingin kamu perhatikan hari ini.", "card": "Aku belum tahu semua jawabannya, dan hari ini aku tetap melangkah." },
+    "resilience": { "title": "Belajar Memulai Kembali", "body": "Sebagian jawabanmu bercerita tentang bertahan, mencoba lagi, dan memberi diri kesempatan baru, juga ketika keadaannya tidak mudah.", "action": "Pilih satu hal yang tertunda dan mulai kerjakan selama 15 menit.", "card": "Aku sedang belajar bahwa memulai kembali juga bagian dari perjalanan." },
+    "acceptance": { "title": "Belajar Menerima", "body": "Sebagian jawabanmu menyentuh hal-hal yang tidak sepenuhnya ada di tanganmu, dan usahamu untuk memberi ruang bagi hal itu.", "action": "Pisahkan hal yang masih bisa kamu upayakan dari hal yang perlu kamu terima dan serahkan kepada Allah.", "card": "Aku sedang belajar menerima bahwa tidak semua hal harus kupahami hari ini." },
+    "connection": { "title": "Menjaga Hal yang Berarti", "body": "Sebagian jawabanmu kembali kepada orang-orang di sekitarmu, dan keinginanmu untuk hadir serta menjaga hubungan dengan mereka.", "action": "Hubungi seseorang yang berarti dan sampaikan apresiasimu.", "card": "Aku ingin lebih hadir untuk orang-orang yang berarti bagiku." },
+    "growth": { "title": "Bertumbuh dengan Tujuan", "body": "Sebagian jawabanmu menunjuk pada keinginan untuk berkembang, mengambil keputusan, dan mewujudkan hal yang kamu anggap penting.", "action": "Pilih satu prioritas kecil yang bisa kamu kerjakan hari ini.", "card": "Aku sedang bertumbuh, satu keputusan kecil setiap kalinya." },
+    "spirituality": { "title": "Menguatkan Hubungan dengan Allah", "body": "Jawabanmu menempatkan kedekatan dengan Allah sebagai hal yang ingin kamu jaga dan bawa ke babak berikutnya.", "action": "Luangkan waktu membaca Al-Qur'an dan memahami satu ayat melalui tafsir yang tepercaya.", "card": "Aku ingin berusaha sebaik mungkin, lalu menyerahkan hasilnya kepada Allah." },
+    "selfcare": { "title": "Belajar Memperhatikan Diri", "body": "Sebagian jawabanmu berbicara tentang berdamai dengan diri sendiri dan memperlakukan dirimu dengan lebih baik.", "action": "Berhenti sejenak, kenali kebutuhanmu hari ini, dan pilih satu tindakan sederhana yang baik untuk dirimu.", "card": "Aku sedang belajar memperlakukan diriku dengan lebih baik." },
+    "gratitude": { "title": "Menemukan Makna dalam Hal Sederhana", "body": "Sebagian jawabanmu menangkap kebaikan, ketenangan, dan kebahagiaan yang hadir dalam keseharian.", "action": "Tuliskan tiga hal sederhana yang patut kamu syukuri.", "card": "Aku sedang belajar melihat kebaikan dalam hal-hal yang sederhana." }
+  },
+  "letter": {
+    "title": "Surat untuk Diriku di Masa Depan", "lead": "Surat untuk Diriku", "rest": "di Masa Depan", "file": "Surat pribadi",
+    "greeting": "Untuk diriku di masa depan,", "opening": "Aku menulis surat ini pada {date}. Saat kamu membacanya kembali, mungkin ada yang sudah berubah. Aku ingin menitipkan sedikit cerita tentang diriku hari ini.",
+    "closing": "Terima kasih sudah kembali membaca surat ini.", "sign": "Dari dirimu, hari ini.",
+    "intro": "Surat ini disusun dari jawabanmu. Ubah sesukamu sampai terasa seperti suaramu.",
+    "edit": "Edit surat", "download": "Unduh Surat", "next": "Lihat kartu refleksi", "date": "Dibuka 1 Januari 2028",
+    "editLead": "Jadikan", "editRest": "suratmu sendiri.", "editIntro": "Tambah, ubah, atau hapus bagian mana pun. Perubahan tersimpan otomatis.", "label": "Isi surat", "done": "Selesai mengedit", "empty": "Suratmu masih kosong. Tulis sesuatu atau susun ulang dari jawabanmu.",
+    "reset": "Susun ulang dari jawabanku", "resetTitle": "Susun ulang surat?", "resetBody": "Hasil editanmu akan diganti dengan surat baru dari jawaban dan bahasa yang sedang kamu pilih.", "resetOk": "Ya, susun ulang",
+    "stale": "Jawaban atau bahasa sudah berubah sejak surat ini kamu edit. Tulisanmu sengaja tidak kami ubah.", "fileName": "Surat-untuk-Diriku-di-Masa-Depan.docx"
+  },
+  "card": {
+    "lead": "Kartu", "rest": "refleksimu.", "tabs": { "share": "Share Card", "personal": "Personal Reflection Card" },
+    "sub": { "share": "Untuk Story-mu. Isi surat dan tulisan pribadimu tidak ada di kartu ini.", "personal": "Untuk kamu simpan sendiri. Isi suratmu tidak ada di kartu ini." },
+    "downloadShare": "Unduh Share Card", "downloadPersonal": "Unduh Personal Reflection Card", "send": "Bagikan", "next": "Lanjut ke unduhan",
+    "loading": "Menyiapkan kartu…", "failed": "Kartu gagal dibuat. Muat ulang halaman, lalu coba lagi. Jawabanmu tetap tersimpan.", "retry": "Coba lagi",
+    "alt": "Pratinjau kartu", "opened": "Dibaca kembali", "date": "1 Januari 2028", "step": "Satu Langkah Hari Ini",
+    "fileShare": "share-card-relax-baitullah.png", "filePersonal": "kartu-refleksi-relax-baitullah.png"
+  },
+  "downloads": {
+    "lead": "Simpan yang ingin", "rest": "kamu bawa.", "intro": "Unduh surat dan kartumu sebelum menyelesaikan refleksi. Setelah selesai, data yang tersimpan di browser ini dihapus.",
+    "remindTitle": "1 Januari 2028", "remindBody": "Waktu untuk membaca kembali suratmu, pukul 09.00 WIB.", "remind": "Ingatkan Aku",
+    "finish": "Selesaikan refleksi", "finishTitle": "Selesaikan refleksi?", "finishBody": "Jawaban, surat, dan kartu akan dihapus dari penyimpanan browser ini. Pastikan kamu sudah mengunduhnya.", "finishOk": "Ya, selesaikan", "notYet": "Surat belum diunduh."
+  },
+  "done": {
+    "lead": "Sampai bertemu lagi,", "rest": "diriku.", "body": "Refleksimu sudah selesai dan data yang tersimpan sudah dihapus dari browser ini.", "last": "Surat dan kartumu masih bisa diunduh selama halaman ini terbuka.", "again": "Mulai Refleksi Baru"
+  },
+  "calendar": { "title": "Baca Kembali Surat untuk Diriku", "description": "Luangkan waktu untuk membaca kembali surat yang pernah kamu tulis untuk dirimu sendiri.", "fileName": "baca-kembali-suratku-2028.ics" },
+  "dialogs": {
+    "freshTitle": "Mulai refleksi baru?", "freshBody": "Sesi yang tersimpan, termasuk jawaban dan suratmu, akan diganti dan tidak bisa dikembalikan.", "freshOk": "Ya, mulai baru",
+    "clearTitle": "Hapus data refleksi?", "clearBody": "Semua jawaban, hasil refleksi, dan surat akan dihapus dari browser ini dan tidak bisa dikembalikan.", "clearOk": "Ya, hapus"
+  },
+  "status": {
+    "letterOk": "Surat sudah diunduh.", "letterFail": "Surat gagal diunduh. Periksa koneksimu, lalu coba lagi.", "cardOk": "Kartu sudah diunduh. Kalau tidak muncul, tekan lama gambar kartu lalu simpan.",
+    "icsOk": "Pengingat sudah diunduh. Buka filenya, lalu tambahkan ke kalendermu.", "icsFail": "Pengingat gagal dibuat. Catat manual: 1 Januari 2028, 09.00 WIB.", "shareFallback": "Browser ini belum bisa membagikan langsung. Kartu sudah diunduh.",
+    "cleared": "Data refleksi sudah dihapus dari browser ini.", "noStorage": "Browser ini tidak mengizinkan penyimpanan. Kamu tetap bisa lanjut, tetapi jawaban hilang kalau halaman ditutup.", "corrupt": "Sesi sebelumnya tidak bisa dipulihkan. Kamu bisa memulai refleksi baru."
+  },
+  "privacyPage": {
+    "lead": "Cara refleksimu", "rest": "diproses.", "back": "Kembali ke halaman awal",
+    "sections": [
+      ["Tersimpan di perangkatmu", "Jawaban, hasil refleksi, surat, bahasa, dan langkah terakhirmu disimpan di browser ini sampai kamu menghapusnya atau menyelesaikan refleksi."],
+      ["Tidak dikirim ke server", "Surat, kartu, dan pengingat dibuat langsung di perangkatmu. Relax Baitullah tidak menerima atau membaca isinya."],
+      ["Tidak tersinkron", "Sesi tidak bisa dibuka dari browser atau perangkat lain. Kalau data browser dihapus atau kamu memakai mode privat, sesi bisa hilang. Orang lain yang memakai browser ini juga bisa membukanya, jadi hapus data setelah memakai perangkat bersama."],
+      ["Statistik anonim", "Kami hanya menghitung kunjungan, refleksi yang dimulai atau selesai, dan jenis file yang diunduh. Jawaban, tema, dan isi surat tidak ikut tercatat."],
+      ["Yang tidak kami minta", "Tidak perlu login, nama, email, atau nomor telepon. File yang sudah kamu unduh ada di perangkatmu dan tidak ikut terhapus."]
+    ]
+  }
+}

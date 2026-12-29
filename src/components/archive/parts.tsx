@@ -6,11 +6,9 @@ import Mark from "@/components/Mark";
  * Newsreader Italic phrase; gold only as a flat accent, never for small text.
  */
 
-export const NIGHT = "#1B0F36";
-
 export function ArchiveGround({ children }: { children: React.ReactNode }) {
   return (
-    <section className="ar-ground relative flex flex-1 flex-col overflow-hidden bg-[#1B0F36] text-ivory">
+    <section className="ar-ground relative flex flex-1 flex-col overflow-clip bg-[#1B0F36] text-ivory">
       {/* Two soft rounded-diamond outlines, from the reference boards */}
       <svg aria-hidden className="pointer-events-none absolute -right-28 top-[38%] w-[460px] opacity-70" viewBox="0 0 460 460" fill="none">
         <rect x="120" y="60" width="240" height="240" rx="56" transform="rotate(45 240 180)" stroke="url(#ar-edge)" strokeWidth="1.2" />
@@ -46,7 +44,7 @@ export function MetaRow({ folio }: { folio: string }) {
   );
 }
 
-export function ABar({ onBack, step }: { onBack?: () => void; step: number }) {
+export function ABar({ onBack, back, value, max, pill, label }: { onBack?: () => void; back: string; value: number; max: number; pill: string; label: string }) {
   return (
     <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center pt-2">
       {onBack ? (
@@ -54,17 +52,17 @@ export function ABar({ onBack, step }: { onBack?: () => void; step: number }) {
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
             <path d="M16 10H4m5-5-5 5 5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          Kembali
+          {back}
         </button>
       ) : (
         <span />
       )}
       <Mark className="h-7 bg-ivory" label="Relax Baitullah" />
-      <div className="flex items-center justify-self-end gap-2" role="img" aria-label={`Langkah ${step} dari 5`}>
-        <span className="relative block h-[3px] w-14 overflow-hidden rounded-full bg-ivory/15">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-gold" style={{ width: `${(step / 5) * 100}%` }} />
+      <div className="flex items-center justify-self-end gap-2" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
+        <span className="relative block h-[3px] w-10 overflow-hidden rounded-full bg-ivory/15 min-[400px]:w-14">
+          <span className="absolute inset-y-0 left-0 rounded-full bg-gold transition-[width] duration-300" style={{ width: `${(value / max) * 100}%` }} />
         </span>
-        <span className="rounded-full bg-ivory px-2 py-0.5 text-[11px] font-semibold text-tinta tabular-nums">{step}/5</span>
+        <span className="rounded-full bg-ivory px-2 py-0.5 text-[11px] font-semibold text-tinta tabular-nums">{pill}</span>
       </div>
     </div>
   );
@@ -73,7 +71,7 @@ export function ABar({ onBack, step }: { onBack?: () => void; step: number }) {
 /** Grotesk heading; `lead` is set muted, `rest` bright, `accent` in Newsreader Italic. */
 export function AHeading({ lead, rest, accent, className = "", stack = false }: { lead?: string; rest?: string; accent?: string; className?: string; stack?: boolean }) {
   return (
-    <h1 className={`font-sans font-semibold tracking-[-0.025em] leading-[1.02] ${className}`}>
+    <h1 tabIndex={-1} data-heading className={`outline-none font-sans font-semibold tracking-[-0.025em] leading-[1.02] ${className}`}>
       {lead && <span className={`ar-fade ${stack ? "block" : ""}`}>{lead} </span>}
       {rest && <span className="text-ivory">{rest}</span>}
       {accent && <span className="font-serif font-normal tracking-normal italic text-light-champagne"> {accent}</span>}

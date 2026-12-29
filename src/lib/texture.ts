@@ -147,31 +147,3 @@ export function texture(
   ctx.fillRect(0, 0, w / s, h / s);
   ctx.restore();
 }
-
-/** Fine scratches and dust, as on an old book cover. */
-export function scratches(ctx: CanvasRenderingContext2D, seed: number, w: number, h: number, color: string, count: number) {
-  const r = rng(seed);
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineCap = "round";
-  for (let i = 0; i < count; i++) {
-    const x = r() * w;
-    const y = r() * h;
-    ctx.globalAlpha = 0.04 + r() * 0.12;
-    if (r() < 0.45) {
-      ctx.beginPath();
-      ctx.arc(x, y, 0.6 + r() * 1.8, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      const a = r() * Math.PI;
-      const len = 14 + r() * 60;
-      ctx.lineWidth = 0.6 + r() * 0.9;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + r() * 10, y + Math.sin(a) * len * 0.5 - r() * 10, x + Math.cos(a) * len, y + Math.sin(a) * len);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-}

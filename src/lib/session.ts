@@ -1,0 +1,82 @@
+import { QUESTIONS, isValidAnswer, type Answers } from "./engine";
+import type { Lang } from "./i18n";
+
+/** Saved in this browser only, until the participant deletes it or finishes. No expiry. */
+const KEY = "relax.reflection.v1";
+
+export const STEPS = ["opening", "question", "result", "letter", "edit", "card", "downloads"] as const;
+export type Step = (typeof STEPS)[number];
+export type Result = { id: string; score: number }[];
+
+export type Session = {
+  version: 1;
+  lang: Lang;
+  step: Step;
+  question: number;
+  answers: Answers;
+  createdAt: string;
+  /** Snapshot of the last generated result and letter (always rebuilt from the answers on use). */
+  result: Result | null;
+  generatedLetter: string | null;
+  /** The participant's version. Null until they change something. */
+  editedLetter: string | null;
+  /** Generated text at the moment editing began, to notice later changes in answers or language. */
+  editedFrom: string | null;
+  card: "share" | "personal";
+  cardEdition: "tawakkul";
+};
+
+export const newSession = (lang: Lang): Session => ({
+  version: 1, lang, step: "opening", question: 0, answers: {}, createdAt: new Date().toISOString(),
+  result: null, generatedLetter: null, editedLetter: null, editedFrom: null, card: "share", cardEdition: "tawakkul",
+});
+
+export type Loaded = { state: "empty" | "found" | "corrupt" | "unavailable"; session: Session | null };
+
+export function loadSession(): Loaded {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(KEY);
+    localStorage.setItem(`${KEY}.test`, "1");
+    localStorage.removeItem(`${KEY}.test`);
+  } catch {
+    return { state: "unavailable", session: null };
+  }
+  if (!raw) return { state: "empty", session: null };
+  try {
+    const s = JSON.parse(raw) as Session;
+    if (s.version !== 1 || !STEPS.includes(s.step) || Number.isNaN(Date.parse(s.createdAt))) throw new Error("bad session");
+    const text = (v: unknown) => (typeof v === "string" ? v : null);
+    const answers: Answers = {};
+    for (const q of QUESTIONS) if (isValidAnswer(q.id, s.answers?.[q.id])) answers[q.id] = s.answers[q.id];
+    return {
+      state: "found",
+      session: {
+        ...newSession(s.lang === "en" ? "en" : "id"),
+        step: s.step, createdAt: s.createdAt, answers,
+        question: Math.min(Math.max(Number(s.question) || 0, 0), QUESTIONS.length - 1),
+        editedLetter: text(s.editedLetter), editedFrom: text(s.editedFrom),
+        card: s.card === "personal" ? "personal" : "share",
+      },
+    };
+  } catch {
+    return { state: "corrupt", session: null };
+  }
+}
+
+export function saveSession(s: Session): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSession() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* nothing was stored */
+  }
+}

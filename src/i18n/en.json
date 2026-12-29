@@ -1,0 +1,159 @@
+{
+  "meta": { "locale": "en-GB", "name": "English", "short": "EN" },
+  "common": {
+    "back": "Previous", "next": "Next", "cancel": "Cancel", "language": "Language", "privacy": "Privacy", "clear": "Clear data",
+    "saved": "Saved automatically in this browser", "step": "Question {n} of {total}", "stage": "Stage {n} of 4", "optional": "You can leave this blank",
+    "required": "Choose the answer that feels closest to you to continue.", "draft": "Test draft · not for public release"
+  },
+  "landing": {
+    "lead": "Who I Am Today,", "rest": "Who I Am Becoming", "sub": "A small conversation with yourself.",
+    "choose": "Choose your language", "file": "Personal file", "start": "Begin Reflection",
+    "resume": "Continue Reflection", "fresh": "Start a New Reflection", "resumeNote": "Your last reflection is still saved in this browser."
+  },
+  "opening": {
+    "lead": "A pause", "rest": "just for you",
+    "intro": "Before you go any further, let's stop for a moment.",
+    "body": [
+      "Think back on what you've been through. The journey that shaped you, the things you've quietly fought for, and the hopes you still hold.",
+      "There are no right or wrong answers. No one is measuring how far you've come.",
+      "This isn't about becoming someone else.",
+      "It's about knowing yourself, as you are today."
+    ],
+    "cta": "Ready to begin?"
+  },
+  "privacyNotice": "Your reflection answers are saved in the browser on the device you're using. They are not sent to a server. If you clear your browser data or switch devices, you may not be able to access your saved session.",
+  "stages": [
+    { "lead": "Looking", "rest": "Back", "desc": "The moments that shaped you." },
+    { "lead": "", "rest": "Acknowledging", "desc": "The things you've been carrying." },
+    { "lead": "Holding", "rest": "On", "desc": "The things you want to keep." },
+    { "lead": "Looking", "rest": "Ahead", "desc": "The hopes you want to take with you." }
+  ],
+  "questions": {
+    "stage1_q1": { "text": "When you look back on your recent journey, which moment has stayed with you the most?", "options": {
+      "changed_view": { "label": "An experience that changed how I see life.", "letter": "What has stayed with me most lately is an experience that changed how I see life." },
+      "hard_time": { "label": "A hard time I made it through.", "letter": "What has stayed with me most lately is a hard time I made it through." },
+      "true_happiness": { "label": "A moment when I felt truly happy.", "letter": "What has stayed with me most lately is a moment when I felt truly happy." },
+      "someone_meaningful": { "label": "Someone who brought meaning to my life.", "letter": "What has stayed with me most lately is someone who brought meaning to my life." },
+      "brave_decision": { "label": "A decision that took courage.", "letter": "What has stayed with me most lately is a decision that took courage." },
+      "unimagined": { "label": "Something I never imagined would happen.", "letter": "What has stayed with me most lately is something I never imagined would happen." } } },
+    "stage1_q2": { "text": "What did that experience teach you about yourself?", "options": {
+      "stronger": { "label": "I'm stronger than I thought.", "letter": "It showed me that I'm stronger than I thought." },
+      "let_go": { "label": "I need to learn to let go.", "letter": "It showed me that I need to learn to let go." },
+      "not_all_now": { "label": "I don't have to understand everything right now.", "letter": "It showed me that I don't have to understand everything right now." },
+      "treat_better": { "label": "I deserve to treat myself better.", "letter": "It showed me that I deserve to treat myself better." },
+      "begin_again": { "label": "I always have the chance to begin again.", "letter": "It showed me that there is always a chance to begin again." },
+      "still_learning": { "label": "I'm still trying to make sense of it all.", "letter": "Even today, I'm still trying to make sense of it all." } } },
+    "stage1_q3": { "text": "If your journey so far had a title, what would you call it?", "placeholder": "Give your journey a title…", "letter": "If this journey had a title, I would call it {x}" },
+    "stage2_q1": { "text": "What has been on your mind the most lately?", "options": {
+      "uncertainty": { "label": "Not knowing what the future holds.", "letter": "Lately, my mind has been full of not knowing what the future holds." },
+      "expectations": { "label": "Expectations, my own and other people's.", "letter": "Lately, my mind has been full of expectations, my own and other people's." },
+      "relationships": { "label": "My relationships with the people around me.", "letter": "Lately, I've been thinking a lot about my relationships with the people around me." },
+      "career": { "label": "Work, career, and achievement.", "letter": "Lately, I've been thinking a lot about work, career, and achievement." },
+      "purpose": { "label": "Finding direction and purpose.", "letter": "Lately, I've been thinking a lot about finding direction and purpose." },
+      "self_peace": { "label": "Learning to make peace with myself.", "letter": "Lately, I've been learning to make peace with myself." } } },
+    "stage2_q2": { "text": "What do you truly deserve to appreciate about yourself?", "options": {
+      "kept_trying": { "label": "I kept trying, even when things weren't easy.", "letter": "Still, there is something I want to appreciate: I kept trying, even when things weren't easy." },
+      "tried_again": { "label": "I tried again after being disappointed.", "letter": "Still, there is something I want to appreciate: I tried again after being disappointed." },
+      "present_for_loved": { "label": "I kept showing up for the people I love.", "letter": "Still, there is something I want to appreciate: I kept showing up for the people I love." },
+      "hard_choices": { "label": "I had the courage to make hard decisions.", "letter": "Still, there is something I want to appreciate: I had the courage to make hard decisions." },
+      "accepting": { "label": "I'm learning to accept what I can't control.", "letter": "Still, there is something I want to appreciate: I'm learning to accept what I can't control." },
+      "day_by_day": { "label": "I held on and took it one day at a time.", "letter": "Still, there is something I want to appreciate: I held on and took it one day at a time." } } },
+    "stage2_q3": { "text": "If you could say something to the you who went through the hardest time, what would it be?", "placeholder": "To the person I was then…", "letter": "To the me who went through the hardest time, I want to say: {x}" },
+    "stage3_q1": { "text": "After everything you've been through, which part of yourself do you never want to lose?", "options": {
+      "kindness": { "label": "My kind heart.", "letter": "After everything I've been through, I never want to lose my kind heart." },
+      "curiosity": { "label": "My curiosity.", "letter": "After everything I've been through, I never want to lose my curiosity." },
+      "courage": { "label": "My courage.", "letter": "After everything I've been through, I never want to lose my courage." },
+      "faith": { "label": "My faith.", "letter": "After everything I've been through, I never want to lose my faith." },
+      "care_for_others": { "label": "My care for others.", "letter": "After everything I've been through, I never want to lose my care for others." },
+      "ability_restart": { "label": "My ability to begin again.", "letter": "After everything I've been through, I never want to lose my ability to get up and start over." },
+      "see_good": { "label": "My ability to see the good in simple things.", "letter": "After everything I've been through, I never want to lose my ability to see the good in simple things." } } },
+    "stage3_q2": { "text": "What matters most to you in the way you want to live?", "options": {
+      "clear_purpose": { "label": "Living with a clear purpose.", "letter": "What matters most to me is living with a clear purpose." },
+      "meaningful_bonds": { "label": "Having meaningful relationships.", "letter": "What matters most to me is having meaningful relationships." },
+      "keep_growing": { "label": "Continuing to grow into a better person.", "letter": "What matters most to me is continuing to grow into a better person." },
+      "freedom": { "label": "Having the freedom to choose my own path.", "letter": "What matters most to me is having the freedom to choose my own path." },
+      "close_to_allah": { "label": "Staying close to Allah.", "letter": "What matters most to me is staying close to Allah." },
+      "benefit_others": { "label": "Being of benefit to others.", "letter": "What matters most to me is being of benefit to others." },
+      "everyday_calm": { "label": "Finding calm in everyday life.", "letter": "What matters most to me is finding calm in everyday life." } } },
+    "stage3_q3": { "text": "When you read this letter again someday, what is one thing you want to remember about who you are today?", "placeholder": "I want to remember that…", "letter": "One thing I want you to remember about who I am today: {x}" },
+    "stage4_q1": { "text": "What do you quietly hope for in the next chapter of your life?", "options": {
+      "new_chance": { "label": "A chance to begin again.", "letter": "For the next chapter, I quietly hope for a chance to begin again." },
+      "deeper_bonds": { "label": "More meaningful relationships.", "letter": "For the next chapter, I quietly hope for more meaningful relationships." },
+      "career_growth": { "label": "Growth in my career.", "letter": "For the next chapter, I quietly hope for growth in my career." },
+      "time_loved": { "label": "More time with the people I love.", "letter": "For the next chapter, I quietly hope for more time with the people I love." },
+      "better_self_bond": { "label": "A better relationship with myself.", "letter": "For the next chapter, I quietly hope for a better relationship with myself." },
+      "closer_to_allah": { "label": "A deeper closeness to Allah.", "letter": "For the next chapter, I quietly hope for a deeper closeness to Allah." },
+      "courage_delayed": { "label": "The courage to pursue something I've been putting off.", "letter": "For the next chapter, I quietly hope for the courage to pursue something I've been putting off." } } },
+    "stage4_q2": { "text": "What is something you can't control yet, but are learning to accept?", "placeholder": "I'm learning to accept…", "letter": "There is also something I can't control yet, but am learning to accept: {x}" },
+    "stage4_q3": { "text": "When life doesn't go to plan, what do you want to remind yourself?", "options": {
+      "no_rush": { "label": "I don't have to rush through life.", "letter": "If life doesn't go to plan, remember this: you don't have to rush through it." },
+      "surrender_outcome": { "label": "I only need to do my best and leave the outcome to Allah.", "letter": "If life doesn't go to plan, remember this: you only need to do your best and leave the outcome to Allah." },
+      "progress_stays": { "label": "Setbacks don't erase the progress I've made.", "letter": "If life doesn't go to plan, remember this: setbacks don't erase the progress you've made." },
+      "always_restart": { "label": "I always have the chance to begin again.", "letter": "If life doesn't go to plan, remember this: you are allowed to start over." },
+      "not_lost": { "label": "Not knowing the answer doesn't mean I'm lost.", "letter": "If life doesn't go to plan, remember this: not knowing the answer doesn't mean you're lost." },
+      "good_in_every": { "label": "There is always some good to be found in every journey.", "letter": "If life doesn't go to plan, remember this: there is always some good to be found in every journey." } } }
+  },
+  "processing": { "lead": "Gathering", "rest": "your answers.", "body": "One moment. Your reflection and letter are being put together on this device." },
+  "result": {
+    "lead": "A Glimpse", "rest": "of You", "intro": "From the answers you chose, this is what came up most today.",
+    "main": "Most present", "also": "Also present", "from": "Seen in your answers",
+    "stepTitle": "One Step for Today", "note": "This is a reflection of the answers you chose today. It is not a psychological diagnosis, a measure of faith, or a complete picture of who you are.",
+    "cta": "Read your letter"
+  },
+  "themes": {
+    "direction": { "title": "Searching for Direction", "body": "Some of your answers touch on direction and purpose. Not having every answer doesn't mean you're behind. You're working out what truly matters.", "action": "Write down three things that matter to you, then choose one to give your attention to today.", "card": "I don't have all the answers, and I'm still moving forward today." },
+    "resilience": { "title": "Learning to Begin Again", "body": "Some of your answers speak of holding on, trying again, and giving yourself another chance, even when it isn't easy.", "action": "Choose one thing you've been putting off and work on it for 15 minutes.", "card": "I'm learning that beginning again is part of the journey too." },
+    "acceptance": { "title": "Learning to Accept", "body": "Some of your answers touch on things that aren't fully in your hands, and on your effort to make room for them.", "action": "Separate what you can still work on from what you need to accept and entrust to Allah.", "card": "I'm learning to accept that I don't have to understand everything today." },
+    "connection": { "title": "Holding On to What Matters", "body": "Some of your answers come back to the people around you, and to your wish to be present and care for those relationships.", "action": "Reach out to someone who matters to you and tell them what you appreciate about them.", "card": "I want to be more present for the people who matter to me." },
+    "growth": { "title": "Growing with Purpose", "body": "Some of your answers point to a wish to grow, make decisions, and bring to life what you believe is important.", "action": "Choose one small priority you can work on today.", "card": "I'm growing, one small decision at a time." },
+    "spirituality": { "title": "Drawing Closer to Allah", "body": "Your answers place closeness to Allah among the things you want to protect and carry into the next chapter.", "action": "Set aside time to read the Qur'an and understand one verse through a trusted tafsir.", "card": "I want to do my best, then leave the outcome to Allah." },
+    "selfcare": { "title": "Learning to Care for Yourself", "body": "Some of your answers speak of making peace with yourself and treating yourself with more kindness.", "action": "Pause for a moment, notice what you need today, and choose one simple act that is good for you.", "card": "I'm learning to treat myself with more kindness." },
+    "gratitude": { "title": "Finding Meaning in Simple Things", "body": "Some of your answers notice the goodness, calm, and happiness found in everyday life.", "action": "Write down three simple things you're grateful for.", "card": "I'm learning to see the good in simple things." }
+  },
+  "letter": {
+    "title": "A Letter to My Future Self", "lead": "A Letter to", "rest": "My Future Self", "file": "Personal letter",
+    "greeting": "To my future self,", "opening": "I'm writing this letter on {date}. By the time you read it again, some things may have changed. I want to leave you a small piece of who I am today.",
+    "closing": "Thank you for coming back to this letter.", "sign": "From you, today.",
+    "intro": "This letter is built from your answers. Change anything until it sounds like you.",
+    "edit": "Edit letter", "download": "Download Letter", "next": "See your reflection card", "date": "Open on 1 January 2028",
+    "editLead": "Make this letter", "editRest": "your own.", "editIntro": "Add, change, or remove any part. Your edits are saved automatically.", "label": "Letter text", "done": "Finish editing", "empty": "Your letter is empty. Write something, or rebuild it from your answers.",
+    "reset": "Rebuild from my answers", "resetTitle": "Rebuild your letter?", "resetBody": "Your edits will be replaced with a new letter based on your current answers and language.", "resetOk": "Yes, rebuild",
+    "stale": "Your answers or language have changed since you edited this letter. We left your writing exactly as it is.", "fileName": "A-Letter-to-My-Future-Self.docx"
+  },
+  "card": {
+    "lead": "Your", "rest": "reflection card.", "tabs": { "share": "Share Card", "personal": "Personal Reflection Card" },
+    "sub": { "share": "Made for your Story. Your letter and private words are not on this card.", "personal": "Made for you to keep. Your letter is not on this card." },
+    "downloadShare": "Download Share Card", "downloadPersonal": "Download Personal Reflection Card", "send": "Share", "next": "Continue to downloads",
+    "loading": "Preparing your card…", "failed": "We couldn't create the card. Reload the page and try again. Your answers are still saved.", "retry": "Try again",
+    "alt": "Card preview", "opened": "To be opened on", "date": "1 January 2028", "step": "One Step for Today",
+    "fileShare": "share-card-relax-baitullah.png", "filePersonal": "reflection-card-relax-baitullah.png"
+  },
+  "downloads": {
+    "lead": "Keep what you", "rest": "want to carry.", "intro": "Download your letter and cards before you finish. Once you finish, the data saved in this browser is deleted.",
+    "remindTitle": "1 January 2028", "remindBody": "A time to read your letter again, at 09.00 WIB (Jakarta time).", "remind": "Remind Me",
+    "finish": "Finish reflection", "finishTitle": "Finish your reflection?", "finishBody": "Your answers, letter, and cards will be deleted from this browser's storage. Make sure you've downloaded them.", "finishOk": "Yes, finish", "notYet": "You haven't downloaded your letter yet."
+  },
+  "done": {
+    "lead": "Until we meet again,", "rest": "future me.", "body": "Your reflection is complete, and the saved data has been deleted from this browser.", "last": "You can still download your letter and cards while this page is open.", "again": "Start a New Reflection"
+  },
+  "calendar": { "title": "Revisit Your Letter to Yourself", "description": "Take a moment to read the letter you once wrote to your future self.", "fileName": "revisit-your-letter-2028.ics" },
+  "dialogs": {
+    "freshTitle": "Start a new reflection?", "freshBody": "Your saved session, including your answers and letter, will be replaced and can't be recovered.", "freshOk": "Yes, start new",
+    "clearTitle": "Clear your reflection data?", "clearBody": "All answers, results, and your letter will be deleted from this browser and can't be recovered.", "clearOk": "Yes, clear it"
+  },
+  "status": {
+    "letterOk": "Your letter has been downloaded.", "letterFail": "We couldn't download the letter. Check your connection and try again.", "cardOk": "Your card has been downloaded. If it doesn't appear, press and hold the card image to save it.",
+    "icsOk": "Your reminder has been downloaded. Open the file to add it to your calendar.", "icsFail": "We couldn't create the reminder. Note it down instead: 1 January 2028, 09.00 WIB.", "shareFallback": "This browser can't share directly yet, so your card has been downloaded.",
+    "cleared": "Your reflection data has been deleted from this browser.", "noStorage": "This browser doesn't allow storage. You can still continue, but your answers will be lost if you close the page.", "corrupt": "We couldn't restore your previous session. You can start a new reflection."
+  },
+  "privacyPage": {
+    "lead": "How your reflection", "rest": "is handled.", "back": "Back to the start",
+    "sections": [
+      ["Saved on your device", "Your answers, results, letter, language, and last step are saved in this browser until you delete them or finish the reflection."],
+      ["Not sent to a server", "Your letter, cards, and reminder are created on your device. Relax Baitullah does not receive or read them."],
+      ["Not synced", "Your session can't be opened from another browser or device. It may be lost if browser data is cleared or you use private browsing. Anyone else using this browser could open it, so clear your data after using a shared device."],
+      ["Anonymous statistics", "We only count visits, reflections started or completed, and the type of file downloaded. Answers, themes, and letters are never recorded."],
+      ["What we don't ask for", "No login, name, email, or phone number. Files you've downloaded stay on your device and are not deleted."]
+    ]
+  }
+}

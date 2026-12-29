@@ -1,0 +1,90 @@
+"""End-to-end QA: python3 docs/qa_flow.py [base_url] [output_dir]. Needs Playwright and Chrome."""
+import json, sys, re, zipfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp/qa"); OUT.mkdir(exist_ok=True)
+D = {l: json.loads((Path(__file__).parent.parent / f"src/i18n/{l}.json").read_text()) for l in ("id", "en")}
+SECRET = "RAHASIA <xyz> & $& \"kutip\" 🌙"
+fails = []
+def check(name, ok):
+    print("PASS" if ok else "FAIL", name)
+    if not ok: fails.append(name)
+
+def run(p, lang, w, h, engine="chromium"):
+    t, tag, o = D[lang], f"{lang}-{w}", D["en" if lang == "id" else "id"]
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    c = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, has_touch=w < 900, is_mobile=w < 900, accept_downloads=True)
+    pg = c.new_page(); reqs, errs = [], []
+    pg.on("request", lambda r: reqs.append(r.url + " " + (r.post_data or "")))
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "_vercel" not in (m.text + str(m.location)) else None)
+    btn = lambda n: pg.get_by_role("button", name=n, exact=True)
+    overflow, small = [], set()
+    def shot(n):
+        pg.wait_for_timeout(600)
+        if pg.evaluate("document.documentElement.scrollWidth > innerWidth"): overflow.append(n)
+        for s in pg.evaluate("[...document.querySelectorAll('button,a,label:has(input)')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.height<44)}).map(e=>e.innerText)"): small.add(s)
+        pg.screenshot(path=str(OUT / f"{tag}-{n}.png"), full_page=True)
+    def dl(name):
+        with pg.expect_download() as i: btn(name).first.click()
+        f = OUT / f"{tag}-{i.value.suggested_filename}"; i.value.save_as(f); return f
+    heading = lambda s: pg.get_by_role("heading", level=1).filter(has_text=s)
+
+    pg.goto(BASE); pg.wait_for_load_state("networkidle")
+    pg.get_by_text(t["meta"]["name"], exact=True).click(); shot("01-landing")
+    btn(t["landing"]["start"]).click(); shot("02-opening")
+    btn(t["opening"]["cta"]).click()
+    for i, (qid, q) in enumerate(t["questions"].items()):
+        if "options" in q:
+            if i == 0:
+                btn(t["common"]["next"]).click(); check(f"{tag} required message", pg.get_by_text(t["common"]["required"]).is_visible()); shot("03-required")
+            opts = list(q["options"].values()); pg.get_by_text(opts[min(1, len(opts)-1) if i != 11 else 1]["label"], exact=True).click()
+        elif i != 5:  # question 6 stays blank
+            pg.locator("textarea").fill(SECRET if i == 2 else "Jawaban bebas nomor %d" % i)
+        if i in (0, 2, 6): shot(f"04-q{i+1:02}")
+        if i == 7:  # leave, resume, switch language and back
+            pg.reload(); btn(t["landing"]["resume"]).click()
+            check(f"{tag} resume at question 8 with answer", pg.get_by_text("8/12").is_visible() and pg.locator("input:checked").count() == 1)
+            btn(o["meta"]["name"]).click(); check(f"{tag} language switch keeps answer", pg.get_by_text(o["questions"][qid]["text"]).is_visible() and pg.locator("input:checked").count() == 1); btn(t["meta"]["name"]).click()
+            pg.go_back(); check(f"{tag} browser back leaves question", pg.get_by_role("heading", level=1).count() == 1)
+            pg.reload(); btn(t["landing"]["resume"]).click()
+            while not pg.get_by_text("8/12").is_visible(): btn(t["common"]["next"]).click(); pg.wait_for_timeout(50)
+        btn(t["common"]["next"]).click()
+    shot("05-processing")
+    heading(t["result"]["rest"]).wait_for(); shot("06-result")
+    btn(t["result"]["cta"]).click(); body = pg.locator("article").inner_text(); shot("07-letter")
+    check(f"{tag} free text exact in letter", SECRET in body and "{x}" not in body and "undefined" not in body)
+    btn(t["letter"]["edit"]).click(); ta = pg.locator("#letter"); ta.fill(ta.input_value() + "\n\nTAMBAHAN & <edit>"); shot("08-edit")
+    pg.reload(); btn(t["landing"]["resume"]).click(); check(f"{tag} edit survives reload", "TAMBAHAN & <edit>" in pg.locator("#letter").input_value())
+    btn(t["letter"]["done"]).click()
+    btn(o["meta"]["name"]).click(); check(f"{tag} edited letter untouched by language switch", "TAMBAHAN" in pg.locator("article").inner_text() and pg.get_by_text(o["letter"]["stale"]).is_visible()); btn(t["meta"]["name"]).click()
+    f = dl(t["letter"]["download"]); z = zipfile.ZipFile(f); x = z.read("word/document.xml").decode(); src = zipfile.ZipFile(Path(__file__).parent.parent / "public/templates/relax-letter-template.docx")
+    check(f"{tag} docx has edited letter", "TAMBAHAN &amp; &lt;edit&gt;" in x and "🌙" in x)
+    check(f"{tag} docx keeps every other template part", all(z.read(n) == src.read(n) for n in src.namelist() if n != "word/document.xml"))
+    btn(t["letter"]["next"]).click(); pg.locator("img").wait_for(); shot("09-card-share"); a = dl(t["card"]["downloadShare"])
+    btn(t["card"]["tabs"]["personal"]).click(); pg.locator("img").wait_for(); shot("10-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
+    from PIL import Image
+    check(f"{tag} cards 1080x1920", Image.open(a).size == Image.open(a2).size == (1080, 1920))
+    btn(t["card"]["next"]).click(); ics = dl(t["downloads"]["remind"]).read_bytes().decode(); shot("11-downloads")
+    check(f"{tag} ics", "DTSTART;TZID=Asia/Jakarta:20280101T090000" in ics and t["calendar"]["title"] in ics.replace("\r\n ", ""))
+    btn(t["downloads"]["finish"]).click(); shot("12-finish"); btn(t["common"]["cancel"]).click(); check(f"{tag} cancel keeps data", pg.evaluate("localStorage.length") == 1)
+    btn(t["downloads"]["finish"]).click(); btn(t["downloads"]["finishOk"]).click(); shot("13-done")
+    check(f"{tag} finish clears storage", pg.evaluate("localStorage.length") == 0)
+    check(f"{tag} letter still downloadable after finish", b"TAMBAHAN" in zipfile.ZipFile(dl(t["letter"]["download"])).read("word/document.xml"))
+    pg.reload(); check(f"{tag} fresh landing after finish", pg.get_by_role("button", name=D["id"]["landing"]["start"]).is_visible())
+    # clear data and start-new confirmation
+    btn(D["id"]["landing"]["start"]).click(); btn(D["id"]["opening"]["cta"]).click(); pg.reload(); btn(D["id"]["landing"]["fresh"]).click()
+    check(f"{tag} start new asks first", pg.get_by_role("dialog").is_visible()); btn(D["id"]["common"]["cancel"]).click(); shot("14-returning")
+    btn(D["id"]["common"]["clear"]).click(); btn(D["id"]["dialogs"]["clearOk"]).click(); check(f"{tag} clear data works", pg.evaluate("localStorage.length") == 0 and btn(D["id"]["landing"]["start"]).is_visible())
+    pg.evaluate("localStorage.setItem('relax.reflection.v1','{oops')"); pg.reload(); check(f"{tag} corrupt session message", pg.get_by_text(D["id"]["status"]["corrupt"]).is_visible())
+    pg.goto(BASE + "/privasi#" + lang); shot("15-privacy")
+    check(f"{tag} no answers in any request", not any(re.search("RAHASIA|TAMBAHAN|Jawaban", r) for r in reqs))
+    check(f"{tag} no third-party requests", all(r.startswith((BASE, "blob:", "data:")) for r in reqs))
+    check(f"{tag} no overflow {overflow}", not overflow); check(f"{tag} targets >= 44px {small}", not small); check(f"{tag} no errors {errs[:3]}", not errs)
+    b.close()
+
+with sync_playwright() as p:
+    for lang, w, h in (("id", 390, 844), ("en", 360, 740), ("id", 820, 1180), ("en", 1280, 800)): run(p, lang, w, h)
+print("FAILED:" if fails else "ALL PASS", fails or ""); sys.exit(bool(fails))

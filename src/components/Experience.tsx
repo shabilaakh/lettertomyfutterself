@@ -1,221 +1,284 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/lib/analytics";
-import { generateCard } from "@/lib/generate-card";
-import { downloadIcs } from "@/lib/generate-ics";
-import { downloadBlob, downloadLetter } from "@/lib/download-letter";
-import type { PromptId } from "@/lib/config";
-import WelcomeScreen from "./WelcomeScreen";
-import ReflectionScreen from "./ReflectionScreen";
-import LetterEditor from "./LetterEditor";
-import LetterPreview from "./LetterPreview";
-import DigitalCard from "./DigitalCard";
-import CalendarReminder from "./CalendarReminder";
-import CompletionScreen from "./CompletionScreen";
-import ChooseLook, { type Look } from "./ChooseLook";
-import {
-  ArchiveCard,
-  ArchiveCompletion,
-  ArchiveEditor,
-  ArchivePreview,
-  ArchiveReflection,
-  ArchiveReminder,
-  ArchiveWelcome,
-} from "./archive/screens";
+import type { CardKind } from "@/lib/card";
+import { buildDocx } from "@/lib/docx";
+import { downloadBlob } from "@/lib/download";
+import { QUESTIONS, firstUnanswered, reflect } from "@/lib/engine";
+import { DICTS } from "@/lib/i18n";
+import { buildIcs } from "@/lib/ics";
+import { buildLetter } from "@/lib/letter";
+import { clearSession, loadSession, newSession, saveSession, type Session, type Step } from "@/lib/session";
+import { ArchiveGround } from "./archive/parts";
+import { Confirm, DraftStrip, Utility } from "./chrome";
+import { Card, Done, Downloads, EditLetter, Landing, Letter, Opening, Processing, Question, Result } from "./screens";
 
-const STEPS = ["choose", "welcome", "reflection", "editor", "preview", "card", "reminder", "completion"] as const;
-type Step = (typeof STEPS)[number];
-const CARD_FILE = "a-letter-to-my-future-self.png";
+type View = "landing" | "processing" | "done" | Step;
+type Place = { view: View; question: number };
+type Ask = "fresh" | "clear" | "finish" | "reset" | null;
+
+/** Saved data exists only in the browser, so the app starts after hydration. */
+export default function Experience() {
+  const client = useSyncExternalStore(() => () => {}, () => true, () => false);
+  return client ? <App /> : <main className="min-h-dvh" />;
+}
+
+function withOutputs(s: Session): Session {
+  if (firstUnanswered(s.answers) !== -1) return { ...s, result: null, generatedLetter: null };
+  return { ...s, result: reflect(s.answers).map(({ id, score }) => ({ id, score })), generatedLetter: buildLetter(s.answers, DICTS[s.lang], s.createdAt) };
+}
 
 /**
- * Step-based single page. The letter lives only in this component's state:
- * it is never stored, sent, put in a URL, or passed to analytics.
+ * One page, one state object, saved to this browser on every change.
+ * Answers and letters are never sent, put in a URL, or passed to analytics.
  */
-export default function Experience() {
-  const [step, setStep] = useState<Step>("choose");
-  // Look only changes visuals. It is kept in memory, never stored, sent or tracked.
-  const [look, setLook] = useState<Look>("female");
-  const [prompt, setPrompt] = useState<PromptId | null>(null);
-  const [letter, setLetter] = useState("");
-  const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
-  const [cardError, setCardError] = useState(false);
-  const [cardStatus, setCardStatus] = useState("");
-  const [doneStatus, setDoneStatus] = useState("");
-  const started = useRef(false);
+function App() {
+  const [loaded] = useState(loadSession);
+  const [session, setSession] = useState<Session>(() => loaded.session ?? newSession("id"));
+  const [active, setActive] = useState(Boolean(loaded.session));
+  const [view, setView] = useState<View>("landing");
+  const [saved, setSaved] = useState(loaded.state !== "unavailable");
+  // Status holds a key, not text, so it follows a language switch.
+  const [status, setStatus] = useState<keyof typeof DICTS.id.status | "">(loaded.state === "corrupt" ? "corrupt" : loaded.state === "unavailable" ? "noStorage" : "");
+  const [ask, setAsk] = useState<Ask>(null);
+  const [gotLetter, setGotLetter] = useState(false);
+  // Handlers read the newest values here, also when several run before a render.
+  const live = useRef({ session, active, view });
+  const cards = useRef(new Map<string, Promise<Blob>>());
 
-  const go = useCallback((next: Step) => {
-    setStep(next);
-    window.history.pushState({ ...(window.history.state ?? {}), step: next }, "");
+  const t = DICTS[session.lang];
+  const letter = session.editedLetter ?? session.generatedLetter ?? buildLetter(session.answers, t, session.createdAt);
+  const stale = session.editedLetter !== null && session.editedFrom !== null && session.editedFrom !== buildLetter(session.answers, t, session.createdAt);
+
+  const commit = (next: Session, nowActive = live.current.active) => {
+    const full = withOutputs(next);
+    live.current = { ...live.current, session: full, active: nowActive };
+    setSession(full);
+    setActive(nowActive);
+    if (nowActive) setSaved(saveSession(full));
+  };
+  const update = (patch: Partial<Session>) => commit({ ...live.current.session, ...patch });
+
+  const show = (next: View) => {
+    live.current = { ...live.current, view: next };
+    setView(next);
+    setStatus("");
+    setAsk(null);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, []);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-heading]")?.focus({ preventScroll: true }));
+  };
 
+  /** Screens after the questions need every choice answered. */
+  const allowed = (place: Place): Place => {
+    const gap = firstUnanswered(live.current.session.answers);
+    const free = place.view === "landing" || place.view === "opening" || place.view === "question";
+    return free || gap === -1 ? place : { view: "question", question: gap };
+  };
+
+  const go = (view: View, question = live.current.session.question) => {
+    const place = allowed({ view, question });
+    window.history.pushState({ ...(window.history.state ?? {}), place }, "");
+    if (place.view !== "landing" && place.view !== "done" && place.view !== "processing") update({ step: place.view, question: place.question });
+    show(place.view);
+  };
+
+  const onPop = (e: PopStateEvent) => {
+    const wanted = (e.state?.place as Place | undefined) ?? { view: "landing", question: 0 };
+    if (live.current.view === "done") {
+      commit(newSession(live.current.session.lang), false);
+      return show("landing");
+    }
+    if (!live.current.active || wanted.view === "landing" || wanted.view === "done" || wanted.view === "processing") return show("landing");
+    const place = allowed(wanted);
+    update({ step: place.view as Step, question: place.question });
+    show(place.view);
+  };
+  const pop = useRef(onPop);
   useEffect(() => {
-    window.history.replaceState({ ...(window.history.state ?? {}), step: "choose" }, "");
-    const onPop = (e: PopStateEvent) => {
-      const s = (e.state?.step as Step) ?? "choose";
-      if (STEPS.includes(s)) setStep(s);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    pop.current = onPop;
+  });
+  useEffect(() => {
+    const handler = (e: PopStateEvent) => pop.current(e);
+    window.history.replaceState({ ...(window.history.state ?? {}), place: { view: "landing", question: 0 } }, "");
+    window.addEventListener("popstate", handler);
+    return () => window.removeEventListener("popstate", handler);
   }, []);
+  useEffect(() => {
+    document.documentElement.lang = session.lang;
+    document.title = `${t.landing.lead} ${t.landing.rest} · Relax Baitullah`;
+  }, [session.lang, t]);
 
-  // The card is generic (no letter content), so it is generated once and reused.
-  const ensureCard = useCallback(async () => {
-    if (card) return card;
-    try {
-      const blob = await generateCard(look);
-      const next = { blob, url: URL.createObjectURL(blob) };
-      setCard(next);
-      setCardError(false);
-      track("card_generated");
-      return next;
-    } catch {
-      setCardError(true);
-      return null;
-    }
-  }, [card, look]);
-
-  const downloadCard = async (setStatus: (s: string) => void) => {
-    const c = await ensureCard();
-    if (!c) return setStatus("Kartu gagal dibuat. Coba muat ulang halaman.");
-    downloadBlob(c.blob, CARD_FILE);
-    track("card_downloaded");
-    setStatus("Kartu sudah diunduh. Kalau tidak muncul, tekan lama gambar kartu lalu pilih Simpan.");
+  const begin = () => {
+    cards.current.clear();
+    setGotLetter(false);
+    commit(newSession(live.current.session.lang), true);
+    track("reflection_started");
+    go("opening", 0);
+  };
+  const wipe = () => {
+    clearSession();
+    cards.current.clear();
+    commit(newSession(live.current.session.lang), false);
+    show("landing");
+    setStatus("cleared");
   };
 
-  const shareCard = async (setStatus: (s: string) => void) => {
-    const c = await ensureCard();
-    if (!c) return setStatus("Kartu gagal dibuat. Coba muat ulang halaman.");
-    const file = new File([c.blob], CARD_FILE, { type: "image/png" });
-    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-    if (nav.share && nav.canShare?.({ files: [file] })) {
-      try {
-        await nav.share({ files: [file], title: "A Letter to My Future Self" });
-        track("card_shared", { method: "web_share" });
-        setStatus("");
-      } catch {
-        /* share sheet closed */
+  const loadCard = (kind: CardKind): Promise<Blob> => {
+    const s = live.current.session;
+    const theme = reflect(s.answers)[0].id;
+    const key = `${kind}:${theme}:${s.lang}`;
+    const hit = cards.current.get(key);
+    if (hit) return hit;
+    const made = import("@/lib/card").then((m) => m.generateCard(kind, theme, DICTS[s.lang]));
+    cards.current.set(key, made);
+    made.catch(() => cards.current.delete(key));
+    return made;
+  };
+  const cardName = (kind: CardKind) => (kind === "share" ? t.card.fileShare : t.card.filePersonal);
+  const [cardFailed, setCardFailed] = useState(false);
+  const downloadCard = async (kind: CardKind) => {
+    setStatus("");
+    setCardFailed(false);
+    try {
+      downloadBlob(await loadCard(kind), cardName(kind));
+      track(kind === "share" ? "share_card_downloaded" : "personal_card_downloaded");
+      setStatus("cardOk");
+    } catch {
+      setCardFailed(true);
+    }
+  };
+  const shareCard = async (kind: CardKind) => {
+    setCardFailed(false);
+    try {
+      const file = new File([await loadCard(kind)], cardName(kind), { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          return;
+        } catch (e) {
+          if ((e as Error).name === "AbortError") return;
+        }
       }
-      return;
-    }
-    downloadBlob(c.blob, CARD_FILE);
-    track("card_shared", { method: "fallback_download" });
-    setStatus("Perangkatmu belum mendukung bagikan langsung. Kartu sudah diunduh, unggah dari galeri ke Story-mu.");
-  };
-
-  const addCalendar = () => {
-    try {
-      downloadIcs();
-      track("calendar_downloaded");
-      return true;
+      downloadBlob(file, cardName(kind));
+      track(kind === "share" ? "share_card_downloaded" : "personal_card_downloaded");
+      setStatus("shareFallback");
     } catch {
-      return false;
+      setCardFailed(true);
+    }
+  };
+  const downloadLetter = async () => {
+    setStatus("");
+    setCardFailed(false);
+    try {
+      downloadBlob(await buildDocx(letter, t), t.letter.fileName);
+      track("letter_downloaded");
+      setGotLetter(true);
+      setStatus("letterOk");
+    } catch {
+      setStatus("letterFail");
+    }
+  };
+  const remind = () => {
+    setCardFailed(false);
+    try {
+      downloadBlob(new Blob([buildIcs(t.calendar)], { type: "text/calendar;charset=utf-8" }), t.calendar.fileName);
+      setStatus("icsOk");
+    } catch {
+      setStatus("icsFail");
     }
   };
 
-  const restart = () => {
-    setLetter("");
-    setPrompt(null);
-    setCardStatus("");
-    setDoneStatus("");
-    started.current = false;
-    go("welcome");
-  };
+  const message = cardFailed ? t.card.failed : status ? t.status[status] : "";
+  const q = session.question;
+  const empty = !letter.trim();
 
-  const chooseLook = (next: Look) => {
-    if (next !== look) {
-      if (card) URL.revokeObjectURL(card.url);
-      setCard(null);
-    }
-    setLook(next);
-    go("welcome");
+  const dialogs = {
+    fresh: { title: t.dialogs.freshTitle, body: t.dialogs.freshBody, ok: t.dialogs.freshOk, run: begin },
+    clear: { title: t.dialogs.clearTitle, body: t.dialogs.clearBody, ok: t.dialogs.clearOk, run: wipe },
+    reset: { title: t.letter.resetTitle, body: t.letter.resetBody, ok: t.letter.resetOk, run: () => (update({ editedLetter: null, editedFrom: null }), setAsk(null)) },
+    finish: {
+      title: t.downloads.finishTitle, body: t.downloads.finishBody, ok: t.downloads.finishOk,
+      run: () => {
+        // Storage is cleared now; the outputs stay in memory until this page is closed.
+        clearSession();
+        commit(live.current.session, false);
+        go("done");
+      },
+    },
   };
-
-  const male = look === "male";
-  const Welcome = male ? ArchiveWelcome : WelcomeScreen;
-  const Reflection = male ? ArchiveReflection : ReflectionScreen;
-  const Editor = male ? ArchiveEditor : LetterEditor;
-  const Preview = male ? ArchivePreview : LetterPreview;
-  const Card = male ? ArchiveCard : DigitalCard;
-  const Reminder = male ? ArchiveReminder : CalendarReminder;
-  const Completion = male ? ArchiveCompletion : CompletionScreen;
 
   return (
-    <main className={`relative flex min-h-dvh flex-col overflow-x-hidden ${male ? "bg-[#1B0F36]" : ""}`}>
-      {step === "choose" && <ChooseLook onChoose={chooseLook} />}
-      {step === "welcome" && (
-        <Welcome
-          onSwitch={() => go("choose")}
-          onStart={() => {
-            if (!started.current) track("start_campaign");
-            started.current = true;
-            go("reflection");
-          }}
-        />
-      )}
-      {step === "reflection" && (
-        <Reflection
-          selected={prompt}
-          onSelect={(id) => {
-            setPrompt(id);
-            if (id) track("prompt_selected", { prompt: id });
-          }}
-          onBack={() => go("welcome")}
-          onContinue={() => go("editor")}
-        />
-      )}
-      {step === "editor" && (
-        <Editor
-          prompt={prompt}
-          letter={letter}
-          setLetter={setLetter}
-          onBack={() => go("reflection")}
-          onPreview={() => {
-            track("preview_opened");
-            go("preview");
-          }}
-        />
-      )}
-      {step === "preview" && <Preview letter={letter} onEdit={() => go("editor")} onBack={() => go("editor")} onGenerate={() => {
-            void ensureCard();
-            go("card");
-          }}
-        />}
-      {step === "card" && (
-        <Card
-          cardUrl={card?.url ?? null}
-          error={cardError}
-          status={cardStatus}
-          onDownload={() => downloadCard(setCardStatus)}
-          onShare={() => shareCard(setCardStatus)}
-          onBack={() => go("preview")}
-          onContinue={() => go("reminder")}
-        />
-      )}
-      {step === "reminder" && (
-        <Reminder
-          onAddCalendar={addCalendar}
-          onBack={() => go("card")}
-          onDone={() => {
-            track("campaign_completed");
-            go("completion");
-          }}
-        />
-      )}
-      {step === "completion" && (
-        <Completion
-          status={doneStatus}
-          onDownloadLetter={() => {
-            if (!letter.trim()) return setDoneStatus("Suratmu sudah tidak ada di halaman ini. Tulis surat baru untuk mengunduhnya.");
-            downloadLetter(letter);
-            track("letter_downloaded");
-            setDoneStatus("File surat (.txt) sudah diunduh ke perangkatmu.");
-          }}
-          onDownloadCard={() => downloadCard(setDoneStatus)}
-          onAddCalendar={() => setDoneStatus(addCalendar() ? "File kalender sudah diunduh. Buka file itu, lalu pilih Tambahkan ke Kalender." : "File kalender belum bisa dibuat di browser ini.")}
-          onShare={() => shareCard(setDoneStatus)}
-          onRestart={restart}
+    <main className="relative flex min-h-dvh flex-col overflow-x-clip bg-[#1B0F36]">
+      <DraftStrip t={t} />
+      <ArchiveGround>
+        {view === "landing" && (
+          <Landing t={t} lang={session.lang} onLang={(lang) => update({ lang })} hasSession={active} notice={message} onStart={begin} onResume={() => go(session.step)} onFresh={() => setAsk("fresh")} />
+        )}
+        {view === "opening" && <Opening t={t} onBack={() => go("landing")} onNext={() => go("question", 0)} />}
+        {view === "question" && (
+          <Question
+            key={q}
+            t={t}
+            index={q}
+            value={session.answers[QUESTIONS[q].id] ?? ""}
+            saved={saved}
+            onChange={(v) => update({ answers: { ...live.current.session.answers, [QUESTIONS[q].id]: v } })}
+            onBack={() => (q === 0 ? go("opening") : go("question", q - 1))}
+            onNext={() => {
+              if (q < QUESTIONS.length - 1) return go("question", q + 1);
+              if (firstUnanswered(live.current.session.answers) !== -1) return go("result");
+              show("processing");
+            }}
+          />
+        )}
+        {view === "processing" && (
+          <Processing
+            t={t}
+            onDone={() => {
+              track("reflection_completed");
+              go("result");
+            }}
+          />
+        )}
+        {view === "result" && <Result t={t} themes={reflect(session.answers)} onBack={() => go("question", QUESTIONS.length - 1)} onNext={() => go("letter")} />}
+        {view === "letter" && (
+          <Letter t={t} letter={letter} stale={stale} status={message} onBack={() => go("result")} onEdit={() => go("edit")} onReset={() => setAsk("reset")} onDownload={downloadLetter} onNext={() => go("card")} />
+        )}
+        {view === "edit" && (
+          <EditLetter
+            t={t}
+            letter={letter}
+            edited={session.editedLetter !== null}
+            saved={saved}
+            onChange={(v) => {
+              const s = live.current.session;
+              update({ editedLetter: v, editedFrom: s.editedLetter === null ? s.generatedLetter : s.editedFrom });
+            }}
+            onReset={() => setAsk("reset")}
+            onBack={() => go("letter")}
+            onDone={() => go("letter")}
+          />
+        )}
+        {view === "card" && (
+          <Card t={t} kind={session.card} onKind={(card) => update({ card })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onBack={() => go("letter")} onNext={() => go("downloads")} />
+        )}
+        {view === "downloads" && (
+          <Downloads t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} onRemind={remind} onBack={() => go("card")} onFinish={() => setAsk("finish")} />
+        )}
+        {view === "done" && <Done t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} onRemind={remind} onAgain={begin} />}
+        {view !== "processing" && <Utility lang={session.lang} onLang={(lang) => update({ lang })} onClear={active ? () => setAsk("clear") : undefined} t={t} />}
+      </ArchiveGround>
+      {ask && (
+        <Confirm
+          key={ask}
+          title={dialogs[ask].title}
+          body={dialogs[ask].body}
+          ok={dialogs[ask].ok}
+          warn={ask === "finish" && !gotLetter ? t.downloads.notYet : undefined}
+          cancel={t.common.cancel}
+          onOk={dialogs[ask].run}
+          onCancel={() => setAsk(null)}
         />
       )}
     </main>

@@ -1,12 +1,38 @@
-import { CARD_COPY } from "./config";
-import { CARD_H, CARD_W, ensureFonts, loadImage, spaced, tint, type CardFonts } from "./generate-card";
-import { texture } from "./texture";
+import { DESCRIPTOR } from "./config";
+import type { ThemeId } from "./engine";
+import type { Dict } from "./i18n";
+import { makeCanvas, texture } from "./texture";
 
 /**
- * Archive (male) card, 1080 × 1920: dark Brand Book purple desk, an ivory archive folder held
- * with a paper clip and binder clip, an ink postmark. Same copy as the journal card.
- * The letter is never an input here.
+ * Tawakkul Edition cards, 1080 × 1920, drawn on the device: dark desk, ivory archive folder,
+ * paper clip, binder clip and ink postmark. Inputs are the theme and the chosen language only:
+ * the letter and free-text answers never reach this file.
  */
+export type CardKind = "share" | "personal";
+
+const CARD_W = 1080;
+const CARD_H = 1920;
+
+type CardFonts = { serif: string; sans: string; brand: string };
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+/** Recolours the official single-colour brandmark to another official palette colour. */
+function tint(img: HTMLImageElement, color: string): HTMLCanvasElement {
+  const { c, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
+  ctx.drawImage(img, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, c.width, c.height);
+  return c;
+}
 
 const C = {
   night: "#1B0F36",
@@ -14,10 +40,8 @@ const C = {
   deepPurple: "#4D3E75",
   tinta: "#34225E",
   gold: "#CEB498",
-  champagne: "#F5DBB7",
   ivory: "#F6F2EE",
   folder: "#ECE6E1",
-  sheet: "#FCF8F3",
 };
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number | number[]) {
@@ -127,14 +151,76 @@ function postmark(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   ctx.restore();
 }
 
-export async function renderArchiveCard(canvas: HTMLCanvasElement, fonts: CardFonts) {
+async function ensureFonts(fonts: CardFonts) {
+  if (typeof document === "undefined" || !document.fonts) return;
+  await Promise.all([
+    document.fonts.load(`italic 400 60px ${fonts.serif}`),
+    document.fonts.load(`400 60px ${fonts.serif}`),
+    document.fonts.load(`400 30px ${fonts.sans}`),
+    document.fonts.load(`700 30px ${fonts.sans}`),
+    document.fonts.load(`400 30px ${fonts.brand}`),
+  ]).catch(() => undefined);
+}
+
+function readFonts(): CardFonts {
+  const s = getComputedStyle(document.documentElement);
+  return {
+    serif: s.getPropertyValue("--font-newsreader").trim() || "Georgia, serif",
+    sans: s.getPropertyValue("--font-hanken").trim() || "Arial, sans-serif",
+    brand: s.getPropertyValue("--font-marcellus").trim() || "Georgia, serif",
+  };
+}
+
+type Block = { font: (size: number) => string; size: number; lh: number; text: string; color: string; gap: number };
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  return [...lines, line];
+}
+
+/** Sets blocks centred in a box, shrinking all of them together until they fit. */
+function setBlocks(ctx: CanvasRenderingContext2D, blocks: Block[], cx: number, top: number, width: number, height: number) {
+  for (let k = 1; k > 0.5; k -= 0.03) {
+    const set = blocks.map((b) => {
+      ctx.font = b.font(Math.round(b.size * k));
+      return { b, lines: wrap(ctx, b.text, width), lh: b.size * k * b.lh };
+    });
+    const total = set.reduce((h, s, i) => h + s.lines.length * s.lh + (i ? s.b.gap * k : 0), 0);
+    if (total > height) continue;
+    let y = top + (height - total) / 2;
+    set.forEach((s, i) => {
+      if (i) y += s.b.gap * k;
+      ctx.font = s.b.font(Math.round(s.b.size * k));
+      ctx.fillStyle = s.b.color;
+      for (const l of s.lines) {
+        ctx.fillText(l, cx, y + s.lh * 0.76);
+        y += s.lh;
+      }
+      if (i === 0) {
+        ctx.fillStyle = C.gold;
+        ctx.fillRect(cx - 60, y + (blocks[1].gap * k) / 2 - 2, 120, 4);
+      }
+    });
+    return;
+  }
+  throw new Error("Card text does not fit");
+}
+
+export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict): Promise<Blob> {
+  const fonts = readFonts();
   await ensureFonts(fonts);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas not supported");
-  canvas.width = CARD_W;
-  canvas.height = CARD_H;
+  const { c: canvas, ctx } = makeCanvas(CARD_W, CARD_H);
   const mark = await loadImage("/brand/mark.png");
   const markIvory = tint(mark, C.ivory);
+  const copy = t.themes[theme];
 
   // 1. Desk
   ctx.fillStyle = C.night;
@@ -165,23 +251,26 @@ export async function renderArchiveCard(canvas: HTMLCanvasElement, fonts: CardFo
   ctx.fillText("RELAX BAITULLAH", 300, 148);
   ctx.fillText("A LETTER ARCHIVE", 300, 180);
 
-  // 3. Heading: muted lead, bright second line
-  ctx.font = `600 112px ${fonts.sans}`;
+  // 3. Heading: muted lead, bright second line, both sized to the longer one
   ctx.letterSpacing = "-3px";
+  let hs = 112;
+  const setHead = () => (ctx.font = `600 ${hs}px ${fonts.sans}`);
+  for (setHead(); hs > 60 && Math.max(ctx.measureText(t.landing.lead).width, ctx.measureText(t.landing.rest).width) > R - L; hs -= 2) setHead();
+  setHead();
   const fade = ctx.createLinearGradient(L, 0, L + 700, 0);
   fade.addColorStop(0, "rgba(246,242,238,0.34)");
   fade.addColorStop(1, "rgba(246,242,238,0.62)");
   ctx.fillStyle = fade;
-  ctx.fillText("A Letter to", L, 380);
+  ctx.fillText(t.landing.lead, L, 496 - hs * 1.04);
   ctx.fillStyle = C.ivory;
-  ctx.fillText("My Future Self", L, 496);
+  ctx.fillText(t.landing.rest, L, 496);
   ctx.letterSpacing = "0px";
 
   // 4. Folder
   const fx = L;
   const fy = 600;
   const fw = R - L;
-  const fh = 930;
+  const fh = kind === "share" ? 930 : 970;
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.75)";
   ctx.shadowBlur = 60;
@@ -204,31 +293,40 @@ export async function renderArchiveCard(canvas: HTMLCanvasElement, fonts: CardFo
   // Folder labels
   ctx.fillStyle = "rgba(52,34,94,0.75)";
   ctx.font = `700 24px ${fonts.sans}`;
+  ctx.letterSpacing = "4px";
   ctx.textAlign = "left";
-  spaced(ctx, "[ 01 ]", fx + 48 + 50, fy + 70, 4);
+  ctx.fillText(kind === "share" ? "[ 01 ]" : "[ 02 ]", fx + 48, fy + 70);
   ctx.textAlign = "right";
-  ctx.fillText("TO BE OPENED ON", fx + fw - 48, fy + 70);
+  ctx.fillText(t.landing.file.toUpperCase(), fx + fw - 48, fy + 70);
+  ctx.letterSpacing = "0px";
 
   // Content, centered in the folder
   const cx = fx + fw / 2;
   ctx.textAlign = "center";
-  ctx.fillStyle = C.tinta;
-  ctx.font = `600 92px ${fonts.sans}`;
-  ctx.letterSpacing = "-2px";
-  ctx.fillText(CARD_COPY.date, cx, fy + 210);
-  ctx.letterSpacing = "0px";
-  ctx.fillStyle = C.gold;
-  ctx.fillRect(cx - 60, fy + 262, 120, 4);
+  const sans = (w: number) => (s: number) => `${w} ${s}px ${fonts.sans}`;
+  const italic = (s: number) => `italic 400 ${s}px ${fonts.serif}`;
+  const title: Block = { font: sans(600), size: kind === "share" ? 66 : 62, lh: 1.12, text: copy.title, color: C.tinta, gap: 0 };
+  setBlocks(
+    ctx,
+    kind === "share"
+      ? [title, { font: italic, size: 60, lh: 1.32, text: copy.card, color: C.deepPurple, gap: 96 }]
+      : [
+          title,
+          { font: sans(400), size: 34, lh: 1.42, text: copy.body, color: C.royalPurple, gap: 80 },
+          { font: sans(700), size: 26, lh: 1.3, text: t.card.step.toUpperCase(), color: C.tinta, gap: 44 },
+          { font: italic, size: 42, lh: 1.3, text: copy.action, color: C.deepPurple, gap: 14 },
+        ],
+    cx, fy + 150, fw - 184, fh - 350,
+  );
 
-  ctx.fillStyle = C.deepPurple;
-  ctx.font = `italic 400 50px ${fonts.serif}`;
-  CARD_COPY.verse.forEach((t, i) => ctx.fillText(t, cx, fy + 380 + i * 72));
-  ctx.fillStyle = C.royalPurple;
-  ctx.font = `500 36px ${fonts.sans}`;
-  CARD_COPY.prayer.forEach((t, i) => ctx.fillText(t, cx, fy + 640 + i * 54));
-  ctx.fillStyle = "rgba(52,34,94,0.72)";
-  ctx.font = `400 29px ${fonts.sans}`;
-  ctx.fillText(CARD_COPY.reminder, cx, fy + 760);
+  // Date, right of the postmark
+  ctx.textAlign = "right";
+  ctx.fillStyle = "rgba(52,34,94,0.75)";
+  ctx.font = `500 25px ${fonts.sans}`;
+  ctx.fillText(t.card.opened, fx + fw - 48, fy + fh - 84);
+  ctx.fillStyle = C.tinta;
+  ctx.font = `600 34px ${fonts.sans}`;
+  ctx.fillText(t.card.date, fx + fw - 48, fy + fh - 44);
 
   postmark(ctx, fx + 150, fy + fh - 66, 92, fonts);
   paperClip(ctx, fx + fw * 0.5, fy - 46, 2.3, 0.07);
@@ -241,9 +339,11 @@ export async function renderArchiveCard(canvas: HTMLCanvasElement, fonts: CardFo
   ctx.fillStyle = C.ivory;
   ctx.font = `400 34px ${fonts.brand}`;
   ctx.letterSpacing = "6px";
-  ctx.fillText(CARD_COPY.brand, L + 96, by - 18);
+  ctx.fillText("RELAX BAITULLAH", L + 96, by - 18);
   ctx.letterSpacing = "0px";
   ctx.fillStyle = "rgba(246,242,238,0.85)";
   ctx.font = `italic 400 32px ${fonts.serif}`;
-  ctx.fillText(CARD_COPY.descriptor, L + 96, by + 26);
+  ctx.fillText(DESCRIPTOR, L + 96, by + 26);
+
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
 }
