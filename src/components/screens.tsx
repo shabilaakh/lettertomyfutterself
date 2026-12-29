@@ -49,7 +49,7 @@ export function Landing({ t, lang, onLang, hasSession, notice, onStart, onResume
         <InkPostmark className="right-6 bottom-4 rotate-[-12deg] opacity-90" />
       </Folder>
 
-      <div className="mt-auto flex flex-col gap-3 pt-10">
+      <div className="mt-auto flex flex-col gap-3 pt-10 sm:mt-0">
         {hasSession ? (
           <>
             <p className="text-[14px] text-ivory/80">{t.landing.resumeNote}</p>
@@ -90,7 +90,7 @@ export function Opening({ t, onBack, onNext }: { t: Dict; onBack: () => void; on
         </div>
       </Folder>
       <p className="mt-6 text-[13px] leading-relaxed text-ivory/80">{t.privacyNotice}</p>
-      <div className="mt-auto pt-8">
+      <div className="mt-auto sm:mt-0 pt-8">
         <GoldArrow label={c.cta} onClick={onNext} />
       </div>
     </AScreen>
@@ -259,7 +259,7 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
         <p className="mt-2 font-serif text-[18px] leading-snug text-light-champagne italic">{t.themes[main.id].action}</p>
       </section>
       <p className="mt-8 text-[13px] leading-relaxed text-ivory/75">{c.note}</p>
-      <div className="mt-auto pt-8">
+      <div className="mt-auto sm:mt-0 pt-8">
         <GoldArrow label={c.cta} onClick={onNext} />
       </div>
     </AScreen>
@@ -292,7 +292,7 @@ export function Teaser({ t, letter, onBack, onUnlock }: { t: Dict; letter: strin
           <p className="py-5 text-center text-[13px] font-semibold text-tinta/80">{c.more}</p>
         </div>
       </Folder>
-      <div className="mt-auto pt-9">
+      <div className="mt-auto sm:mt-0 pt-9">
         <GoldArrow label={c.unlock} onClick={onUnlock} />
       </div>
     </AScreen>
@@ -360,7 +360,7 @@ export function Unlock({ t, lang, onBack, onSend }: { t: Dict; lang: Lang; onBac
           </div>
         </Folder>
         <p className="mt-5 text-[13px] leading-relaxed text-ivory/80">{c.note}</p>
-        <div className="mt-auto pt-8">
+        <div className="mt-auto sm:mt-0 pt-8">
           {failed && (
             <p role="alert" className="mb-3 rounded-2xl border border-gold/50 bg-[#120A26] px-4 py-3 text-[13.5px] leading-snug text-light-champagne">
               {c.errSend}
@@ -463,7 +463,7 @@ export function Letter({ t, letter, stale, status, notice, onBack, onEdit, onRes
       <div className="mt-4">
         <Status>{status}</Status>
       </div>
-      <div className="mt-auto pt-6">
+      <div className="mt-auto sm:mt-0 pt-6">
         <GoldArrow label={c.next} onClick={onNext} />
       </div>
     </AScreen>
@@ -623,7 +623,7 @@ export function Done({ t, empty, status, onLetter, onCard, onRemind, onAgain }: 
           <Status>{status}</Status>
         </div>
       </Glass>
-      <div className="mt-auto pt-10">
+      <div className="mt-auto sm:mt-0 pt-10">
         <div className="mt-2 flex flex-wrap gap-x-6 text-[13px] text-ivory/85">
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory">
             {INSTAGRAM_HANDLE}
