@@ -44,7 +44,7 @@
       "Ingat kembali hal-hal yang telah kamu lalui. Perjalanan yang membentukmu, hal-hal yang diam-diam kamu perjuangkan, dan harapan yang masih kamu simpan.",
       "Tidak ada jawaban benar atau salah. Tidak ada penilaian tentang seberapa jauh kamu sudah melangkah.",
       "Ini bukan tentang menjadi orang lain.",
-      "Ini tentang mengenali dirimu sendiri, hari ini."
+      "Ini tentang mengenali dirimu hari ini, dan ke mana hatimu sedang mengarah."
     ],
     "cta": "Sudah siap memulai?"
   },
@@ -80,8 +80,8 @@
           "letter": "Yang paling membekas dari perjalananku belakangan ini adalah pengalaman yang mengubah cara pandangku terhadap kehidupan."
         },
         "hard_time": {
-          "label": "Masa sulit yang berhasil aku lewati.",
-          "letter": "Yang paling membekas dari perjalananku belakangan ini adalah masa sulit yang berhasil aku lewati."
+          "label": "Masa sulit yang sudah, atau masih, aku jalani.",
+          "letter": "Yang paling membekas dari perjalananku belakangan ini adalah masa sulit yang sudah, atau masih, aku jalani."
         },
         "true_happiness": {
           "label": "Momen ketika aku benar-benar merasa bahagia.",
@@ -127,6 +127,10 @@
         "still_learning": {
           "label": "Aku masih mencoba memahami semuanya.",
           "letter": "Sampai hari ini, aku masih mencoba memahami semuanya."
+        },
+        "allah_helped": {
+          "label": "Allah menolongku melewati hal yang kukira tak sanggup kujalani.",
+          "letter": "Dari situ aku tahu, Allah menolongku melewati hal yang kukira tak sanggup kujalani."
         }
       }
     },
@@ -136,7 +140,7 @@
       "letter": "Kalau perjalanan ini punya judul, aku akan menamainya {x}"
     },
     "stage2_q1": {
-      "text": "Apa yang paling banyak memenuhi pikiranmu akhir-akhir ini?",
+      "text": "Apa yang paling banyak memenuhi pikiran dan hatimu akhir-akhir ini?",
       "options": {
         "uncertainty": {
           "label": "Ketidakpastian tentang masa depan.",
@@ -265,7 +269,7 @@
       }
     },
     "stage3_q3": {
-      "text": "Apa satu hal yang ingin kamu ingat tentang dirimu hari ini, ketika suatu saat membaca surat ini kembali?",
+      "text": "Apa yang ingin kamu ingat tentang dirimu, dan tentang pertolongan Allah, saat membaca surat ini kembali?",
       "placeholder": "Aku ingin mengingat bahwa…",
       "letter": "Satu hal yang kutitipkan supaya kamu ingat tentang diriku hari ini: {x}"
     },
@@ -303,7 +307,7 @@
       }
     },
     "stage4_q2": {
-      "text": "Apa sesuatu yang belum bisa kamu kendalikan, tetapi sedang kamu pelajari untuk menerimanya?",
+      "text": "Adakah hal di luar kendalimu yang sedang kamu belajar terima? Tidak apa-apa jika masih terasa berat.",
       "placeholder": "Aku sedang belajar menerima…",
       "letter": "Ada juga yang belum bisa kukendalikan, tetapi sedang kupelajari untuk kuterima: {x}"
     },
@@ -315,8 +319,8 @@
           "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: kamu tidak harus terburu-buru menjalaninya."
         },
         "surrender_outcome": {
-          "label": "Aku hanya perlu berusaha sebaik mungkin dan menyerahkan hasilnya kepada Allah.",
-          "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: kamu hanya perlu berusaha sebaik mungkin dan menyerahkan hasilnya kepada Allah."
+          "label": "Aku berikhtiar sebaik mungkin, lalu bertawakal kepada Allah.",
+          "letter": "Kalau nanti hidup tidak berjalan sesuai rencana, ingatlah: berikhtiarlah sebaik mungkin, lalu bertawakallah kepada Allah."
         },
         "progress_stays": {
           "label": "Hambatan tidak menghapus kemajuan yang sudah aku capai.",
@@ -343,14 +347,15 @@
     "body": "Refleksi dan suratmu sedang disusun di perangkat ini."
   },
   "result": {
-    "lead": "Gambaran Dirimu,",
+    "lead": "Yang Hadir dalam Jawabanmu Hari Ini,",
     "rest": "{name}",
     "intro": "Dari jawaban yang kamu pilih, inilah yang paling banyak muncul hari ini.",
-    "main": "Paling menonjol",
+    "main": "Paling sering hadir",
     "also": "Juga hadir",
     "from": "Terlihat dari jawabanmu",
     "stepTitle": "Satu Langkah Hari Ini",
     "note": "Ini refleksi dari jawaban yang kamu pilih hari ini, bukan diagnosis psikologis, penilaian keimanan, atau gambaran utuh tentang kepribadianmu.",
+    "care": "Jika yang kamu rasakan terasa terlalu berat, bicaralah dengan orang tepercaya atau tenaga profesional. Mencari pertolongan juga bagian dari ikhtiar.",
     "cta": "Baca suratmu"
   },
   "themes": {
@@ -363,7 +368,7 @@
     "resilience": {
       "title": "Belajar Memulai Kembali",
       "body": "Sebagian jawabanmu bercerita tentang bertahan, mencoba lagi, dan memberi diri kesempatan baru, juga ketika keadaannya tidak mudah.",
-      "action": "Pilih satu hal yang tertunda dan mulai kerjakan selama 15 menit.",
+      "action": "Ambil jeda sejenak. Sampaikan satu hal yang memberatkanmu dalam doa, lalu pilih satu langkah kecil untuk hari ini.",
       "card": "Aku sedang belajar bahwa memulai kembali juga bagian dari perjalanan."
     },
     "acceptance": {
@@ -408,7 +413,7 @@
     "lead": "Surat untuk Diriku",
     "rest": "di Masa Depan",
     "file": "Surat pribadi",
-    "greeting": "Dear {name},",
+    "greeting": "Assalamu'alaikum, {name},",
     "opening": "Aku menulis surat ini pada {date}. Saat kamu membacanya kembali, mungkin ada yang sudah berubah. Aku ingin menitipkan sedikit cerita tentang diriku hari ini.",
     "closing": "Terima kasih sudah kembali membaca surat ini.",
     "sign": "Dari {name}, hari ini.",
@@ -457,7 +462,7 @@
     "step": "Satu Langkah Hari Ini",
     "fileShare": "share-card-relax-baitullah.png",
     "filePersonal": "kartu-refleksi-relax-baitullah.png",
-    "dear": "Dear {name},",
+    "dear": "Assalamu'alaikum, {name},",
     "campaign": "A Letter to My Future Self",
     "pick": "Pilih tampilan kartumu",
     "templates": {
@@ -487,7 +492,7 @@
   },
   "calendar": {
     "title": "Baca Kembali Surat untuk Diriku",
-    "description": "Dear {name}, luangkan waktu untuk membaca kembali surat yang pernah kamu tulis untuk dirimu sendiri.",
+    "description": "Assalamu'alaikum, {name}. Luangkan waktu untuk membaca kembali surat yang pernah kamu tulis untuk dirimu sendiri.",
     "fileName": "baca-kembali-suratku-2028.ics"
   },
   "dialogs": {

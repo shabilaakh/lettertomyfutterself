@@ -252,7 +252,7 @@ The application must follow this sequence:
 14. Digital Card Type Selection and download (Share Card or Personal Reflection Card).
 15. Completion Screen, with all downloads still available and one-tap links to Instagram, WhatsApp, website, and email.
 
-**Personalization:** the name appears in the stage label, processing, result, letter greeting ("Dear X,") and signature, unlock step, cards, reminder, completion, and the welcome-back message. All copy uses a `{name}` placeholder in both languages.
+**Personalization:** the name appears in the stage label, processing, result, letter greeting ("Assalamu'alaikum, X," in Indonesian, "Dear X," in English) and signature, unlock step, cards, reminder, completion, and the welcome-back message. All copy uses a `{name}` placeholder in both languages.
 
 The visual design of each screen must follow the supplied UI/UX reference.
 
@@ -314,7 +314,7 @@ Tidak ada jawaban benar atau salah. Tidak ada penilaian tentang seberapa jauh ka
 
 Ini bukan tentang menjadi orang lain.
 
-Ini tentang mengenali dirimu sendiri, hari ini.
+Ini tentang mengenali dirimu hari ini, dan ke mana hatimu sedang mengarah.
 
 CTA: Sudah siap memulai?
 
@@ -359,7 +359,7 @@ Interaction requirements:
 
 Options:
 - Pengalaman yang mengubah cara pandangku terhadap kehidupan.
-- Masa sulit yang berhasil aku lewati.
+- Masa sulit yang sudah, atau masih, aku jalani.
 - Momen ketika aku benar-benar merasa bahagia.
 - Seseorang yang memberikan arti dalam hidupku.
 - Keputusan yang membutuhkan keberanian.
@@ -374,6 +374,7 @@ Options:
 - Aku berhak memperlakukan diriku dengan lebih baik.
 - Aku selalu punya kesempatan untuk memulai kembali.
 - Aku masih mencoba memahami semuanya.
+- Allah menolongku melewati hal yang kukira tak sanggup kujalani. (Theme mapping proposed: spirituality 2; waiting for approval.)
 
 **Q3.** Jika perjalananmu selama ini memiliki sebuah judul, apa judul yang akan kamu berikan?
 
@@ -383,7 +384,7 @@ Input: Open-ended text.
 
 **Description:** Hal-hal yang selama ini kamu bawa.
 
-**Q1.** Apa yang paling banyak memenuhi pikiranmu akhir-akhir ini?
+**Q1.** Apa yang paling banyak memenuhi pikiran dan hatimu akhir-akhir ini?
 
 Options:
 - Ketidakpastian tentang masa depan.
@@ -433,7 +434,7 @@ Options:
 - Memberikan manfaat bagi orang lain.
 - Menemukan ketenangan dalam keseharian.
 
-**Q3.** Apa satu hal yang ingin kamu ingat tentang dirimu hari ini, ketika suatu saat membaca surat ini kembali?
+**Q3.** Apa yang ingin kamu ingat tentang dirimu, dan tentang pertolongan Allah, saat membaca surat ini kembali?
 
 Input: Open-ended text.
 
@@ -452,7 +453,7 @@ Options:
 - Kedekatan yang lebih kuat dengan Allah.
 - Keberanian untuk mewujudkan sesuatu yang selama ini tertunda.
 
-**Q2.** Apa sesuatu yang belum bisa kamu kendalikan, tetapi sedang kamu pelajari untuk menerimanya?
+**Q2.** Adakah hal di luar kendalimu yang sedang kamu belajar terima? Tidak apa-apa jika masih terasa berat.
 
 Input: Open-ended text.
 
@@ -460,7 +461,7 @@ Input: Open-ended text.
 
 Options:
 - Aku tidak harus terburu-buru menjalani hidup.
-- Aku hanya perlu berusaha sebaik mungkin dan menyerahkan hasilnya kepada Allah.
+- Aku berikhtiar sebaik mungkin, lalu bertawakal kepada Allah.
 - Hambatan tidak menghapus kemajuan yang sudah aku capai.
 - Aku selalu punya kesempatan untuk memulai kembali.
 - Tidak mengetahui jawabannya bukan berarti aku tersesat.
@@ -624,7 +625,7 @@ Free-text answers should be preserved and used in the letter. Do not pretend tha
 
 Display:
 
-**Gambaran Dirimu**
+**Yang Hadir dalam Jawabanmu Hari Ini, {name}**
 
 Two or three relevant reflection themes with short explanations.
 
@@ -642,7 +643,7 @@ Tuliskan tiga hal yang penting bagimu, lalu pilih satu yang ingin kamu perhatika
 
 **resilience**
 
-Pilih satu hal yang tertunda dan mulai kerjakan selama 15 menit.
+Ambil jeda sejenak. Sampaikan satu hal yang memberatkanmu dalam doa, lalu pilih satu langkah kecil untuk hari ini.
 
 **acceptance**
 

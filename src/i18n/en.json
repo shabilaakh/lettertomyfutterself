@@ -44,7 +44,7 @@
       "Think back on what you've been through. The journey that shaped you, the things you've quietly fought for, and the hopes you still hold.",
       "There are no right or wrong answers. No one is measuring how far you've come.",
       "This isn't about becoming someone else.",
-      "It's about knowing yourself, as you are today."
+      "It's about knowing yourself today, and where your heart is turning."
     ],
     "cta": "Ready to begin?"
   },
@@ -80,8 +80,8 @@
           "letter": "What has stayed with me most lately is an experience that changed how I see life."
         },
         "hard_time": {
-          "label": "A hard time I made it through.",
-          "letter": "What has stayed with me most lately is a hard time I made it through."
+          "label": "A hard time I've been through, or am still going through.",
+          "letter": "What has stayed with me most lately is a hard time I've been through, or am still going through."
         },
         "true_happiness": {
           "label": "A moment when I felt truly happy.",
@@ -127,6 +127,10 @@
         "still_learning": {
           "label": "I'm still trying to make sense of it all.",
           "letter": "Even today, I'm still trying to make sense of it all."
+        },
+        "allah_helped": {
+          "label": "Allah helped me through what I thought I couldn't bear.",
+          "letter": "It showed me that Allah helped me through what I thought I couldn't bear."
         }
       }
     },
@@ -136,7 +140,7 @@
       "letter": "If this journey had a title, I would call it {x}"
     },
     "stage2_q1": {
-      "text": "What has been on your mind the most lately?",
+      "text": "What has been filling your mind and heart the most lately?",
       "options": {
         "uncertainty": {
           "label": "Not knowing what the future holds.",
@@ -265,7 +269,7 @@
       }
     },
     "stage3_q3": {
-      "text": "When you read this letter again someday, what is one thing you want to remember about who you are today?",
+      "text": "What do you want to remember about yourself, and about Allah's help, when you read this letter again?",
       "placeholder": "I want to remember that…",
       "letter": "One thing I want you to remember about who I am today: {x}"
     },
@@ -303,7 +307,7 @@
       }
     },
     "stage4_q2": {
-      "text": "What is something you can't control yet, but are learning to accept?",
+      "text": "Is there something beyond your control that you are learning to accept? It's okay if it still feels heavy.",
       "placeholder": "I'm learning to accept…",
       "letter": "There is also something I can't control yet, but am learning to accept: {x}"
     },
@@ -315,8 +319,8 @@
           "letter": "If life doesn't go to plan, remember this: you don't have to rush through it."
         },
         "surrender_outcome": {
-          "label": "I only need to do my best and leave the outcome to Allah.",
-          "letter": "If life doesn't go to plan, remember this: you only need to do your best and leave the outcome to Allah."
+          "label": "I do my best, then place my trust in Allah.",
+          "letter": "If life doesn't go to plan, remember this: do your best, then place your trust in Allah."
         },
         "progress_stays": {
           "label": "Setbacks don't erase the progress I've made.",
@@ -343,7 +347,7 @@
     "body": "Your reflection and letter are being put together on this device."
   },
   "result": {
-    "lead": "A Glimpse of You,",
+    "lead": "What Showed Up in Your Answers Today,",
     "rest": "{name}",
     "intro": "From the answers you chose, this is what came up most today.",
     "main": "Most present",
@@ -351,6 +355,7 @@
     "from": "Seen in your answers",
     "stepTitle": "One Step for Today",
     "note": "This is a reflection of the answers you chose today. It is not a psychological diagnosis, a measure of faith, or a complete picture of who you are.",
+    "care": "If what you feel is too heavy, talk to someone you trust or a professional. Seeking help is also part of your effort.",
     "cta": "Read your letter"
   },
   "themes": {
@@ -363,7 +368,7 @@
     "resilience": {
       "title": "Learning to Begin Again",
       "body": "Some of your answers speak of holding on, trying again, and giving yourself another chance, even when it isn't easy.",
-      "action": "Choose one thing you've been putting off and work on it for 15 minutes.",
+      "action": "Pause for a moment. Bring one thing that weighs on you into prayer, then choose one small step for today.",
       "card": "I'm learning that beginning again is part of the journey too."
     },
     "acceptance": {

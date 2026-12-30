@@ -55,8 +55,10 @@ export async function buildPdf(letter: string, t: Dict, lang: string): Promise<B
   doc.setTitle(t.letter.title);
   doc.setLanguage(lang);
   const [background] = await doc.embedPdf(head);
-  const sans = await doc.embedFont(sansFile);
-  const serif = await doc.embedFont(serifFile);
+  // Ligatures off: pdf-lib spaces them wrongly ("off .").
+  const plainText = { features: { liga: false, dlig: false } };
+  const sans = await doc.embedFont(sansFile, plainText);
+  const serif = await doc.embedFont(serifFile, plainText);
   const known = new Set(sans.getCharacterSet());
   const { width: W, height: H } = background;
   const max = W - LEFT * 2;

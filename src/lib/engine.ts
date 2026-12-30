@@ -41,6 +41,8 @@ export const WEIGHTS: Partial<Record<QuestionId, Record<string, Weights>>> = {
     treat_better: { selfcare: 2 },
     begin_again: { resilience: 2 },
     still_learning: { direction: 2 },
+    // Proposed mapping, waiting for the owner's approval.
+    allah_helped: { spirituality: 2 },
   },
   stage2_q1: {
     uncertainty: { direction: 2, acceptance: 1 },

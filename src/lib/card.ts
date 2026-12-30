@@ -168,7 +168,7 @@ function envelope(ctx: Ctx, cy: number, name: string, motif: HTMLImageElement, f
   ctx.textAlign = "left";
   ctx.fillStyle = C.ink;
   let size = 62;
-  for (ctx.font = `italic 400 ${size}px ${f.serif}`; ctx.measureText(name).width > w - 128 && size > 28; size -= 2) ctx.font = `italic 400 ${size}px ${f.serif}`;
+  for (ctx.font = `italic 400 ${size}px ${f.serif}`; ctx.measureText(name).width > w - 128 && size > 14; size -= 2) ctx.font = `italic 400 ${size}px ${f.serif}`;
   ctx.fillText(name, -w / 2 + 64, h / 2 - 82);
   ctx.restore();
 }

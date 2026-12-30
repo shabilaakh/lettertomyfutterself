@@ -303,6 +303,7 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
         <p className="mt-2 font-serif text-[18px] leading-snug text-light-champagne italic">{t.themes[main.id].action}</p>
       </section>
       <p className="mt-8 text-[13px] leading-relaxed text-ivory/75">{c.note}</p>
+      <p className="mt-3 text-[13px] leading-relaxed text-ivory/75">{c.care}</p>
       <div className="mt-auto sm:mt-0 pt-8">
         <GoldArrow label={c.cta} onClick={onNext} />
       </div>
