@@ -428,7 +428,7 @@
     "resetBody": "Your edits will be replaced with a new letter based on your current answers and language.",
     "resetOk": "Yes, rebuild",
     "stale": "Your name, answers, or language have changed since you edited this letter. We left your writing exactly as it is.",
-    "fileName": "A-Letter-to-My-Future-Self.docx",
+    "fileName": "A-Letter-to-My-Future-Self.pdf",
     "teaserIntro": "Here is a preview of your letter, {name}. The rest is ready for you.",
     "unlock": "Read and download it all",
     "more": "The rest opens in the next step"

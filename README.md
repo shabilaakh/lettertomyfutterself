@@ -1,6 +1,6 @@
 # A Letter to My Future Self · Relax Baitullah
 
-Bilingual (ID/EN) reflection microsite in **Tawakkul Edition**: 4 stages, 12 questions, a rule-based reflection, an editable letter (.docx), two PNG cards and a calendar reminder. Brief: `docs/HANDOVER.md`. Next.js 16, TypeScript, Tailwind 4. No database or login.
+Bilingual (ID/EN) reflection microsite in **Tawakkul Edition**: 4 stages, 12 questions, a rule-based reflection, an editable letter (.pdf), two PNG cards and a calendar reminder. Brief: `docs/HANDOVER.md`. Next.js 16, TypeScript, Tailwind 4. No database or login.
 
 ```bash
 npm install
@@ -27,7 +27,7 @@ Paste `integrations/google-sheets.gs` into the Sheet (Extensions > Apps Script),
 | `src/lib/engine.ts` | Question IDs, answer weights, scoring, tie rule |
 | `src/lib/letter.ts` | Letter assembly |
 | `src/lib/session.ts` | Browser storage |
-| `src/lib/docx.ts` | Fills `public/templates/relax-letter-template.docx` |
+| `src/lib/pdf.ts` | Sets the letter on `public/templates/letterhead.pdf` |
 | `src/lib/card.ts`, `ics.ts` | Four PNG card designs, calendar file |
 | `public/cards/` | Arabic word artwork per theme and the silk background |
 | `src/components/Experience.tsx`, `screens.tsx` | State and navigation, screens |
@@ -47,7 +47,7 @@ Each choice gives 2 points to its main theme and 1 to a theme it also touches. T
 
 ## Letter template
 
-The template is "Kop Surat Final.docx". Only the document body is filled; header, footer, logo, margins and embedded fonts are untouched. To use another template, replace the file under the same name.
+The letterhead is drawn from `docs/letterhead/kop-surat-final.docx`. To change it, replace that file and run `python3 docs/letterhead/build.py`.
 
 ## Tests
 

@@ -1,6 +1,6 @@
 """End-to-end QA: python3 docs/qa_flow.py [base_url] [output_dir]. Needs Playwright and Chrome.
 Start the site with LEADS_WEBHOOK_URL=http://localhost:3199 first; this script plays the Google Sheet there."""
-import json, sys, re, zipfile, threading
+import json, sys, re, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -18,6 +18,10 @@ class Sheet(BaseHTTPRequestHandler):
         b = json.dumps({"ok": sheet_ok[0]}).encode(); self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self, *a): pass
 threading.Thread(target=HTTPServer(("127.0.0.1", 3199), Sheet).serve_forever, daemon=True).start()
+def pdf_text(path):
+    import subprocess  # needs poppler-utils
+    return re.sub(r"\s+", " ", subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True).stdout)
+
 def check(name, ok):
     print("PASS" if ok else "FAIL", name)
     if not ok: fails.append(name)
@@ -81,9 +85,9 @@ def run(p, lang, w, h, engine="chromium"):
     pg.reload(); btn(t["landing"]["resume"]).click(); check(f"{tag} edit survives reload", "TAMBAHAN & <edit>" in pg.locator("#letter").input_value())
     btn(t["letter"]["done"]).click()
     btn(o["meta"]["name"]).click(); check(f"{tag} edited letter untouched by language switch", "TAMBAHAN" in pg.locator("article").inner_text() and pg.get_by_text(o["letter"]["stale"]).is_visible()); btn(t["meta"]["name"]).click()
-    f = dl(t["letter"]["download"]); z = zipfile.ZipFile(f); x = z.read("word/document.xml").decode(); src = zipfile.ZipFile(Path(__file__).parent.parent / "public/templates/relax-letter-template.docx")
-    check(f"{tag} docx has edited letter", "TAMBAHAN &amp; &lt;edit&gt;" in x and "🌙" in x)
-    check(f"{tag} docx keeps every other template part", all(z.read(n) == src.read(n) for n in src.namelist() if n != "word/document.xml"))
+    f = dl(t["letter"]["download"]); x = pdf_text(f)
+    check(f"{tag} pdf has edited letter", f.read_bytes()[:5] == b"%PDF-" and "TAMBAHAN & <edit>" in x and t["letter"]["title"] in x and "Dear Chaca," in x)
+    check(f"{tag} pdf keeps the letterhead", "relaxbaitullah@gmail.com" in x and t["letter"]["fileName"].endswith(".pdf"))
     ics = dl(t["downloads"]["remind"]).read_bytes().decode(); btn(t["letter"]["next"]).click(); pg.locator("[data-card]").wait_for(); shot("12-card-share"); a = dl(t["card"]["downloadShare"])
     btn(t["card"]["tabs"]["personal"]).click(); pg.locator("[data-card]").wait_for(); shot("13-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
     from PIL import Image
@@ -94,7 +98,7 @@ def run(p, lang, w, h, engine="chromium"):
     btn(t["card"]["next"]).click(); btn(t["downloads"]["finishOk"]).click(); shot("15-done")
     check(f"{tag} four channels", pg.locator("main section ul a").evaluate_all("e=>e.map(a=>a.href)") == ["https://www.instagram.com/relaxbaitullah/", "https://wa.me/6285126375583", "https://relaxbaitullah.com/", "mailto:relaxbaitullah@gmail.com"])
     check(f"{tag} finish clears storage", pg.evaluate("localStorage.length") == 0)
-    check(f"{tag} letter still downloadable after finish", b"TAMBAHAN" in zipfile.ZipFile(dl(t["letter"]["download"])).read("word/document.xml"))
+    check(f"{tag} letter still downloadable after finish", "TAMBAHAN" in pdf_text(dl(t["letter"]["download"])))
     pg.reload(); check(f"{tag} fresh landing after finish", pg.get_by_role("button", name=D["id"]["landing"]["start"]).is_visible())
     # clear data and start-new confirmation
     btn(D["id"]["landing"]["start"]).click(); btn(D["id"]["opening"]["cta"]).click(); pg.reload(); btn(D["id"]["landing"]["fresh"]).click()

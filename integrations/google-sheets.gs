@@ -2,6 +2,8 @@
  * Menyimpan nama, email dan nomor HP peserta "A Letter to My Future Self" ke Google Sheets.
  * Pasang: buka Sheet > Extensions > Apps Script > tempel kode ini > Deploy > New deployment > Web app
  *   Execute as: Me        Who has access: Anyone
+ * Izin dibatasi ke Sheet ini saja.
+ * @OnlyCurrentDoc
  * Lalu simpan URL yang berakhiran /exec di Vercel sebagai LEADS_WEBHOOK_URL. Jangan bagikan URL itu.
  */
 var TAB = 'Peserta';

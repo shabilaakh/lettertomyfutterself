@@ -248,7 +248,7 @@ The application must follow this sequence:
 10. Personalized Reflection Result.
 11. Letter Preview (opening paragraphs only).
 12. Unlock Step: email, phone number, and Instagram follow.
-13. Full Letter: editing, Word download, and calendar reminder.
+13. Full Letter: editing, PDF download, and calendar reminder.
 14. Digital Card Type Selection and download (Share Card or Personal Reflection Card).
 15. Completion Screen, with all downloads still available and one-tap links to Instagram, WhatsApp, website, and email.
 
@@ -736,55 +736,17 @@ The final edited version must be used for document export.
 
 ---
 
-# 11. WORD DOCUMENT GENERATION
+# 11. LETTER PDF
 
-## 11.1 Primary Output
+Format: `.pdf` only (owner decision, 30 December 2026; Word output is retired because document viewers misplace the letterhead artwork).
 
-Format: `.docx`.
+- `src/lib/pdf.ts` sets the final edited letter on `public/templates/letterhead.pdf`, in the browser. The letter is never sent to a server.
+- The letterhead comes from the approved `docs/letterhead/kop-surat-final.docx`. To change it, replace that file and run `python3 docs/letterhead/build.py`.
+- Text is selectable. Emoji and scripts the brand font lacks (Arabic, for example) are placed as images drawn by the device's fonts.
+- Long letters continue on further pages with the same letterhead.
+- Quiz results and technical data are not included.
 
-The project owner already has an approved Relax document template.
-
-**Developer must use the supplied Relax template.**
-
-Do not create an unrelated document design.
-
-## 11.2 Document Implementation
-
-Populate the existing template with the user's final edited letter.
-
-Preserve:
-- Relax logo.
-- Approved typography.
-- Brand colors.
-- Document layout.
-- Margins.
-- Header/footer where included in the template.
-- Paragraph formatting.
-
-## 11.3 Output Requirements
-
-The downloaded document must:
-- Be editable.
-- Open correctly in Microsoft Word.
-- Be compatible with Google Docs.
-- Contain the complete final letter.
-- Preserve paragraph formatting.
-- Use the selected language.
-- Exclude quiz results and technical metadata unless explicitly included in the supplied template.
-
-CTA:
-
-Bahasa Indonesia: **Unduh Surat**
-
-English: **Download Letter**
-
-## 11.4 Technical Note
-
-Use native DOCX generation or a reliable DOCX template-population method.
-
-Do not simply rename a TXT or HTML file to `.docx`.
-
-Test the actual downloaded file.
+CTA: **Unduh Surat** / **Download Letter**
 
 ---
 
@@ -1003,7 +965,7 @@ Recommended structure:
 - Structured answer IDs.
 - Independent reflection engine.
 - Local session persistence.
-- DOCX generation module.
+- PDF generation module.
 - PNG export module.
 - ICS generation module.
 
@@ -1041,7 +1003,7 @@ Handle:
 - Storage unavailable.
 - Failed session recovery.
 - Missing required answers.
-- Failed DOCX generation.
+- Failed PDF generation.
 - Failed PNG export.
 - Failed ICS generation.
 - Missing assets.
@@ -1102,8 +1064,8 @@ All messages must follow the selected language.
 - [ ] Letter is editable.
 - [ ] Edits persist.
 - [ ] Relax template is implemented.
-- [ ] DOCX download works.
-- [ ] DOCX opens correctly.
+- [ ] PDF download works.
+- [ ] PDF opens correctly on iPhone and Android.
 - [ ] Both languages work.
 
 ## Digital Cards
@@ -1170,8 +1132,8 @@ All messages must follow the selected language.
 ## Phase 4 — Letter & Export
 - Letter generation.
 - Letter editor.
-- Relax DOCX template integration.
-- DOCX export.
+- Relax letterhead integration.
+- PDF export.
 - Card type selection.
 - Share Card generation.
 - Personal Reflection Card generation.
@@ -1205,7 +1167,7 @@ Developer must provide:
 8. Session persistence documentation.
 9. Privacy implementation documentation.
 10. QA report.
-11. DOCX export test.
+11. PDF export test.
 12. PNG export test.
 13. ICS export test.
 14. Deployment and maintenance instructions.
@@ -1221,7 +1183,7 @@ The project owner will provide:
 | Final UI Design, Tawakkul Edition | Main visual implementation reference |
 | Existing Visual Assets | Logo, illustrations, folder, clips, postmark |
 | Digital Card Design, Tawakkul Edition | Share Card and Personal Reflection Card |
-| Relax DOCX Template | Official letter document layout |
+| Relax letterhead (docs/letterhead) | Official letter document layout |
 | Approved Content and Copywriting | Approved source content |
 | HTML Prototype | Functional flow reference |
 
@@ -1236,7 +1198,7 @@ If any asset is missing or unclear, request clarification rather than inventing 
 Before development:
 - Review all design files.
 - Review the HTML prototype.
-- Review the Relax DOCX template.
+- Review the Relax letterhead.
 - Confirm the bilingual structure.
 - Confirm local storage behavior.
 - Confirm reflection engine architecture.

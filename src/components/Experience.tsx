@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/lib/analytics";
 import type { CardKind } from "@/lib/card";
-import { buildDocx } from "@/lib/docx";
+import { buildPdf } from "@/lib/pdf";
 import { downloadBlob } from "@/lib/download";
 import { QUESTIONS, firstUnanswered, reflect } from "@/lib/engine";
 import { DICTS, dictFor } from "@/lib/i18n";
@@ -180,7 +180,7 @@ function App() {
     setStatus("");
     setCardFailed(false);
     try {
-      downloadBlob(await buildDocx(letter, t), t.letter.fileName);
+      downloadBlob(await buildPdf(letter, t, session.lang), t.letter.fileName);
       track("letter_downloaded");
       setGotLetter(true);
       setStatus("letterOk");
