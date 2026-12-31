@@ -535,9 +535,10 @@
     "line": "Pilih kalimat untuk kartumu",
     "ask": "Kalau kamu, apa yang ingin kamu jaga?",
     "askAlt": "Kalau kamu, apa yang ingin kamu ingat?",
-    "write": "Tulis suratmu di",
+    "write": "Tulis surat untuk dirimu.",
     "copy": "Salin tautan",
-    "copyNote": "Tempel tautan ini di stiker Link pada Story-mu."
+    "copyNote": "Tempel tautan ini di stiker Link pada Story-mu.",
+    "bio": "Temukan tautannya di bio"
   },
   "downloads": {
     "remindTitle": "1 Januari 2028",

@@ -535,9 +535,10 @@
     "line": "Choose the line for your card",
     "ask": "What would you want to hold on to?",
     "askAlt": "What would you want to remember?",
-    "write": "Write your letter at",
+    "write": "Write a letter to yourself.",
     "copy": "Copy link",
-    "copyNote": "Paste this link into the Link sticker on your Story."
+    "copyNote": "Paste this link into the Link sticker on your Story.",
+    "bio": "Find the link in the bio of"
   },
   "downloads": {
     "remindTitle": "1 January 2028",

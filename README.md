@@ -30,7 +30,7 @@ Paste `integrations/google-sheets.gs` into the Sheet (Extensions > Apps Script),
 | `src/lib/pdf.ts` | Sets the letter on `public/templates/letterhead.pdf` |
 | `src/lib/cardContent.ts` | The only data a card may show, share and personal |
 | `src/lib/card.ts`, `ics.ts` | Three PNG card designs, calendar file |
-| `src/lib/config.ts` | Channels and `SITE_ADDRESS`, the address printed on share cards |
+| `src/lib/config.ts` | Channels and `SITE_ADDRESS`, the address behind "Copy link" |
 | `src/components/Experience.tsx`, `screens.tsx` | State and navigation, screens |
 | `src/components/archive/parts.tsx`, `src/app/materials.css` | Approved Tawakkul components and materials |
 

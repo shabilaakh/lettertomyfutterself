@@ -119,6 +119,36 @@ function glow(ctx: Ctx, cx: number, cy: number, rx: number, ry: number, color: s
   texture(ctx, "speckle", 13, 0.04, [0, 0, W, H], { scale: 1.6 });
 }
 
+/** "Find the link in the bio" with the Instagram icon used on the site. `x` is the left edge, or null to centre. */
+function bioLine(ctx: Ctx, text: string, handle: string, x: number | null, cy: number, font: string, strong: string, color: string, main: string) {
+  const icon = 32;
+  const gap = 12;
+  ctx.font = font;
+  const a = ctx.measureText(text).width;
+  ctx.font = strong;
+  const b = ctx.measureText(handle).width;
+  let at = x ?? (W - (a + gap + icon + gap + b)) / 2;
+  ctx.textAlign = "left";
+  ctx.font = font;
+  ctx.fillStyle = color;
+  ctx.fillText(text, at, cy + 9);
+  at += a + gap;
+  ctx.strokeStyle = main;
+  ctx.fillStyle = main;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.roundRect(at + 2, cy - icon / 2 + 2, icon - 4, icon - 4, 8);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(at + icon / 2, cy, 6.6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(at + icon - 8.6, cy - 7.4, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = strong;
+  ctx.fillText(handle, at + icon + gap, cy + 9);
+}
+
 function envelope(ctx: Ctx, cy: number, scale: number, text: string, motif: HTMLImageElement, f: Fonts) {
   const w = 640;
   const h = 420;
@@ -209,11 +239,12 @@ export async function generateCard(card: CardContent, template: Template): Promi
       card.kind === "share"
         ? [
             { text: card.ask, font: italic, size: 36, min: 36, lh: 1.35, color: main },
-            { text: card.write, font: sans, size: 29, min: 28, lh: 1.4, color: soft, gap: 10 },
-            { text: card.address, font: bold, size: 31, min: 28, lh: 1.4, color: main },
+            { text: card.write, font: bold, size: 31, min: 28, lh: 1.4, color: main, gap: 12 },
           ]
         : [{ text: card.campaign, font: italic, size: 29, min: 28, lh: 1.3, color: accent }];
-    set(ctx, rows, { ...column, y: 1484, h: 180, anchor: "bottom" });
+    const share = card.kind === "share";
+    set(ctx, rows, { ...column, y: share ? 1438 : 1484, h: 140, anchor: "bottom" });
+    if (share) bioLine(ctx, card.bio, `${card.handle}.`, left ? 120 : null, 1460, sans(29), bold(29), soft, main);
     const y = SAFE.bottom - 36;
     const x = left ? 120 : W / 2 - 182;
     [campaign, brand].forEach((img, i) => {

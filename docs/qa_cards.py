@@ -48,7 +48,7 @@ with sync_playwright() as p:
         q7, q12 = t["questions"]["stage3_q1"]["options"], t["questions"]["stage4_q3"]["options"]; miss, lim = [], []
         for n, (a, z) in enumerate(itertools.product(q7, q12)):
             open_at(l, "card", {**BASEA, "stage3_q1": [a], "stage4_q3": z}); thumbs(); x = text()
-            if x.count(q7[a]["share"]) < 3 or x.count(q12[z]["share"]) < 3 or URL not in x or t["card"]["ask"] not in x: miss.append((a, z))
+            if x.count(q7[a]["share"]) < 3 or x.count(q12[z]["share"]) < 3 or URL in x or any(x.count(w) < 3 for w in (t["card"]["ask"], t["card"]["write"], t["card"]["bio"], "@relaxbaitullah.")): miss.append((a, z))
             lim += limits()
             if l == "id": save(f"{n+1:02}-{a}-{z}")
         check(f"{l} 42 pairs x 3 designs, exact text {miss[:3]}", not miss); check(f"{l} text size, safe area and margins {lim[:3]}", not lim)
@@ -72,7 +72,7 @@ with sync_playwright() as p:
                 ans = dict(zip(Q, a.split())); first = ans["stage3_q1"]; ans["stage3_q1"] = [first] if nm == "Aca" else ["see_good", "care_for_others", "ability_restart"]
                 open_at(l, "card", ans, name=nm, card="personal"); thumbs(); x = text(); lim += [(theme, nm, d) for d in limits()]
                 yours = [q7[k]["yours"] for k in ans["stage3_q1"]]
-                if x.count(yours[0]) < 3 or not any(x.count(v["body"]) == 3 and x.count(v["action"]) == 3 for v in t["themes"].values()) or nm not in x or URL in x: miss.append((theme, nm))
+                if x.count(yours[0]) < 3 or not any(x.count(v["body"]) == 3 and x.count(v["action"]) == 3 for v in t["themes"].values()) or nm not in x or "@relaxbaitullah" in x: miss.append((theme, nm))
                 save(f"{l}-personal-{theme}-{'long' if nm != 'Aca' else 'short'}")
         check(f"{l} personal cards complete {miss[:3]}", not miss); check(f"{l} personal cards size, safe area {lim[:4]}", not lim)
         pg.screenshot(path=str(OUT / f"screen-{l}-personal.png"), full_page=True)

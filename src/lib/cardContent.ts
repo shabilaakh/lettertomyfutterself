@@ -1,10 +1,10 @@
-import { SITE_ADDRESS } from "./config";
+import { INSTAGRAM_HANDLE } from "./config";
 import { picks, reflect } from "./engine";
 import { dictFor, fill, joinList } from "./i18n";
 import type { Session } from "./session";
 
 /** Everything a card may show. The drawing code gets this and nothing else. */
-export type ShareContent = { kind: "share"; note: string; lines: string[]; sign: string; ask: string; write: string; address: string };
+export type ShareContent = { kind: "share"; note: string; lines: string[]; sign: string; ask: string; write: string; bio: string; handle: string };
 export type PersonalContent = { kind: "personal"; dear: string; title: string; body: string; keep: string; step: string; action: string; campaign: string };
 export type CardContent = ShareContent | PersonalContent;
 
@@ -32,7 +32,8 @@ export function shareContent(s: Session): ShareContent {
     sign: s.showName && s.name ? `${s.name}, ${date}` : date,
     ask: first ? t.card.ask : t.card.askAlt,
     write: t.card.write,
-    address: SITE_ADDRESS,
+    bio: t.card.bio,
+    handle: INSTAGRAM_HANDLE,
   };
 }
 
