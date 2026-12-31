@@ -20,7 +20,7 @@ Production build, Chrome through Playwright: 390 (ID), 360 (EN), 820 (ID), 1280 
 
 ## Not tested yet
 
-- `relaxbaitullah.com/alettertomyfutureself`: must be live and keep the UTM tag for "Copy link". Share cards need the site link in the Instagram bio.
+- `lettertomyfutureself.relaxbaitullah.com`: must be live and keep the UTM tag for "Copy link". Share cards need the site link in the Instagram bio.
 - English card lines and letter sentences for several answers: need the owner's approval.
 - Saving to the real Google Sheet: the Apps Script is not deployed yet.
 - Safari and real phones: downloads, share sheet, Instagram in-app browser.

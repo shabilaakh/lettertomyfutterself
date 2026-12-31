@@ -2,7 +2,7 @@ export const INSTAGRAM_HANDLE = "@relaxbaitullah";
 export const INSTAGRAM_URL = "https://www.instagram.com/relaxbaitullah/";
 
 /** Public address of this site, used by "Copy link". Share cards point to the Instagram bio instead. */
-export const SITE_ADDRESS = "relaxbaitullah.com/alettertomyfutureself";
+export const SITE_ADDRESS = "lettertomyfutureself.relaxbaitullah.com";
 /** Fixed values only: never a name or an answer. */
 export const CARD_SOURCE = "utm_source=sharecard&utm_medium=story";
 export const CARD_LINK = `https://${SITE_ADDRESS}?${CARD_SOURCE}`;

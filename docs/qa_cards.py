@@ -9,7 +9,7 @@ OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp/qa"); OUT.mkdir(exist_ok=
 ROOT = Path(__file__).parent.parent
 RAW = {l: json.loads((ROOT / f"src/i18n/{l}.json").read_text()) for l in ("id", "en")}
 LONG = "Shabila Khoirunnisa Ramadhani"
-URL = "relaxbaitullah.com/alettertomyfutureself"
+URL = "lettertomyfutureself.relaxbaitullah.com"
 ops = lambda l, q: list(RAW[l]["questions"][q]["options"])
 BASEA = dict(stage1_q1="hard_time", stage1_q2="stronger", stage2_q1=["career"], stage2_q2=["tried_again"], stage3_q1=["kindness"], stage3_q2=["keep_growing"], stage4_q1="new_chance", stage4_q3="always_restart")
 bad = 0
