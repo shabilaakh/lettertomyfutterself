@@ -29,7 +29,7 @@ with sync_playwright() as p:
             ok = got == t["themes"][theme]["title"]; btn(t["result"]["cta"]).click()
             ok &= "“" not in pg.locator("article").inner_text()  # no free text given, so none quoted
             btn(t["letter"]["next"]).click()
-            for k, n in (("share", "downloadShare"), ("personal", "downloadPersonal")):
+            for k, n in (("share", "download"), ("personal", "download")):
                 btn(t["card"]["tabs"][k]).click()
                 for d, label in t["card"]["templates"].items():
                     pg.get_by_text(label, exact=True).click(); pg.locator(f'[data-card^="{k}:{d}:"]').wait_for()

@@ -8,7 +8,8 @@ ROOT = Path(__file__).parent.parent
 RAW = {l: (ROOT / f"src/i18n/{l}.json").read_text() for l in ("id", "en")}
 OLD = ["mengenali dirimu sendiri, hari ini", "berhasil aku lewati", "memenuhi pikiranmu akhir", "ketika suatu saat membaca", "sedang kamu pelajari untuk menerimanya",
        "menyerahkan hasilnya kepada Allah.\"\n        }", "hanya perlu berusaha sebaik mungkin", "Gambaran Dirimu", "Paling menonjol", "selama 15 menit", "knowing yourself, as you are today", "made it through",
-       "on your mind the most", "one thing you want to remember", "can't control yet, but are learning", "leave the outcome to Allah.\"\n        }", "only need to do", "A Glimpse of You", "for 15 minutes"]
+       "on your mind the most", "one thing you want to remember", "can't control yet, but are learning", "leave the outcome to Allah.\"\n        }", "only need to do", "A Glimpse of You", "for 15 minutes",
+       "tersesat", "doesn't mean I'm lost", "doesn't mean you're lost", "Kaligrafi", "Share Card", "Personal Reflection Card"]
 LONG = "Shabila Khoirunnisa Ramadhani"
 bad = 0
 def check(name, ok):
@@ -50,7 +51,7 @@ with sync_playwright() as p:
             if w == 390:
                 for q in (5, 8, 10): open_at("question", a, question=q); pg.screenshot(path=str(OUT / f"copy-{l}-q{q+1}.png"), full_page=True)
                 rs = dict(stage1_q1="hard_time", stage1_q2="stronger", stage2_q1="career", stage2_q2="tried_again", stage3_q1="ability_restart", stage3_q2="keep_growing", stage4_q1="new_chance", stage4_q3="always_restart")
-                for k, n in (("share", "downloadShare"), ("personal", "downloadPersonal")):
+                for k, n in (("share", "download"), ("personal", "download")):
                     open_at("card", rs, card=k)
                     for c, label in t["card"]["templates"].items():
                         pg.get_by_text(label, exact=True).click(); pg.locator(f'[data-card^="{k}:{c}:"]').wait_for()

@@ -141,15 +141,18 @@ export function Name({ t, name, onBack, onNext }: { t: Dict; name: string; onBac
   );
 }
 
-export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
-  t: Dict; index: number; value: string; saved: boolean; onChange: (v: string) => void; onBack: () => void; onNext: () => void;
+export function Question({ t, index, value, chosen, saved, onChange, onBack, onNext }: {
+  t: Dict; index: number; value: string; chosen: string[]; saved: boolean; onChange: (v: string | string[]) => void; onBack: () => void; onNext: () => void;
 }) {
   const q = QUESTIONS[index];
   const stage = t.stages[q.stage];
   const copy = t.questions[q.id] as { text: string; placeholder?: string; options?: Record<string, { label: string }> };
   const [missing, setMissing] = useState(false);
-  const showMissing = missing && !value;
-  const next = () => (q.kind === "choice" && !value ? setMissing(true) : onNext());
+  const showMissing = missing && !chosen.length;
+  const max = q.pick ?? 1;
+  const full = max > 1 && chosen.length >= max;
+  const toggle = (id: string) => onChange(max === 1 ? id : chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id].slice(0, max));
+  const next = () => (q.kind === "choice" && !chosen.length ? setMissing(true) : onNext());
   return (
     <AScreen className="pb-8">
       <Bar t={t} onBack={onBack} at={index + 1} />
@@ -158,19 +161,25 @@ export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
       <p className="mt-1.5 text-[14px] text-ivory/70">{stage.desc}</p>
 
       {q.kind === "choice" ? (
-        <fieldset className="mt-8" aria-describedby={showMissing ? "missing" : undefined}>
+        <fieldset className="mt-8" aria-describedby={[max > 1 && "pick", showMissing && "missing"].filter(Boolean).join(" ") || undefined}>
           <legend className="font-serif text-[19px] leading-snug text-ivory">{copy.text}</legend>
+          {max > 1 && (
+            <p id="pick" className="mt-2 text-[13px] text-ivory/75">
+              {fill(t.common.pick, { n: max })}
+            </p>
+          )}
           <div className="mt-5 flex flex-col gap-2.5">
             {Object.entries(copy.options!).map(([id, o], i) => {
-              const active = value === id;
+              const active = chosen.includes(id);
+              const off = full && !active;
               return (
                 <label
                   key={id}
-                  className={`flex min-h-13 cursor-pointer items-center gap-4 rounded-2xl px-5 py-3 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ivory ${
-                    active ? "border border-gold/70 bg-[#120A26] text-ivory shadow-[0_18px_30px_-18px_rgba(0,0,0,0.95)]" : "ar-glass text-ivory/90 hover:bg-white/10"
-                  }`}
+                  className={`flex min-h-13 items-center gap-4 rounded-2xl px-5 py-3 transition ${off ? "cursor-not-allowed opacity-45" : "cursor-pointer"} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ivory ${
+                    active ? "border border-gold/70 bg-[#120A26] text-ivory shadow-[0_18px_30px_-18px_rgba(0,0,0,0.95)]" : "ar-glass text-ivory/90"
+                  } ${active || off ? "" : "hover:bg-white/10"}`}
                 >
-                  <input type="radio" name={q.id} className="sr-only" checked={active} onChange={() => onChange(id)} />
+                  <input type={max > 1 ? "checkbox" : "radio"} name={q.id} className="sr-only" checked={active} disabled={off} onChange={() => toggle(id)} />
                   <span aria-hidden className={`text-[12px] font-semibold tabular-nums ${active ? "text-gold" : "text-ivory/65"}`}>0{i + 1}</span>
                   <span className="flex-1 text-[14.5px] leading-snug">{o.label}</span>
                   {active && <Check />}
@@ -198,7 +207,7 @@ export function Question({ t, index, value, saved, onChange, onBack, onNext }: {
       <div className="sticky bottom-0 -mx-8 mt-auto bg-gradient-to-t from-[#1B0F36] via-[#1B0F36] to-transparent px-8 pt-9 pb-3">
         {showMissing && (
           <p id="missing" role="alert" className="mb-3 rounded-2xl border border-gold/50 bg-[#120A26] px-4 py-3 text-[14px] leading-snug text-light-champagne">
-            {t.common.required}
+            {max > 1 ? t.common.requiredMany : t.common.required}
           </p>
         )}
         <div className="grid grid-cols-[1fr_1.6fr] gap-2">
@@ -279,7 +288,7 @@ export function Result({ t, themes, onBack, onNext }: { t: Dict; themes: Scored[
         <p className="mt-5 text-[13px] font-semibold text-tinta/80">{c.from}</p>
         <ul className="mt-1.5 space-y-1 font-serif text-[15px] leading-snug text-deep-purple italic">
           {main.from.slice(0, 3).map((f) => (
-            <li key={f.question}>{answer(f.question, f.answer)}</li>
+            <li key={f.question + f.answer}>{answer(f.question, f.answer)}</li>
           ))}
         </ul>
       </Folder>
@@ -572,7 +581,7 @@ function Thumb({ kind, template, version, load }: { kind: CardKind; template: Te
       live = false;
       if (made) URL.revokeObjectURL(made);
     };
-    // `version` covers the language; `load` reads the same values.
+    // `version` covers the content; `load` reads the same values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, template, version]);
   return (
@@ -583,13 +592,16 @@ function Thumb({ kind, template, version, load }: { kind: CardKind; template: Te
   );
 }
 
-export function Card({ t, kind, onKind, template, onTemplate, load, status, onDownload, onShare, onBack, onNext }: {
+export function Card({ t, kind, onKind, template, onTemplate, version, showName, onShowName, chosen, line, onLine, load, status, onDownload, onShare, onCopy, onBack, onNext }: {
   t: Dict; kind: CardKind; onKind: (k: CardKind) => void; template: Template; onTemplate: (d: Template) => void; load: (k: CardKind, d?: Template) => Promise<Blob>; status: string;
-  onDownload: (k: CardKind) => void; onShare: (k: CardKind) => void; onBack: () => void; onNext: () => void;
+  /** Changes whenever the picture must be drawn again. */
+  version: string; showName: boolean; onShowName: (v: boolean) => void; chosen: string[]; line?: string; onLine: (id: string) => void;
+  onDownload: (k: CardKind) => void; onShare: () => void; onCopy: () => void; onBack: () => void; onNext: () => void;
 }) {
   const c = t.card;
+  const lines = t.questions.stage3_q1.options as Record<string, { label: string }>;
   const [attempt, setAttempt] = useState(0);
-  const key = `${kind}:${template}:${t.meta.short}:${attempt}`;
+  const key = `${kind}:${template}:${version}:${attempt}`;
   const [shown, setShown] = useState<{ key: string; url: string | null }>({ key: "", url: null });
   useEffect(() => {
     let live = true;
@@ -606,7 +618,7 @@ export function Card({ t, kind, onKind, template, onTemplate, load, status, onDo
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-    // `key` covers kind, design, language and retries; `load` reads the same values.
+    // `key` covers kind, design, content and retries; `load` reads the same values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const ready = shown.key === key && shown.url;
@@ -646,13 +658,38 @@ export function Card({ t, kind, onKind, template, onTemplate, load, status, onDo
           )}
         </div>
       </Glass>
+      {kind === "share" && (
+        <div className="mt-6 flex flex-col gap-5">
+          <label className="mx-auto flex min-h-11 cursor-pointer items-center gap-3 text-[14px] font-semibold text-ivory">
+            <input type="checkbox" checked={showName} onChange={(e) => onShowName(e.target.checked)} className="h-5 w-5 shrink-0 accent-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory" />
+            {c.showName}
+          </label>
+          {chosen.length > 1 && (
+            <fieldset>
+              <legend className="mx-auto text-center text-[14px] text-ivory/85">{c.line}</legend>
+              <div className="mt-3 flex flex-col gap-2">
+                {chosen.map((id) => (
+                  <label
+                    key={id}
+                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl px-5 py-2.5 text-[14px] leading-snug transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ivory ${line === id ? "border border-gold/70 bg-[#120A26] text-ivory" : "ar-glass text-ivory/90 hover:bg-white/10"}`}
+                  >
+                    <input type="radio" name="line" className="sr-only" checked={line === id} onChange={() => onLine(id)} />
+                    <span className="flex-1">{lines[id].label}</span>
+                    {line === id && <Check />}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+        </div>
+      )}
       <fieldset className="mt-7">
         <legend className="mx-auto text-center text-[14px] text-ivory/85">{c.pick}</legend>
-        <div className="mt-3 grid grid-cols-4 gap-2.5">
+        <div className="mt-3 grid grid-cols-3 gap-2.5">
           {TEMPLATES.map((d) => (
             <label key={d} className="cursor-pointer rounded-[14px] p-1 text-center outline-1 outline-transparent transition has-checked:outline-2 has-checked:outline-gold has-focus-visible:outline-2 has-focus-visible:outline-ivory">
               <input type="radio" name="template" className="sr-only" checked={template === d} onChange={() => onTemplate(d)} />
-              <Thumb kind={kind} template={d} version={t.meta.short} load={load} />
+              <Thumb kind={kind} template={d} version={version} load={load} />
               <span className={`mt-1.5 block pb-1 text-[12px] font-semibold ${template === d ? "text-gold" : "text-ivory/80"}`}>{c.templates[d]}</span>
             </label>
           ))}
@@ -660,11 +697,21 @@ export function Card({ t, kind, onKind, template, onTemplate, load, status, onDo
       </fieldset>
       <div className="mt-6 flex flex-col gap-3">
         <AButton onClick={() => onDownload(kind)} disabled={!ready}>
-          {kind === "share" ? c.downloadShare : c.downloadPersonal}
+          {c.download}
         </AButton>
-        <AButton variant="glass" onClick={() => onShare(kind)} disabled={!ready}>
-          {c.send}
-        </AButton>
+        {kind === "share" && (
+          <>
+            <AButton variant="glass" onClick={onShare} disabled={!ready}>
+              {c.send}
+            </AButton>
+            <AButton variant="glass" onClick={onCopy} aria-describedby="copy-note">
+              {c.copy}
+            </AButton>
+            <p id="copy-note" className="text-center text-[13px] leading-relaxed text-ivory/80">
+              {c.copyNote}
+            </p>
+          </>
+        )}
         <Status>{status}</Status>
         <GoldArrow label={c.next} onClick={onNext} />
       </div>

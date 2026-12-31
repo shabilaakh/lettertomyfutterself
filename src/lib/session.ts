@@ -1,4 +1,4 @@
-import { QUESTIONS, isValidAnswer, type Answers } from "./engine";
+import { QUESTIONS, cleanAnswer, type Answers } from "./engine";
 import { cleanName, type Lang } from "./i18n";
 
 /** Saved in this browser only, until the participant deletes it or finishes. No expiry. */
@@ -6,7 +6,7 @@ const KEY = "relax.reflection.v1";
 
 export const STEPS = ["opening", "name", "question", "result", "letter", "unlock", "edit", "card"] as const;
 export type Step = (typeof STEPS)[number];
-export const TEMPLATES = ["kaligrafi", "amplop", "kertas", "hening"] as const;
+export const TEMPLATES = ["amplop", "kertas", "hening"] as const;
 export type Template = (typeof TEMPLATES)[number];
 
 export type Result = { id: string; score: number }[];
@@ -19,6 +19,8 @@ export type Session = {
   question: number;
   answers: Answers;
   createdAt: string;
+  /** When the last question was finished; this is the date on the share card. */
+  completedAt: string | null;
   /** Snapshot of the last generated result and letter (always rebuilt from the answers on use). */
   result: Result | null;
   generatedLetter: string | null;
@@ -30,11 +32,14 @@ export type Session = {
   unlocked: boolean;
   card: "share" | "personal";
   template: Template;
+  /** Share card: name on or off, and which of the chosen "hold on to" answers it shows. */
+  showName: boolean;
+  cardLine: string | null;
 };
 
 export const newSession = (lang: Lang): Session => ({
-  version: 1, lang, name: "", step: "opening", question: 0, answers: {}, createdAt: new Date().toISOString(),
-  result: null, generatedLetter: null, editedLetter: null, editedFrom: null, unlocked: false, card: "share", template: "kaligrafi",
+  version: 1, lang, name: "", step: "opening", question: 0, answers: {}, createdAt: new Date().toISOString(), completedAt: null,
+  result: null, generatedLetter: null, editedLetter: null, editedFrom: null, unlocked: false, card: "share", template: "kertas", showName: true, cardLine: null,
 });
 
 export type Loaded = { state: "empty" | "found" | "corrupt" | "unavailable"; session: Session | null };
@@ -56,16 +61,20 @@ export function loadSession(): Loaded {
     if (s.version !== 1 || !STEPS.includes(s.step) || Number.isNaN(Date.parse(s.createdAt))) throw new Error("bad session");
     const text = (v: unknown) => (typeof v === "string" ? v : null);
     const answers: Answers = {};
-    for (const q of QUESTIONS) if (isValidAnswer(q.id, s.answers?.[q.id])) answers[q.id] = s.answers[q.id];
+    for (const q of QUESTIONS) {
+      const a = cleanAnswer(q.id, s.answers?.[q.id]);
+      if (a !== undefined) answers[q.id] = a;
+    }
     return {
       state: "found",
       session: {
         ...newSession(s.lang === "en" ? "en" : "id"),
-        name: cleanName(s.name), step: s.step, createdAt: s.createdAt, answers,
+        name: cleanName(s.name), step: s.step, createdAt: s.createdAt, completedAt: Number.isNaN(Date.parse(s.completedAt ?? "")) ? null : s.completedAt, answers,
         question: Math.min(Math.max(Number(s.question) || 0, 0), QUESTIONS.length - 1),
         editedLetter: text(s.editedLetter), editedFrom: text(s.editedFrom), unlocked: s.unlocked === true,
         card: s.card === "personal" ? "personal" : "share",
-        template: TEMPLATES.includes(s.template) ? s.template : "kaligrafi",
+        template: TEMPLATES.includes(s.template) ? s.template : "kertas",
+        showName: s.showName !== false, cardLine: text(s.cardLine),
       },
     };
   } catch {

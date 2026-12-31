@@ -43,7 +43,7 @@ def run(p, lang, w, h, engine="chromium"):
         pg.screenshot(path=str(OUT / f"{tag}-{n}.png"), full_page=True)
     def dl(name):
         with pg.expect_download() as i: btn(name).first.click()
-        f = OUT / f"{tag}-{i.value.suggested_filename}"; i.value.save_as(f); return f
+        f = OUT / f"{tag}-{i.value.suggested_filename}"; check(f"{tag} no name in file name", "chaca" not in f.name.lower()); i.value.save_as(f); return f
     heading = lambda s: pg.get_by_role("heading", level=1).filter(has_text=s)
 
     pg.goto(BASE); pg.wait_for_load_state("networkidle")
@@ -88,8 +88,8 @@ def run(p, lang, w, h, engine="chromium"):
     f = dl(t["letter"]["download"]); x = pdf_text(f)
     check(f"{tag} pdf has edited letter", f.read_bytes()[:5] == b"%PDF-" and "TAMBAHAN & <edit>" in x and t["letter"]["title"] in x and t["letter"]["greeting"] in x)
     check(f"{tag} pdf keeps the letterhead", "relaxbaitullah@gmail.com" in x and t["letter"]["fileName"].endswith(".pdf"))
-    ics = dl(t["downloads"]["remind"]).read_bytes().decode(); btn(t["letter"]["next"]).click(); pg.locator("[data-card]").wait_for(); shot("12-card-share"); a = dl(t["card"]["downloadShare"])
-    btn(t["card"]["tabs"]["personal"]).click(); pg.locator("[data-card]").wait_for(); shot("13-card-personal"); a2 = dl(t["card"]["downloadPersonal"])
+    ics = dl(t["downloads"]["remind"]).read_bytes().decode(); btn(t["letter"]["next"]).click(); pg.locator("[data-card]").wait_for(); shot("12-card-share"); a = dl(t["card"]["download"])
+    btn(t["card"]["tabs"]["personal"]).click(); pg.locator("[data-card]").wait_for(); shot("13-card-personal"); a2 = dl(t["card"]["download"]); check(f"{tag} keep card has no share button", btn(t["card"]["send"]).count() == 0 and btn(t["card"]["copy"]).count() == 0)
     from PIL import Image
     check(f"{tag} cards 1080x1920", Image.open(a).size == Image.open(a2).size == (1080, 1920))
     check(f"{tag} ics", "DTSTART;TZID=Asia/Jakarta:20280101T090000" in ics and t["calendar"]["description"][:20] in ics.replace("\r\n ", "").replace("\\,", ",") and t["calendar"]["title"] in ics.replace("\r\n ", ""))

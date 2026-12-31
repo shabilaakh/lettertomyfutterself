@@ -1,5 +1,11 @@
 export const INSTAGRAM_URL = "https://www.instagram.com/relaxbaitullah/";
 
+/** Public address of this site. Printed on the share card, so it must keep working once cards are out. */
+export const SITE_ADDRESS = "relaxbaitullah.com/alettertomyfutureself";
+/** Fixed values only: never a name or an answer. */
+export const CARD_SOURCE = "utm_source=sharecard&utm_medium=story";
+export const CARD_LINK = `https://${SITE_ADDRESS}?${CARD_SOURCE}`;
+
 /** Official channels shown on the last screen. Add a line here to show another one. */
 export const CHANNELS = [
   { id: "instagram", name: "Instagram", detail: "@relaxbaitullah", url: INSTAGRAM_URL },

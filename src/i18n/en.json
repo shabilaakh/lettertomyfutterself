@@ -23,7 +23,17 @@
       "Third stop",
       "Last stop"
     ],
-    "arrived": "Journey complete, your letter is ready"
+    "arrived": "Journey complete, your letter is ready",
+    "pick": "Choose up to {n}",
+    "requiredMany": "Choose at least one answer that feels close to you to continue.",
+    "and": [
+      " and ",
+      ", and "
+    ],
+    "or": [
+      " or ",
+      ", or "
+    ]
   },
   "landing": {
     "lead": "A Letter to",
@@ -144,27 +154,33 @@
       "options": {
         "uncertainty": {
           "label": "Not knowing what the future holds.",
-          "letter": "Lately, my mind has been full of not knowing what the future holds."
+          "letter": "Lately, my mind has been full of not knowing what the future holds.",
+          "more": "I've also been thinking about not knowing what the future holds."
         },
         "expectations": {
           "label": "Expectations, my own and other people's.",
-          "letter": "Lately, my mind has been full of expectations, my own and other people's."
+          "letter": "Lately, my mind has been full of expectations, my own and other people's.",
+          "more": "I've also been thinking about expectations, my own and other people's."
         },
         "relationships": {
           "label": "My relationships with the people around me.",
-          "letter": "Lately, I've been thinking a lot about my relationships with the people around me."
+          "letter": "Lately, I've been thinking a lot about my relationships with the people around me.",
+          "more": "I've also been thinking about my relationships with the people around me."
         },
         "career": {
           "label": "Work, career, and achievement.",
-          "letter": "Lately, I've been thinking a lot about work, career, and achievement."
+          "letter": "Lately, I've been thinking a lot about work, career, and achievement.",
+          "more": "I've also been thinking about work, career, and achievement."
         },
         "purpose": {
           "label": "Finding direction and purpose.",
-          "letter": "Lately, I've been thinking a lot about finding direction and purpose."
+          "letter": "Lately, I've been thinking a lot about finding direction and purpose.",
+          "more": "I've also been thinking about finding direction and purpose."
         },
         "self_peace": {
           "label": "Learning to make peace with myself.",
-          "letter": "Lately, I've been learning to make peace with myself."
+          "letter": "Lately, I've been learning to make peace with myself.",
+          "more": "I've also been learning to make peace with myself."
         }
       }
     },
@@ -173,27 +189,33 @@
       "options": {
         "kept_trying": {
           "label": "I kept trying, even when things weren't easy.",
-          "letter": "Still, there is something I want to appreciate: I kept trying, even when things weren't easy."
+          "letter": "Still, there is something I want to appreciate: I kept trying, even when things weren't easy.",
+          "more": "I also kept trying, even when things weren't easy."
         },
         "tried_again": {
           "label": "I tried again after being disappointed.",
-          "letter": "Still, there is something I want to appreciate: I tried again after being disappointed."
+          "letter": "Still, there is something I want to appreciate: I tried again after being disappointed.",
+          "more": "I also tried again after being disappointed."
         },
         "present_for_loved": {
           "label": "I kept showing up for the people I love.",
-          "letter": "Still, there is something I want to appreciate: I kept showing up for the people I love."
+          "letter": "Still, there is something I want to appreciate: I kept showing up for the people I love.",
+          "more": "I also kept showing up for the people I love."
         },
         "hard_choices": {
           "label": "I had the courage to make hard decisions.",
-          "letter": "Still, there is something I want to appreciate: I had the courage to make hard decisions."
+          "letter": "Still, there is something I want to appreciate: I had the courage to make hard decisions.",
+          "more": "I also had the courage to make hard decisions."
         },
         "accepting": {
           "label": "I'm learning to accept what I can't control.",
-          "letter": "Still, there is something I want to appreciate: I'm learning to accept what I can't control."
+          "letter": "Still, there is something I want to appreciate: I'm learning to accept what I can't control.",
+          "more": "I'm also learning to accept what I can't control."
         },
         "day_by_day": {
           "label": "I held on and took it one day at a time.",
-          "letter": "Still, there is something I want to appreciate: I held on and took it one day at a time."
+          "letter": "Still, there is something I want to appreciate: I held on and took it one day at a time.",
+          "more": "I also held on and took it one day at a time."
         }
       }
     },
@@ -207,66 +229,96 @@
       "options": {
         "kindness": {
           "label": "My kind heart.",
-          "letter": "After everything I've been through, I never want to lose my kind heart."
+          "letter": "After everything I've been through, I never want to lose my kind heart.",
+          "item": "my kind heart",
+          "yours": "your kind heart",
+          "share": "However busy life gets, I hope I still have a kind heart."
         },
         "curiosity": {
           "label": "My curiosity.",
-          "letter": "After everything I've been through, I never want to lose my curiosity."
+          "letter": "After everything I've been through, I never want to lose my curiosity.",
+          "item": "my curiosity",
+          "yours": "your curiosity",
+          "share": "I hope I never lose my curiosity, or the wish to keep learning."
         },
         "courage": {
           "label": "My courage.",
-          "letter": "After everything I've been through, I never want to lose my courage."
+          "letter": "After everything I've been through, I never want to lose my courage.",
+          "item": "my courage",
+          "yours": "your courage",
+          "share": "I hope I stay brave enough to try, even when I don't know how it ends."
         },
         "faith": {
           "label": "My faith.",
-          "letter": "After everything I've been through, I never want to lose my faith."
+          "letter": "After everything I've been through, I never want to lose my faith.",
+          "item": "my faith",
+          "yours": "your faith",
+          "share": "Wherever life takes me, I hope I always remember the way back to Allah."
         },
         "care_for_others": {
           "label": "My care for others.",
-          "letter": "After everything I've been through, I never want to lose my care for others."
+          "letter": "After everything I've been through, I never want to lose my care for others.",
+          "item": "my care for others",
+          "yours": "your care for others",
+          "share": "I hope I never get so busy with my own life that I forget to care about others."
         },
         "ability_restart": {
           "label": "My ability to begin again.",
-          "letter": "After everything I've been through, I never want to lose my ability to get up and start over."
+          "letter": "After everything I've been through, I never want to lose my ability to get up and start over.",
+          "item": "my ability to start over",
+          "yours": "your ability to begin again",
+          "share": "I hope I'm not too hard on myself when I have to start again."
         },
         "see_good": {
           "label": "My ability to see the good in simple things.",
-          "letter": "After everything I've been through, I never want to lose my ability to see the good in simple things."
+          "letter": "After everything I've been through, I never want to lose my ability to see the good in simple things.",
+          "item": "my ability to see the good in simple things",
+          "yours": "your ability to see the good in simple things",
+          "share": "I hope I never forget how to be happy with simple things."
         }
-      }
+      },
+      "list": "After everything I've been through, I never want to lose {x}."
     },
     "stage3_q2": {
       "text": "What matters most to you in the way you want to live?",
       "options": {
         "clear_purpose": {
           "label": "Living with a clear purpose.",
-          "letter": "What matters most to me is living with a clear purpose."
+          "letter": "What matters most to me is living with a clear purpose.",
+          "item": "living with a clear purpose"
         },
         "meaningful_bonds": {
           "label": "Having meaningful relationships.",
-          "letter": "What matters most to me is having meaningful relationships."
+          "letter": "What matters most to me is having meaningful relationships.",
+          "item": "having meaningful relationships"
         },
         "keep_growing": {
           "label": "Continuing to grow into a better person.",
-          "letter": "What matters most to me is continuing to grow into a better person."
+          "letter": "What matters most to me is continuing to grow into a better person.",
+          "item": "continuing to grow into a better person"
         },
         "freedom": {
           "label": "Having the freedom to choose my own path.",
-          "letter": "What matters most to me is having the freedom to choose my own path."
+          "letter": "What matters most to me is having the freedom to choose my own path.",
+          "item": "having the freedom to choose my own path"
         },
         "close_to_allah": {
           "label": "Staying close to Allah.",
-          "letter": "What matters most to me is staying close to Allah."
+          "letter": "What matters most to me is staying close to Allah.",
+          "item": "staying close to Allah"
         },
         "benefit_others": {
           "label": "Being of benefit to others.",
-          "letter": "What matters most to me is being of benefit to others."
+          "letter": "What matters most to me is being of benefit to others.",
+          "item": "being of benefit to others"
         },
         "everyday_calm": {
           "label": "Finding calm in everyday life.",
-          "letter": "What matters most to me is finding calm in everyday life."
+          "letter": "What matters most to me is finding calm in everyday life.",
+          "item": "finding calm in everyday life"
         }
-      }
+      },
+      "list": "What matters most to me is {x}."
     },
     "stage3_q3": {
       "text": "What do you want to remember about yourself, and about Allah's help, when you read this letter again?",
@@ -316,27 +368,33 @@
       "options": {
         "no_rush": {
           "label": "I don't have to rush through life.",
-          "letter": "If life doesn't go to plan, remember this: you don't have to rush through it."
+          "letter": "If life doesn't go to plan, remember this: you don't have to rush through it.",
+          "share": "I have my own time. Not everything has to be done today."
         },
         "surrender_outcome": {
           "label": "I do my best, then place my trust in Allah.",
-          "letter": "If life doesn't go to plan, remember this: do your best, then place your trust in Allah."
+          "letter": "If life doesn't go to plan, remember this: do your best, then place your trust in Allah.",
+          "share": "I do the part I can. The rest, I leave to Allah."
         },
         "progress_stays": {
           "label": "Setbacks don't erase the progress I've made.",
-          "letter": "If life doesn't go to plan, remember this: setbacks don't erase the progress you've made."
+          "letter": "If life doesn't go to plan, remember this: setbacks don't erase the progress you've made.",
+          "share": "A hard season doesn't mean all my steps were for nothing."
         },
         "always_restart": {
           "label": "I always have the chance to begin again.",
-          "letter": "If life doesn't go to plan, remember this: you are allowed to start over."
+          "letter": "If life doesn't go to plan, remember this: you are allowed to start over.",
+          "share": "If I have to start over, so be it. Bismillah, try again."
         },
         "not_lost": {
-          "label": "Not knowing the answer doesn't mean I'm lost.",
-          "letter": "If life doesn't go to plan, remember this: not knowing the answer doesn't mean you're lost."
+          "label": "Not knowing the answer doesn't mean I have failed.",
+          "letter": "If life doesn't go to plan, remember this: not knowing the answer doesn't mean you have failed.",
+          "share": "I don't have to understand everything now. I can learn as I go."
         },
         "good_in_every": {
           "label": "There is always some good to be found in every journey.",
-          "letter": "If life doesn't go to plan, remember this: there is always some good to be found in every journey."
+          "letter": "If life doesn't go to plan, remember this: there is always some good to be found in every journey.",
+          "share": "Maybe the road isn't the one I pictured. I hope I can still find the good in it."
         }
       }
     }
@@ -361,14 +419,14 @@
   "themes": {
     "direction": {
       "title": "Searching for Direction",
-      "body": "Some of your answers touch on direction and purpose. Not having every answer doesn't mean you're behind. You're working out what truly matters.",
-      "action": "Write down three things that matter to you, then choose one to give your attention to today.",
+      "body": "You may not have all the answers right now, and that's okay. Perhaps you're learning to sort out what truly matters.",
+      "action": "Write down one thing you want to put first this week, then ask Allah for guidance in living it.",
       "card": "I don't have all the answers, and I'm still moving forward today."
     },
     "resilience": {
       "title": "Learning to Begin Again",
-      "body": "Some of your answers speak of holding on, trying again, and giving yourself another chance, even when it isn't easy.",
-      "action": "Pause for a moment. Bring one thing that weighs on you into prayer, then choose one small step for today.",
+      "body": "In the middle of everything you're going through, you're still willing to give yourself another chance. However small the step, that wish is worth keeping.",
+      "action": "Tell Allah about the one thing that has weighed on you most lately. Then think of one small step you can still take today.",
       "card": "I'm learning that beginning again is part of the journey too."
     },
     "acceptance": {
@@ -442,15 +500,15 @@
     "lead": "{name}’s",
     "rest": "reflection card.",
     "tabs": {
-      "share": "Share Card",
-      "personal": "Personal Reflection Card"
+      "share": "To Share",
+      "personal": "To Keep"
     },
     "sub": {
-      "share": "Made for your Story. It shows your name, but not your letter or private words.",
-      "personal": "Made for you to keep. It shows your name, but not your letter."
+      "share": "Made for your Story. This card holds two lines that may sound like you. Nothing from your letter or private words.",
+      "personal": "Made for you to keep. This card holds your name and a summary of your reflection."
     },
-    "downloadShare": "Download Share Card",
-    "downloadPersonal": "Download Personal Reflection Card",
+    "downloadShare": "Download card to share",
+    "downloadPersonal": "Download card to keep",
     "send": "Share",
     "next": "Finish reflection",
     "loading": "Preparing your card…",
@@ -466,11 +524,20 @@
     "campaign": "A Letter to My Future Self",
     "pick": "Choose your card style",
     "templates": {
-      "kaligrafi": "Calligraphy",
       "amplop": "Envelope",
       "kertas": "Paper",
       "hening": "Stillness"
-    }
+    },
+    "download": "Download card",
+    "note": "A small note to myself.",
+    "keep": "What you want to hold on to: {x}.",
+    "showName": "Show my name",
+    "line": "Choose the line for your card",
+    "ask": "What would you want to hold on to?",
+    "askAlt": "What would you want to remember?",
+    "write": "Write your letter at",
+    "copy": "Copy link",
+    "copyNote": "Paste this link into the Link sticker on your Story."
   },
   "downloads": {
     "remindTitle": "1 January 2028",
@@ -513,7 +580,9 @@
     "cleared": "Your reflection data has been deleted from this browser.",
     "noStorage": "This browser doesn't allow storage. You can still continue, but your answers will be lost if you close the page.",
     "corrupt": "We couldn't restore your previous session. You can start a new reflection.",
-    "draftLead": "Draft mode: Google Sheets isn't connected yet, so that name, email, and phone number were not saved."
+    "draftLead": "Draft mode: Google Sheets isn't connected yet, so that name, email, and phone number were not saved.",
+    "linkOk": "Link copied.",
+    "linkFail": "We couldn't copy the link. Copy it yourself: {url}"
   },
   "privacyPage": {
     "lead": "How your reflection",
@@ -534,7 +603,7 @@
       ],
       [
         "Anonymous statistics",
-        "We only count visits, reflections started or completed, and the type of file downloaded. Answers, themes, and letters are never recorded."
+        "We only count visits, including those that come from a card link, reflections started or completed, and the type of file downloaded. Answers, themes, and letters are never recorded."
       ],
       [
         "Name, email, and phone number",

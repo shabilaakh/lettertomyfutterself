@@ -10,6 +10,10 @@ export const DICTS: Record<Lang, Dict> = { id, en };
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""));
 
+/** "a", "a and b", "a, b, and c", with the joining words of the language. */
+export const joinList = (items: string[], [two, last]: string[]) =>
+  items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")}${items.length === 2 ? two : last}${items.at(-1)}`;
+
 /** One clean line, at most 30 characters, with at least one letter. */
 export const cleanName = (v: unknown) => {
   const s = typeof v === "string" ? [...v.replace(/[\p{C}{}<>]/gu, " ").replace(/\s+/g, " ").trim()].slice(0, 30).join("").trim() : "";

@@ -1,22 +1,22 @@
-import type { ThemeId } from "./engine";
-import type { Dict } from "./i18n";
+import type { CardContent } from "./cardContent";
 import type { Template } from "./session";
 import { makeCanvas, texture } from "./texture";
 
 /**
- * Four card designs, 1080 × 1920, drawn on the device. One focal point per card, the rest is
- * empty space; nothing important sits in the top or bottom 130 px, which Stories cover.
- * Inputs are the theme, the language and the name: letters and free text never reach this file.
+ * Three card designs, 1080 × 1920, drawn on the device. All text stays between SAFE.top and
+ * SAFE.bottom, clear of what Stories puts on top. Body text never goes below 36 px and small
+ * text never below 28 px. Letters and free text never reach this file.
  */
-export type CardKind = "share" | "personal";
+export type CardKind = CardContent["kind"];
 
 const W = 1080;
 const H = 1920;
-const C = { night: "#1B0F36", ink: "#34225E", purple: "#4D3E75", soft: "#6D5F92", gold: "#CEB498", bronze: "#8A6A35", ivory: "#F6F2EE", paper: "#EFE9E1" };
+const SAFE = { top: 250, bottom: 1580 };
+const C = { night: "#1B0F36", ink: "#34225E", purple: "#4D3E75", soft: "#6D5F92", gold: "#CEB498", ivory: "#F6F2EE" };
 
 type Ctx = CanvasRenderingContext2D;
 type Fonts = { serif: string; sans: string };
-type Block = { text: string; font: (size: number) => string; size: number; lh: number; color: string; gap?: number; rule?: string };
+type Block = { text: string; font: (size: number) => string; size: number; min: number; lh: number; color: string; gap?: number; rule?: string };
 type Box = { x: number; w: number; y: number; h: number; align: "left" | "center"; anchor: "top" | "middle" | "bottom" };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -69,19 +69,20 @@ function balance(ctx: Ctx, text: string, width: number) {
   return best;
 }
 
-/** Sets text blocks in a box, shrinking them together if a translation runs long. */
+/** Sets text blocks in a box, shrinking them together if a text runs long, but never below each block's minimum. */
 function set(ctx: Ctx, blocks: Block[], b: Box) {
-  for (let k = 1; k >= 0.6; k -= 0.02) {
+  for (let k = 1; ; k -= 0.02) {
     const rows = blocks.map((t) => {
-      ctx.font = t.font(t.size * k);
-      return { t, lines: balance(ctx, t.text, b.w), lh: t.size * k * t.lh, gap: (t.gap ?? 0) * k };
+      const size = Math.max(t.min, t.size * k);
+      ctx.font = t.font(size);
+      const lines = balance(ctx, t.text, b.w);
+      return { t, size, lines, lh: size * t.lh, gap: (t.gap ?? 0) * k, wide: lines.some((l) => ctx.measureText(l).width > b.w + 1) };
     });
     const total = rows.reduce((n, r) => n + r.gap + r.lines.length * r.lh, 0);
-    const wide = rows.some((r) => {
-      ctx.font = r.t.font(r.t.size * k);
-      return r.lines.some((l) => ctx.measureText(l).width > b.w + 1);
-    });
-    if ((total > b.h || wide) && k > 0.61) continue;
+    const fits = total <= b.h && !rows.some((r) => r.wide);
+    if (!fits && k > 0.6) continue;
+    // The QA script fails on this message, so a text that cannot fit is never missed.
+    if (!fits) console.error("card text does not fit");
     let y = b.anchor === "top" ? b.y : b.anchor === "middle" ? b.y - total / 2 : b.y - total;
     ctx.textBaseline = "alphabetic";
     ctx.textAlign = b.align;
@@ -92,10 +93,10 @@ function set(ctx: Ctx, blocks: Block[], b: Box) {
         ctx.fillRect(b.align === "center" ? x - 32 : x, y + r.gap / 2 - 1, 64, 2);
       }
       y += r.gap;
-      ctx.font = r.t.font(r.t.size * k);
+      ctx.font = r.t.font(r.size);
       ctx.fillStyle = r.t.color;
       for (const l of r.lines) {
-        ctx.fillText(l, x, y + r.lh / 2 + r.t.size * k * 0.32);
+        ctx.fillText(l, x, y + r.lh / 2 + r.size * 0.32);
         y += r.lh;
       }
     }
@@ -118,12 +119,13 @@ function glow(ctx: Ctx, cx: number, cy: number, rx: number, ry: number, color: s
   texture(ctx, "speckle", 13, 0.04, [0, 0, W, H], { scale: 1.6 });
 }
 
-function envelope(ctx: Ctx, cy: number, name: string, motif: HTMLImageElement, f: Fonts) {
+function envelope(ctx: Ctx, cy: number, scale: number, text: string, motif: HTMLImageElement, f: Fonts) {
   const w = 640;
   const h = 420;
   ctx.save();
   ctx.translate(W / 2, cy);
   ctx.rotate(-0.07);
+  ctx.scale(scale, scale);
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,.6)";
   ctx.shadowBlur = 80;
@@ -164,69 +166,68 @@ function envelope(ctx: Ctx, cy: number, name: string, motif: HTMLImageElement, f
   ctx.fillText("1 JAN", px, py - 4);
   ctx.font = `600 18px ${f.sans}`;
   ctx.fillText("2028", px, py + 18);
-  // Addressee, as handwriting would sit
-  ctx.textAlign = "left";
-  ctx.fillStyle = C.ink;
-  let size = 62;
-  for (ctx.font = `italic 400 ${size}px ${f.serif}`; ctx.measureText(name).width > w - 128 && size > 14; size -= 2) ctx.font = `italic 400 ${size}px ${f.serif}`;
-  ctx.fillText(name, -w / 2 + 64, h / 2 - 82);
+  // Written as handwriting would sit, on two lines when the name is long
+  set(ctx, [{ text, font: (z) => `italic 400 ${z}px ${f.serif}`, size: 58, min: 28 / scale, lh: 1.2, color: C.ink }], { x: -w / 2 + 60, w: w - 120, y: h / 2 - 44, h: 170, align: "left", anchor: "bottom" });
   ctx.restore();
 }
 
-export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict, template: Template): Promise<Blob> {
-  const copy = t.themes[theme];
-  const share = kind === "share";
-  const [f, campaign, brand, motif, silk, word, arabic] = await Promise.all([
-    readFonts(),
-    loadImage("/brand/before-the-journey.png"),
-    loadImage("/brand/relax-white.png"),
-    loadImage("/brand/calligraphy.png"),
-    // The Arabic lettering is supplied as artwork, so it looks the same in every browser.
-    ...(template === "kaligrafi" ? [loadImage("/cards/silk.jpg"), loadImage(`/cards/word-${theme}.png`), loadImage("/cards/campaign-ar.png")] : []),
-  ]);
+export async function generateCard(card: CardContent, template: Template): Promise<Blob> {
+  const [f, campaign, brand, motif] = await Promise.all([readFonts(), loadImage("/brand/before-the-journey.png"), loadImage("/brand/relax-white.png"), loadImage("/brand/calligraphy.png")]);
   const { c: canvas, ctx } = makeCanvas(W, H);
   ctx.imageSmoothingQuality = "high";
   const serif = (s: number) => `400 ${s}px ${f.serif}`;
   const italic = (s: number) => `italic 400 ${s}px ${f.serif}`;
   const sans = (s: number) => `400 ${s}px ${f.sans}`;
   const bold = (s: number) => `600 ${s}px ${f.sans}`;
-  const logo = (img: HTMLImageElement, x: number, cy: number, w: number, color?: string) => {
-    const h = w * (img.height / img.width);
-    ctx.drawImage(color ? tint(img, color) : img, x, cy - h / 2, w, h);
+  const dark = template !== "kertas";
+  const left = template === "hening";
+  const main = dark ? C.ivory : C.ink;
+  const soft = dark ? "rgba(246,242,238,.82)" : "rgba(52,34,94,.84)";
+  const accent = dark ? C.gold : C.soft;
+  const column = left ? ({ x: 120, w: 840, align: "left" } as const) : ({ x: 130, w: 820, align: "center" } as const);
+
+  const greeting: Block = { text: card.kind === "share" ? card.note : card.dear, font: italic, size: 42, min: 36, lh: 1.3, color: accent };
+  const blocks: Block[] =
+    card.kind === "share"
+      ? [
+          ...card.lines.map((text, i): Block => (i ? { text, font: serif, size: 44, min: 36, lh: 1.42, color: soft, gap: 40 } : { text, font: serif, size: left ? 66 : 60, min: 40, lh: 1.3, color: main, gap: 40 })),
+          { text: card.sign, font: italic, size: 38, min: 28, lh: 1.35, color: accent, gap: 52 },
+        ]
+      : [
+          { text: card.title, font: serif, size: left ? 72 : 62, min: 44, lh: 1.14, color: main, gap: 26 },
+          { text: card.body, font: sans, size: 36, min: 36, lh: 1.48, color: soft, gap: 30 },
+          ...(card.keep ? [{ text: card.keep, font: italic, size: 38, min: 36, lh: 1.38, color: main, gap: 30 }] : []),
+          { text: card.step, font: bold, size: 30, min: 28, lh: 1.4, color: dark ? C.gold : C.ink, gap: 76, rule: dark ? undefined : C.gold },
+          { text: card.action, font: italic, size: 40, min: 36, lh: 1.38, color: main, gap: 10 },
+        ];
+
+  /** Where the main text must end, above the footer. */
+  const top = card.kind === "share" ? 1270 : 1400;
+  /** Invitation (share) or campaign name (personal), then both logos. */
+  const footer = () => {
+    const rows: Block[] =
+      card.kind === "share"
+        ? [
+            { text: card.ask, font: italic, size: 36, min: 36, lh: 1.35, color: main },
+            { text: card.write, font: sans, size: 29, min: 28, lh: 1.4, color: soft, gap: 10 },
+            { text: card.address, font: bold, size: 31, min: 28, lh: 1.4, color: main },
+          ]
+        : [{ text: card.campaign, font: italic, size: 29, min: 28, lh: 1.3, color: accent }];
+    set(ctx, rows, { ...column, y: 1484, h: 180, anchor: "bottom" });
+    const y = SAFE.bottom - 36;
+    const x = left ? 120 : W / 2 - 182;
+    [campaign, brand].forEach((img, i) => {
+      const h = 150 * (img.height / img.width);
+      ctx.drawImage(dark ? img : tint(img, C.purple), x + i * 206, y - h / 2, 150, h);
+    });
   };
-  const footer = (dark: boolean) => {
-    ctx.textAlign = "center";
-    ctx.font = italic(27);
-    ctx.fillStyle = dark ? "rgba(246,242,238,.7)" : C.soft;
-    ctx.fillText(t.card.campaign, W / 2, 1650);
-    logo(campaign, W / 2 - 182, 1730, 150, dark ? undefined : C.purple);
-    logo(brand, W / 2 + 32, 1730, 150, dark ? undefined : C.purple);
-  };
-  const details = (main: string, body: string, accent: string, k = 1, rule?: string): Block[] => [
-    { text: copy.body, font: sans, size: 31 * k, lh: 1.6, color: body, gap: 30 },
-    { text: t.card.step, font: bold, size: 27 * k, lh: 1.4, color: accent, gap: rule ? 110 : 60, rule },
-    { text: copy.action, font: italic, size: 39 * k, lh: 1.42, color: main, gap: 12 },
-  ];
 
   if (template === "hening") {
     glow(ctx, 920, 150, 1100, 1000, "#3A2A63");
     ctx.globalAlpha = 0.07;
     ctx.drawImage(motif, 200, -190, 1500, 1500 * (motif.height / motif.width));
     ctx.globalAlpha = 1;
-    const dear: Block = { text: t.card.dear, font: italic, size: 40, lh: 1.3, color: C.gold };
-    set(
-      ctx,
-      share
-        ? [dear, { text: copy.card, font: serif, size: 74, lh: 1.24, color: C.ivory, gap: 40 }]
-        : [dear, { text: copy.title, font: serif, size: 78, lh: 1.12, color: C.ivory, gap: 28 }, ...details(C.ivory, "rgba(246,242,238,.8)", C.gold)],
-      { x: 120, w: 800, y: share ? 1450 : 1530, h: share ? 800 : 960, align: "left", anchor: "bottom" },
-    );
-    ctx.textAlign = "left";
-    ctx.font = italic(27);
-    ctx.fillStyle = "rgba(246,242,238,.7)";
-    ctx.fillText(t.card.campaign, 120, 1650);
-    logo(campaign, 120, 1730, 150);
-    logo(brand, 326, 1730, 150);
+    set(ctx, [greeting, ...blocks], { ...column, y: top, h: top - SAFE.top, anchor: "bottom" });
   }
 
   if (template === "kertas") {
@@ -242,59 +243,18 @@ export async function generateCard(kind: CardKind, theme: ThemeId, t: Dict, temp
       ctx.strokeRect(-19, -19, 38, 38);
       ctx.restore();
     }
-    const dear: Block = { text: t.card.dear, font: italic, size: 38, lh: 1.3, color: C.soft };
-    set(
-      ctx,
-      share
-        ? [dear, { text: copy.card, font: serif, size: 58, lh: 1.4, color: C.ink, gap: 36 }]
-        : [dear, { text: copy.title, font: serif, size: 64, lh: 1.16, color: C.ink, gap: 26 }, ...details(C.ink, "rgba(52,34,94,.84)", C.ink, 1, C.gold)],
-      { x: 190, w: 700, y: 910, h: 1060, align: "center", anchor: "middle" },
-    );
-    footer(false);
+    set(ctx, [greeting, ...blocks], { ...column, y: (350 + top) / 2, h: top - 350, anchor: "middle" });
   }
 
   if (template === "amplop") {
-    glow(ctx, W / 2, 730, 900, 700, "#43326F");
-    envelope(ctx, share ? 770 : 600, t.card.dear, motif, f);
-    set(
-      ctx,
-      share
-        ? [{ text: copy.card, font: serif, size: 50, lh: 1.42, color: C.ivory }]
-        : [{ text: copy.title, font: serif, size: 58, lh: 1.15, color: C.ivory }, ...details(C.ivory, "rgba(246,242,238,.8)", C.gold, 0.96)],
-      { x: 170, w: 740, y: share ? 1130 : 920, h: share ? 420 : 640, align: "center", anchor: "top" },
-    );
-    footer(true);
+    // The greeting is written on the envelope instead of above the text.
+    const share = card.kind === "share";
+    const [cy, scale, y] = share ? [480, 0.92, 730] : [404, 0.62, 566];
+    glow(ctx, W / 2, cy + 60, 900, 700, "#43326F");
+    envelope(ctx, cy, scale, greeting.text, motif, f);
+    set(ctx, blocks.map((b, i) => (i ? b : { ...b, gap: 0 })), { ...column, y: share ? (y + top) / 2 : y, h: top - y, anchor: share ? "middle" : "top" });
   }
-
-  if (template === "kaligrafi" && silk && word && arabic) {
-    ctx.drawImage(silk, 0, 0, W, H);
-    const [w, h] = share ? [740, 1000] : [800, 1340];
-    const x = (W - w) / 2;
-    const y = (H - h) / 2;
-    ctx.save();
-    ctx.shadowColor = "rgba(10,4,24,.5)";
-    ctx.shadowBlur = 70;
-    ctx.shadowOffsetY = 26;
-    ctx.fillStyle = C.paper;
-    ctx.fillRect(x, y, w, h);
-    ctx.restore();
-    texture(ctx, "paper", 9, 0.1, [x, y, w, h]);
-    const head = `${t.card.campaign}   /   ${t.card.dear.replace(/,$/, "")}`;
-    set(ctx, [{ text: head, font: serif, size: 25, lh: 1.4, color: C.soft }], { x: x + 50, w: w - 100, y: y + 60, h: 36, align: "center", anchor: "top" });
-    // One word per theme is the only focal point
-    const fit = Math.min((share ? 450 : 400) / word.width, (share ? 390 : 330) / word.height);
-    const mid = y + (share ? 375 : 325);
-    ctx.drawImage(word, (W - word.width * fit) / 2, mid - (word.height * fit) / 2, word.width * fit, word.height * fit);
-    if (share) {
-      set(ctx, [{ text: copy.card, font: italic, size: 36, lh: 1.42, color: C.ink }], { x: x + 100, w: w - 200, y: y + 700, h: 165, align: "center", anchor: "middle" });
-    } else {
-      set(ctx, [{ text: copy.title, font: serif, size: 46, lh: 1.18, color: C.ink }, ...details(C.ink, "rgba(52,34,94,.84)", C.bronze, 0.9)], { x: x + 90, w: w - 180, y: y + 580, h: 570, align: "center", anchor: "top" });
-    }
-    const fy = y + h - 84;
-    logo(campaign, x + 50, fy, 118, C.purple);
-    logo(brand, x + w - 50 - 114, fy, 114, C.purple);
-    ctx.drawImage(arabic, W / 2 - 145, fy - (145 * arabic.height) / arabic.width, 290, 290 * (arabic.height / arabic.width));
-  }
+  footer();
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
 }

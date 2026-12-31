@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/lib/analytics";
 import type { CardKind } from "@/lib/card";
+import { personalContent, shareContent, shownLine } from "@/lib/cardContent";
 import { buildPdf } from "@/lib/pdf";
 import { downloadBlob } from "@/lib/download";
-import { QUESTIONS, firstUnanswered, reflect } from "@/lib/engine";
-import { DICTS, dictFor } from "@/lib/i18n";
+import { QUESTIONS, firstUnanswered, picks, reflect } from "@/lib/engine";
+import { DICTS, dictFor, fill } from "@/lib/i18n";
 import { buildIcs } from "@/lib/ics";
 import { sendLead, type Lead } from "@/lib/lead";
 import { buildLetter } from "@/lib/letter";
-import { IS_DRAFT } from "@/lib/config";
+import { CARD_LINK, IS_DRAFT } from "@/lib/config";
 import { clearSession, loadSession, newSession, saveSession, type Session, type Step } from "@/lib/session";
 import { ArchiveGround } from "./archive/parts";
 import { Confirm, DraftStrip, Utility } from "./chrome";
@@ -135,11 +136,11 @@ function App() {
 
   const loadCard = (kind: CardKind, template = live.current.session.template): Promise<Blob> => {
     const s = live.current.session;
-    const theme = reflect(s.answers)[0].id;
-    const key = `${kind}:${template}:${theme}:${s.lang}:${s.name}`;
+    const content = kind === "share" ? shareContent(s) : personalContent(s);
+    const key = `${template}:${JSON.stringify(content)}`;
     const hit = cards.current.get(key);
     if (hit) return hit;
-    const made = import("@/lib/card").then((m) => m.generateCard(kind, theme, dictFor(s.lang, s.name), template));
+    const made = import("@/lib/card").then((m) => m.generateCard(content, template));
     cards.current.set(key, made);
     made.catch(() => cards.current.delete(key));
     return made;
@@ -157,7 +158,17 @@ function App() {
       setCardFailed(true);
     }
   };
-  const shareCard = async (kind: CardKind) => {
+  const copyLink = async () => {
+    setCardFailed(false);
+    try {
+      await navigator.clipboard.writeText(CARD_LINK);
+      setStatus("linkOk");
+    } catch {
+      setStatus("linkFail");
+    }
+  };
+  const shareCard = async () => {
+    const kind = "share";
     setCardFailed(false);
     try {
       const file = new File([await loadCard(kind)], cardName(kind), { type: "image/png" });
@@ -170,7 +181,7 @@ function App() {
         }
       }
       downloadBlob(file, cardName(kind));
-      track(kind === "share" ? "share_card_downloaded" : "personal_card_downloaded");
+      track("share_card_downloaded");
       setStatus("shareFallback");
     } catch {
       setCardFailed(true);
@@ -211,7 +222,7 @@ function App() {
     return "ok" as const;
   };
 
-  const message = cardFailed ? t.card.failed : status ? t.status[status] : "";
+  const message = cardFailed ? t.card.failed : status ? fill(t.status[status], { url: CARD_LINK }) : "";
   const q = session.question;
   const empty = !letter.trim();
 
@@ -254,7 +265,8 @@ function App() {
             key={q}
             t={t}
             index={q}
-            value={session.answers[QUESTIONS[q].id] ?? ""}
+            value={QUESTIONS[q].kind === "text" ? ((session.answers[QUESTIONS[q].id] as string | undefined) ?? "") : ""}
+            chosen={QUESTIONS[q].kind === "choice" ? picks(session.answers, QUESTIONS[q].id) : []}
             saved={saved}
             onChange={(v) => update({ answers: { ...live.current.session.answers, [QUESTIONS[q].id]: v } })}
             onBack={() => (q === 0 ? go("name") : go("question", q - 1))}
@@ -269,6 +281,7 @@ function App() {
           <Processing
             t={t}
             onDone={() => {
+              update({ completedAt: new Date().toISOString() });
               track("reflection_completed");
               go("result");
             }}
@@ -308,7 +321,7 @@ function App() {
           />
         )}
         {view === "card" && (
-          <Card t={t} kind={session.card} onKind={(card) => update({ card })} template={session.template} onTemplate={(template) => update({ template })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onBack={() => go("letter")} onNext={() => setAsk("finish")} />
+          <Card t={t} kind={session.card} onKind={(card) => update({ card })} template={session.template} onTemplate={(template) => update({ template })} version={JSON.stringify([session.lang, session.name, session.showName, shownLine(session)])} showName={session.showName} onShowName={(showName) => update({ showName })} chosen={picks(session.answers, "stage3_q1")} line={shownLine(session)} onLine={(cardLine) => update({ cardLine })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onCopy={copyLink} onBack={() => go("letter")} onNext={() => setAsk("finish")} />
         )}
         {view === "done" && <Done t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} onRemind={remind} onAgain={begin} />}
         {view !== "processing" && <Utility lang={session.lang} onLang={(lang) => update({ lang })} onClear={active ? () => setAsk("clear") : undefined} t={t} />}

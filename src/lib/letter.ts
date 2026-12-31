@@ -1,5 +1,5 @@
-import type { Answers, QuestionId } from "./engine";
-import { fill, type Dict } from "./i18n";
+import { picks, type Answers, type QuestionId } from "./engine";
+import { fill, joinList, type Dict } from "./i18n";
 
 /** Puts the participant's own words in quotes, unchanged, with one closing full stop if needed. */
 function quote(raw: string) {
@@ -13,10 +13,15 @@ function quote(raw: string) {
  */
 export function buildLetter(answers: Answers, t: Dict, createdAt: string): string {
   const line = (id: QuestionId): string => {
-    const value = answers[id]?.trim();
+    const q = t.questions[id] as { letter?: string; list?: string; options?: Record<string, { letter: string; more?: string; item?: string }> };
+    if (q.options) {
+      const chosen = picks(answers, id).flatMap((a) => q.options![a] ?? []);
+      // Two or three things to hold on to make one sentence; other second answers get their own.
+      if (q.list && chosen.length > 1) return fill(q.list, { x: joinList(chosen.map((o) => o.item!), id === "stage3_q1" ? t.common.or : t.common.and) });
+      return chosen.map((o, i) => (i ? o.more : o.letter)).filter(Boolean).join(" ");
+    }
+    const value = (answers[id] as string | undefined)?.trim();
     if (!value) return "";
-    const q = t.questions[id] as { letter?: string; options?: Record<string, { letter: string }> };
-    if (q.options) return q.options[value]?.letter ?? "";
     // Function replacement: "$&" typed by a participant must stay literal.
     return (q.letter ?? "").replace("{x}", () => quote(value));
   };

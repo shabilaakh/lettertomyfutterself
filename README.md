@@ -28,14 +28,15 @@ Paste `integrations/google-sheets.gs` into the Sheet (Extensions > Apps Script),
 | `src/lib/letter.ts` | Letter assembly |
 | `src/lib/session.ts` | Browser storage |
 | `src/lib/pdf.ts` | Sets the letter on `public/templates/letterhead.pdf` |
-| `src/lib/card.ts`, `ics.ts` | Four PNG card designs, calendar file |
-| `public/cards/` | Arabic word artwork per theme and the silk background |
+| `src/lib/cardContent.ts` | The only data a card may show, share and personal |
+| `src/lib/card.ts`, `ics.ts` | Three PNG card designs, calendar file |
+| `src/lib/config.ts` | Channels and `SITE_ADDRESS`, the address printed on share cards |
 | `src/components/Experience.tsx`, `screens.tsx` | State and navigation, screens |
 | `src/components/archive/parts.tsx`, `src/app/materials.css` | Approved Tawakkul components and materials |
 
 ## Reflection engine
 
-Each choice gives 2 points to its main theme and 1 to a theme it also touches. The highest total is dominant; one or two more are shown (the third needs at least 2 points). Ties go to the theme scored by the latest question, then the fixed `THEME_ORDER`. The same answers always give the same result in both languages. Free text is never analysed: it is quoted in the letter exactly as typed.
+Each choice gives 2 points to its main theme and 1 to a theme it also touches. The highest total is dominant; one or two more are shown (the third needs at least 2 points). Ties go to the theme scored by the latest question, then the fixed `THEME_ORDER`. The same answers always give the same result in both languages. Questions with `pick` accept up to two or three answers, which share the question's weight. Free text is never analysed: it is quoted in the letter exactly as typed.
 
 ## Session and privacy
 
@@ -43,7 +44,8 @@ Each choice gives 2 points to its main theme and 1 to a theme it also touches. T
 - An edited letter is never overwritten. If answers or language change later, the participant is told and may rebuild it.
 - Contact details go to the Google Sheet and are never kept in the browser; only an "unlocked" flag is.
 - Letter, cards and calendar file are made on the device. The Content-Security-Policy allows only this site's own origin.
-- Analytics: page views plus six events without properties (`reflection_started`, `reflection_completed`, `letter_unlocked`, `letter_downloaded`, `share_card_downloaded`, `personal_card_downloaded`). Custom events need a Vercel plan that includes them.
+- The share card receives only one "hold on to" line, the reminder line, the date and, if switched on, the name.
+- Analytics: page views (with the fixed card-link tag, if present) plus six events without properties (`reflection_started`, `reflection_completed`, `letter_unlocked`, `letter_downloaded`, `share_card_downloaded`, `personal_card_downloaded`). Custom events need a Vercel plan that includes them.
 
 ## Letter template
 
@@ -51,6 +53,6 @@ The letterhead is drawn from `docs/letterhead/kop-surat-final.docx`. To change i
 
 ## Tests
 
-`python3 docs/qa_flow.py` and `python3 docs/qa_themes.py` against `LEADS_WEBHOOK_URL=http://localhost:3199 npx next start -p 3100` (the flow test plays the Sheet). Results: `docs/QA-REPORT.md`.
+`python3 docs/qa_flow.py`, `qa_themes.py`, `qa_copy.py` and `qa_cards.py` against `LEADS_WEBHOOK_URL=http://localhost:3199 npx next start -p 3100` (the flow test plays the Sheet). Results: `docs/QA-REPORT.md`.
 
 Copy may use `{name}`; `dictFor()` in `src/lib/i18n.ts` fills it in everywhere.

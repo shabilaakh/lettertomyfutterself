@@ -7,18 +7,19 @@ import type { Dict } from "./i18n";
  */
 export type QuestionId = keyof Dict["questions"];
 export type ThemeId = keyof Dict["themes"];
-export type Answers = Partial<Record<QuestionId, string>>;
+/** Text and single choices are a string; questions with `pick` hold a list of IDs in the order chosen. */
+export type Answers = Partial<Record<QuestionId, string | string[]>>;
 type Weights = Partial<Record<ThemeId, number>>;
 
-export const QUESTIONS: readonly { id: QuestionId; stage: 0 | 1 | 2 | 3; kind: "choice" | "text"; max?: number }[] = [
+export const QUESTIONS: readonly { id: QuestionId; stage: 0 | 1 | 2 | 3; kind: "choice" | "text"; max?: number; pick?: number }[] = [
   { id: "stage1_q1", stage: 0, kind: "choice" },
   { id: "stage1_q2", stage: 0, kind: "choice" },
   { id: "stage1_q3", stage: 0, kind: "text", max: 100 },
-  { id: "stage2_q1", stage: 1, kind: "choice" },
-  { id: "stage2_q2", stage: 1, kind: "choice" },
+  { id: "stage2_q1", stage: 1, kind: "choice", pick: 2 },
+  { id: "stage2_q2", stage: 1, kind: "choice", pick: 2 },
   { id: "stage2_q3", stage: 1, kind: "text", max: 600 },
-  { id: "stage3_q1", stage: 2, kind: "choice" },
-  { id: "stage3_q2", stage: 2, kind: "choice" },
+  { id: "stage3_q1", stage: 2, kind: "choice", pick: 3 },
+  { id: "stage3_q2", stage: 2, kind: "choice", pick: 3 },
   { id: "stage3_q3", stage: 2, kind: "text", max: 600 },
   { id: "stage4_q1", stage: 3, kind: "choice" },
   { id: "stage4_q2", stage: 3, kind: "text", max: 600 },
@@ -99,18 +100,31 @@ export const WEIGHTS: Partial<Record<QuestionId, Record<string, Weights>>> = {
 
 export const THEME_ORDER: readonly ThemeId[] = ["direction", "resilience", "acceptance", "connection", "growth", "spirituality", "selfcare", "gratitude"];
 
+/** Chosen option IDs of one question, as a list. */
+export const picks = (answers: Answers, id: QuestionId): string[] => {
+  const v = answers[id];
+  return Array.isArray(v) ? v : v ? [v] : [];
+};
+
+/** Divisible by 1, 2 and 3, so shared weights stay whole numbers and ties stay exact. */
+const UNIT = 6;
+
 export type Scored = { id: ThemeId; score: number; from: { question: QuestionId; answer: string }[] };
 
 /**
  * Ranked themes. Ties: the theme scored by the latest question wins (stage 4 looks ahead,
  * so it counts most), then the next latest, then THEME_ORDER.
+ * Several answers to one question share its weight, so choosing more never favours a theme.
  */
 export function scoreThemes(answers: Answers): Scored[] {
   const rows = THEME_ORDER.map((id) => ({
     id,
     // Weight per question, latest question first: used for the total and the tie-break.
-    trail: [...QUESTIONS].reverse().map((q) => WEIGHTS[q.id]?.[answers[q.id] ?? ""]?.[id] ?? 0),
-    from: QUESTIONS.filter((q) => WEIGHTS[q.id]?.[answers[q.id] ?? ""]?.[id]).map((q) => ({ question: q.id, answer: answers[q.id]! })),
+    trail: [...QUESTIONS].reverse().map((q) => {
+      const chosen = picks(answers, q.id);
+      return chosen.reduce((n, a) => n + ((WEIGHTS[q.id]?.[a]?.[id] ?? 0) * UNIT) / chosen.length, 0);
+    }),
+    from: QUESTIONS.flatMap((q) => picks(answers, q.id).filter((a) => WEIGHTS[q.id]?.[a]?.[id]).map((answer) => ({ question: q.id, answer }))),
   }));
   return rows
     .map((r) => ({ ...r, score: r.trail.reduce((a, b) => a + b, 0) }))
@@ -120,7 +134,7 @@ export function scoreThemes(answers: Answers): Scored[] {
       for (let i = 0; i < a.trail.length; i++) if (a.trail[i] !== b.trail[i]) return b.trail[i] - a.trail[i];
       return THEME_ORDER.indexOf(a.id) - THEME_ORDER.indexOf(b.id);
     })
-    .map(({ id, score, from }) => ({ id, score, from }));
+    .map(({ id, score, from }) => ({ id, score: score / UNIT, from }));
 }
 
 /** Dominant theme plus one or two secondary themes (a third needs a score of at least 2). */
@@ -132,7 +146,15 @@ export function reflect(answers: Answers): Scored[] {
 export function isValidAnswer(id: QuestionId, value: unknown): value is string {
   const q = QUESTIONS.find((x) => x.id === id);
   if (!q || typeof value !== "string") return false;
-  return q.kind === "text" ? value.length <= q.max! : Boolean(WEIGHTS[id]?.[value]);
+  return q.kind === "text" ? value.length <= q.max! : Object.hasOwn(WEIGHTS[id] ?? {}, value);
 }
 
-export const firstUnanswered = (answers: Answers) => QUESTIONS.findIndex((q) => q.kind === "choice" && !answers[q.id]);
+/** A saved answer in today's shape: sessions from before multiple choice hold one ID, which becomes a list of one. */
+export function cleanAnswer(id: QuestionId, value: unknown): string | string[] | undefined {
+  const pick = QUESTIONS.find((x) => x.id === id)?.pick;
+  const list = [...new Set(Array.isArray(value) ? value : [value])].filter((v): v is string => isValidAnswer(id, v));
+  if (!pick) return list[0];
+  return list.length ? list.slice(0, pick) : undefined;
+}
+
+export const firstUnanswered = (answers: Answers) => QUESTIONS.findIndex((q) => q.kind === "choice" && !picks(answers, q.id).length);
