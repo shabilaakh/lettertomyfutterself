@@ -15,5 +15,5 @@ export const CHANNELS = [
   { id: "email", name: "Email", detail: "relaxbaitullah@gmail.com", url: "mailto:relaxbaitullah@gmail.com" },
 ] as const;
 
-/** Draft mode: shows the draft strip and keeps search engines out. */
+/** True everywhere except the public (production) site: keeps search engines out and lets a tester past the contact step without the Sheet. */
 export const IS_DRAFT = process.env.NEXT_PUBLIC_DRAFT !== "false";

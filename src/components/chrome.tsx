@@ -2,16 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
-import { IS_DRAFT } from "@/lib/config";
 import { DICTS, type Dict, type Lang } from "@/lib/i18n";
 import { AButton } from "./archive/parts";
 
 const link = "inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ivory";
-
-export function DraftStrip({ t }: { t: Dict }) {
-  if (!IS_DRAFT) return null;
-  return <div className="bg-tinta py-1 text-center text-[10px] font-bold tracking-[0.16em] text-ivory uppercase">{t.common.draft}</div>;
-}
 
 export function LanguageToggle({ lang, onLang, t }: { lang: Lang; onLang: (l: Lang) => void; t: Dict }) {
   return (

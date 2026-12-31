@@ -14,7 +14,7 @@ import { buildLetter } from "@/lib/letter";
 import { CARD_LINK, IS_DRAFT } from "@/lib/config";
 import { clearSession, loadSession, newSession, saveSession, type Session, type Step } from "@/lib/session";
 import { ArchiveGround } from "./archive/parts";
-import { Confirm, DraftStrip, Utility } from "./chrome";
+import { Confirm, Utility } from "./chrome";
 import { Card, Done, EditLetter, Landing, Letter, Name, Opening, Processing, Question, Result, Teaser, Unlock } from "./screens";
 
 type View = "landing" | "processing" | "done" | Step;
@@ -243,7 +243,6 @@ function App() {
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-x-clip bg-[#1B0F36]">
-      <DraftStrip t={t} />
       <ArchiveGround>
         {view === "landing" && (
           <Landing t={t} lang={session.lang} onLang={(lang) => update({ lang })} hasSession={active} notice={message} onStart={begin} onResume={() => go(session.step)} onFresh={() => setAsk("fresh")} />

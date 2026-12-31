@@ -11,7 +11,7 @@ npm run build && npm start
 | Variable | Effect |
 |---|---|
 | `LEADS_WEBHOOK_URL` | Apps Script web app URL that writes to the Google Sheet. Server only. |
-| `NEXT_PUBLIC_DRAFT` | `false` removes the draft strip and allows search indexing |
+| `NEXT_PUBLIC_DRAFT` | Optional. Production is public by default (`false`); previews are drafts (`true`): not indexed, and the contact step works without the Sheet |
 
 Without `LEADS_WEBHOOK_URL`, a draft build lets you through the unlock step and says nothing was saved; a public build keeps the letter locked. **Set it before going public.**
 

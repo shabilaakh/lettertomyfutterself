@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { DICTS, type Lang } from "@/lib/i18n";
 import { AHeading, AScreen, ArchiveGround, Folder, Logos } from "./archive/parts";
-import { DraftStrip, LanguageToggle } from "./chrome";
+import { LanguageToggle } from "./chrome";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -20,7 +20,6 @@ export default function PrivacyPage() {
   }, [lang]);
   return (
     <main className="flex min-h-dvh flex-col">
-      <DraftStrip t={t} />
       <ArchiveGround>
         <AScreen className="pb-8">
           <Logos />

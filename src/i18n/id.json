@@ -16,7 +16,6 @@
     "stage": "Untuk {name} · {stop}",
     "optional": "Boleh dikosongkan",
     "required": "Pilih satu jawaban yang paling dekat denganmu untuk melanjutkan.",
-    "draft": "Draf uji · belum untuk publik",
     "stops": [
       "Perhentian pertama",
       "Perhentian kedua",

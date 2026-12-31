@@ -24,6 +24,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The public site is never a draft; previews and local builds are, unless told otherwise.
+  env: { NEXT_PUBLIC_DRAFT: process.env.NEXT_PUBLIC_DRAFT ?? (process.env.VERCEL_ENV === "production" ? "false" : "true") },
   turbopack: {
     rules: {
       "*.css": {

@@ -16,7 +16,6 @@
     "stage": "For {name} · {stop}",
     "optional": "You can leave this blank",
     "required": "Choose the answer that feels closest to you to continue.",
-    "draft": "Test draft · not for public release",
     "stops": [
       "First stop",
       "Second stop",
