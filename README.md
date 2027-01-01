@@ -43,7 +43,7 @@ Each choice gives 2 points to its main theme and 1 to a theme it also touches. T
 - One `localStorage` key, `relax.reflection.v1`, saved on every change, no expiry. It is removed by Clear data, replaced by Start new, and removed when the participant confirms Finish. After Finish, outputs stay in memory until the page closes.
 - An edited letter is never overwritten. If answers or language change later, the participant is told and may rebuild it.
 - Contact details go to the Google Sheet and are never kept in the browser; only an "unlocked" flag is.
-- Letter, cards and calendar file are made on the device. The Content-Security-Policy allows only this site's own origin.
+- Letter and cards are made on the device and stay in this browser until the participant clears them. The reminder (Google Calendar link or `/pengingat/<lang>.ics`) is the same for everyone. The Content-Security-Policy allows only this site's own origin.
 - The share card receives only one "hold on to" line, the reminder line, the date and, if switched on, the name.
 - Analytics: page views (with the fixed card-link tag, if present) plus six events without properties (`reflection_started`, `reflection_completed`, `letter_unlocked`, `letter_downloaded`, `share_card_downloaded`, `personal_card_downloaded`). Custom events need a Vercel plan that includes them.
 

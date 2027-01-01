@@ -1,5 +1,6 @@
 "use client";
 
+import { googleUrl, icsPath } from "@/lib/ics";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CardKind } from "@/lib/card";
 import { CHANNELS, INSTAGRAM_URL } from "@/lib/config";
@@ -484,8 +485,8 @@ function Tick({ id, label, checked, onChange, error = "" }: { id: string; label:
 }
 
 /** Full letter, its download, and the reminder. */
-export function Letter({ t, letter, stale, status, notice, onBack, onEdit, onReset, onDownload, onRemind, onNext }: {
-  t: Dict; letter: string; stale: boolean; status: string; notice?: string; onBack: () => void; onEdit: () => void; onReset: () => void; onDownload: () => void; onRemind: () => void; onNext: () => void;
+export function Letter({ t, letter, stale, status, notice, onBack, onEdit, onReset, onDownload, lang, onNext }: {
+  t: Dict; lang: Lang; letter: string; stale: boolean; status: string; notice?: string; onBack: () => void; onEdit: () => void; onReset: () => void; onDownload: () => void; onNext: () => void;
 }) {
   const c = t.letter;
   const empty = !letter.trim();
@@ -507,20 +508,35 @@ export function Letter({ t, letter, stale, status, notice, onBack, onEdit, onRes
           {c.download}
         </AButton>
       </div>
-      <Glass className="mt-8 p-7">
-        <h2 className="text-[19px] font-semibold tracking-[-0.01em]">{t.downloads.remindTitle}</h2>
-        <p className="mt-1.5 mb-5 text-[14px] leading-relaxed text-ivory/85">{t.downloads.remindBody}</p>
-        <AButton variant="glass" onClick={onRemind}>
-          {t.downloads.remind}
-        </AButton>
-      </Glass>
       <div className="mt-4">
         <Status>{status}</Status>
       </div>
+      <Reminder t={t} lang={lang} className="mt-4" />
       <div className="mt-auto sm:mt-0 pt-6">
         <GoldArrow label={c.next} onClick={onNext} />
       </div>
     </AScreen>
+  );
+}
+
+/** Both links open the calendar with the event filled in. A website cannot save it without that last tap. */
+function Reminder({ t, lang, className = "" }: { t: Dict; lang: Lang; className?: string }) {
+  const c = t.downloads;
+  const link = "ar-glass flex min-h-13 items-center justify-center rounded-2xl px-4 text-center text-[15px] font-semibold text-ivory transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory";
+  return (
+    <Glass className={`p-7 ${className}`}>
+      <h2 className="text-[19px] font-semibold tracking-[-0.01em]">{c.remindTitle}</h2>
+      <p className="mt-1.5 mb-5 text-[14px] leading-relaxed text-ivory/85">{c.remindBody}</p>
+      <div className="grid gap-2.5">
+        <a href={googleUrl(lang)} target="_blank" rel="noopener noreferrer" className={link}>
+          {c.google}
+        </a>
+        <a href={icsPath(lang)} className={link}>
+          {c.other}
+        </a>
+      </div>
+      <p className="mt-4 text-[13px] leading-relaxed text-ivory/80">{c.remindNote}</p>
+    </Glass>
   );
 }
 
@@ -735,8 +751,8 @@ function DownloadButtons({ t, empty, onLetter, onCard }: { t: Dict; empty: boole
   );
 }
 
-export function Done({ t, empty, status, onLetter, onCard, onRemind, onAgain }: {
-  t: Dict; empty: boolean; status: string; onLetter: () => void; onCard: (k: CardKind) => void; onRemind: () => void; onAgain: () => void;
+export function Done({ t, lang, empty, status, onLetter, onCard, onRead, onAgain }: {
+  t: Dict; lang: Lang; empty: boolean; status: string; onLetter: () => void; onCard: (k: CardKind) => void; onRead: () => void; onAgain: () => void;
 }) {
   const c = t.done;
   return (
@@ -747,13 +763,14 @@ export function Done({ t, empty, status, onLetter, onCard, onRemind, onAgain }: 
       <Glass className="mt-9 p-7">
         <p className="mb-4 text-[14px] leading-relaxed text-ivory/85">{c.last}</p>
         <DownloadButtons t={t} empty={empty} onLetter={onLetter} onCard={onCard} />
-        <AButton variant="glass" className="mt-2.5" onClick={onRemind}>
-          {t.downloads.remind}
+        <AButton variant="glass" className="mt-2.5" onClick={onRead}>
+          {c.read}
         </AButton>
         <div className="mt-3">
           <Status>{status}</Status>
         </div>
       </Glass>
+      <Reminder t={t} lang={lang} className="mt-5" />
       <section className="mt-10">
         <h2 className="text-[19px] font-semibold tracking-[-0.01em]">{c.social}</h2>
         <p className="mt-1 text-[14px] text-ivory/80">{c.socialNote}</p>

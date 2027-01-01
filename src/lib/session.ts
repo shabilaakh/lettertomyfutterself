@@ -4,7 +4,7 @@ import { cleanName, type Lang } from "./i18n";
 /** Saved in this browser only, until the participant deletes it or finishes. No expiry. */
 const KEY = "relax.reflection.v1";
 
-export const STEPS = ["opening", "name", "question", "result", "letter", "unlock", "edit", "card"] as const;
+export const STEPS = ["opening", "name", "question", "result", "letter", "unlock", "edit", "card", "done"] as const;
 export type Step = (typeof STEPS)[number];
 export const TEMPLATES = ["amplop", "kertas", "hening"] as const;
 export type Template = (typeof TEMPLATES)[number];

@@ -8,7 +8,6 @@ import { buildPdf } from "@/lib/pdf";
 import { downloadBlob } from "@/lib/download";
 import { QUESTIONS, firstUnanswered, picks, reflect } from "@/lib/engine";
 import { DICTS, dictFor, fill } from "@/lib/i18n";
-import { buildIcs } from "@/lib/ics";
 import { sendLead, type Lead } from "@/lib/lead";
 import { buildLetter } from "@/lib/letter";
 import { CARD_LINK, IS_DRAFT } from "@/lib/config";
@@ -17,9 +16,9 @@ import { ArchiveGround } from "./archive/parts";
 import { Confirm, Utility } from "./chrome";
 import { Card, Done, EditLetter, Landing, Letter, Name, Opening, Processing, Question, Result, Teaser, Unlock } from "./screens";
 
-type View = "landing" | "processing" | "done" | Step;
+type View = "landing" | "processing" | Step;
 type Place = { view: View; question: number };
-type Ask = "fresh" | "clear" | "finish" | "reset" | null;
+type Ask = "fresh" | "clear" | "reset" | null;
 
 /** Saved data exists only in the browser, so the app starts after hydration. */
 export default function Experience() {
@@ -45,7 +44,6 @@ function App() {
   // Status holds a key, not text, so it follows a language switch.
   const [status, setStatus] = useState<keyof typeof DICTS.id.status | "">(loaded.state === "corrupt" ? "corrupt" : loaded.state === "unavailable" ? "noStorage" : "");
   const [ask, setAsk] = useState<Ask>(null);
-  const [gotLetter, setGotLetter] = useState(false);
   // Handlers read the newest values here, also when several run before a render.
   const live = useRef({ session, active, view });
   const cards = useRef(new Map<string, Promise<Blob>>());
@@ -88,17 +86,13 @@ function App() {
   const go = (view: View, question = live.current.session.question) => {
     const place = allowed({ view, question });
     window.history.pushState({ ...(window.history.state ?? {}), place }, "");
-    if (place.view !== "landing" && place.view !== "done" && place.view !== "processing") update({ step: place.view, question: place.question });
+    if (place.view !== "landing" && place.view !== "processing") update({ step: place.view, question: place.question });
     show(place.view);
   };
 
   const onPop = (e: PopStateEvent) => {
     const wanted = (e.state?.place as Place | undefined) ?? { view: "landing", question: 0 };
-    if (live.current.view === "done") {
-      commit(newSession(live.current.session.lang), false);
-      return show("landing");
-    }
-    if (!live.current.active || wanted.view === "landing" || wanted.view === "done" || wanted.view === "processing") return show("landing");
+    if (!live.current.active || wanted.view === "landing" || wanted.view === "processing") return show("landing");
     const place = allowed(wanted);
     update({ step: place.view as Step, question: place.question });
     show(place.view);
@@ -120,7 +114,6 @@ function App() {
 
   const begin = () => {
     cards.current.clear();
-    setGotLetter(false);
     // A second letter on the same visit does not ask for the same details again.
     commit({ ...newSession(live.current.session.lang), unlocked: live.current.session.unlocked }, true);
     track("reflection_started");
@@ -193,22 +186,11 @@ function App() {
     try {
       downloadBlob(await buildPdf(letter, t, session.lang), t.letter.fileName);
       track("letter_downloaded");
-      setGotLetter(true);
       setStatus("letterOk");
     } catch {
       setStatus("letterFail");
     }
   };
-  const remind = () => {
-    setCardFailed(false);
-    try {
-      downloadBlob(new Blob([buildIcs(t.calendar)], { type: "text/calendar;charset=utf-8" }), t.calendar.fileName);
-      setStatus("icsOk");
-    } catch {
-      setStatus("icsFail");
-    }
-  };
-
   const [draftLead, setDraftLead] = useState(false);
   const unlock = async (lead: Lead) => {
     const result = await sendLead(lead);
@@ -230,15 +212,6 @@ function App() {
     fresh: { title: t.dialogs.freshTitle, body: t.dialogs.freshBody, ok: t.dialogs.freshOk, run: begin },
     clear: { title: t.dialogs.clearTitle, body: t.dialogs.clearBody, ok: t.dialogs.clearOk, run: wipe },
     reset: { title: t.letter.resetTitle, body: t.letter.resetBody, ok: t.letter.resetOk, run: () => (update({ editedLetter: null, editedFrom: null }), setAsk(null)) },
-    finish: {
-      title: t.downloads.finishTitle, body: t.downloads.finishBody, ok: t.downloads.finishOk,
-      run: () => {
-        // Storage is cleared now; the outputs stay in memory until this page is closed.
-        clearSession();
-        commit(live.current.session, false);
-        go("done");
-      },
-    },
   };
 
   return (
@@ -300,7 +273,7 @@ function App() {
             onEdit={() => go("edit")}
             onReset={() => setAsk("reset")}
             onDownload={downloadLetter}
-            onRemind={remind}
+            lang={session.lang}
             onNext={() => go("card")}
           />
         )}
@@ -320,9 +293,9 @@ function App() {
           />
         )}
         {view === "card" && (
-          <Card t={t} kind={session.card} onKind={(card) => update({ card })} template={session.template} onTemplate={(template) => update({ template })} version={JSON.stringify([session.lang, session.name, session.showName, shownLine(session)])} showName={session.showName} onShowName={(showName) => update({ showName })} chosen={picks(session.answers, "stage3_q1")} line={shownLine(session)} onLine={(cardLine) => update({ cardLine })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onCopy={copyLink} onBack={() => go("letter")} onNext={() => setAsk("finish")} />
+          <Card t={t} kind={session.card} onKind={(card) => update({ card })} template={session.template} onTemplate={(template) => update({ template })} version={JSON.stringify([session.lang, session.name, session.showName, shownLine(session)])} showName={session.showName} onShowName={(showName) => update({ showName })} chosen={picks(session.answers, "stage3_q1")} line={shownLine(session)} onLine={(cardLine) => update({ cardLine })} load={loadCard} status={message} onDownload={downloadCard} onShare={shareCard} onCopy={copyLink} onBack={() => go("letter")} onNext={() => go("done")} />
         )}
-        {view === "done" && <Done t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} onRemind={remind} onAgain={begin} />}
+        {view === "done" && <Done t={t} empty={empty} status={message} onLetter={downloadLetter} onCard={downloadCard} lang={session.lang} onRead={() => go("letter")} onAgain={() => setAsk("fresh")} />}
         {view !== "processing" && <Utility lang={session.lang} onLang={(lang) => update({ lang })} onClear={active ? () => setAsk("clear") : undefined} t={t} />}
       </ArchiveGround>
       {ask && (
@@ -331,7 +304,6 @@ function App() {
           title={dialogs[ask].title}
           body={dialogs[ask].body}
           ok={dialogs[ask].ok}
-          warn={ask === "finish" && !gotLetter ? t.downloads.notYet : undefined}
           cancel={t.common.cancel}
           onOk={dialogs[ask].run}
           onCancel={() => setAsk(null)}

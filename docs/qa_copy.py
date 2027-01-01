@@ -15,7 +15,7 @@ bad = 0
 def check(name, ok):
     global bad; bad += not ok; print("PASS" if ok else "FAIL", name)
 for l in RAW: check(f"{l} retired copy gone", not [o for o in OLD if o in RAW[l]])
-check("id has no 'Dear'", "Dear" not in RAW["id"]); check("en keeps 'Dear'", RAW["en"].count("Dear {name}") == 3)
+check("id has no 'Dear'", "Dear" not in RAW["id"]); check("en keeps 'Dear'", RAW["en"].count("Dear {name}") == 2)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for w, h in ((360, 740), (390, 844), (1280, 800)):

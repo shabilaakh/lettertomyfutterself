@@ -542,25 +542,23 @@
   "downloads": {
     "remindTitle": "1 Januari 2028",
     "remindBody": "Pasang pengingat untuk membaca kembali suratmu, pukul 09.00 WIB.",
-    "remind": "Ingatkan Aku",
-    "finishTitle": "Selesaikan refleksi?",
-    "finishBody": "Jawaban, surat, dan kartu akan dihapus dari penyimpanan browser ini. Pastikan kamu sudah mengunduhnya.",
-    "finishOk": "Ya, selesaikan",
-    "notYet": "Surat belum diunduh."
+    "google": "Google Calendar",
+    "other": "Apple / kalender lain",
+    "remindNote": "Pilih kalender yang kamu pakai, lalu tekan simpan. Pengingat hanya berisi judul dan tanggal, tanpa isi suratmu."
   },
   "done": {
     "lead": "Sampai bertemu lagi,",
     "rest": "{name}.",
-    "body": "Refleksimu sudah selesai dan data yang tersimpan sudah dihapus dari browser ini.",
-    "last": "Surat dan kartumu masih bisa diunduh selama halaman ini terbuka.",
+    "body": "Refleksi, surat, dan kartumu tersimpan di browser ini. Buka lagi alamat ini dari browser dan perangkat yang sama untuk membacanya.",
+    "last": "Tetap unduh suratmu. Browser bisa menghapus data lama, terutama Safari, jadi file unduhan adalah salinan yang paling aman.",
     "again": "Mulai Refleksi Baru",
     "social": "Tetap dekat dengan Relax",
-    "socialNote": "Pilih yang paling nyaman untukmu."
+    "socialNote": "Pilih yang paling nyaman untukmu.",
+    "read": "Baca surat lagi"
   },
   "calendar": {
     "title": "Baca Kembali Surat untuk Diriku",
-    "description": "Assalamu'alaikum, {name}. Luangkan waktu untuk membaca kembali surat yang pernah kamu tulis untuk dirimu sendiri.",
-    "fileName": "baca-kembali-suratku-2028.ics"
+    "description": "Luangkan waktu untuk membaca kembali surat yang pernah kamu tulis untuk dirimu sendiri."
   },
   "dialogs": {
     "freshTitle": "Mulai refleksi baru?",
@@ -574,8 +572,6 @@
     "letterOk": "Surat sudah diunduh.",
     "letterFail": "Surat gagal diunduh. Periksa koneksimu, lalu coba lagi.",
     "cardOk": "Kartu sudah diunduh. Kalau tidak muncul, tekan lama gambar kartu lalu simpan.",
-    "icsOk": "Pengingat sudah diunduh. Buka filenya, lalu tambahkan ke kalendermu.",
-    "icsFail": "Pengingat gagal dibuat. Catat manual: 1 Januari 2028, 09.00 WIB.",
     "shareFallback": "Browser ini belum bisa membagikan langsung. Kartu sudah diunduh.",
     "cleared": "Data refleksi sudah dihapus dari browser ini.",
     "noStorage": "Browser ini tidak mengizinkan penyimpanan. Kamu tetap bisa lanjut, tetapi jawaban hilang kalau halaman ditutup.",
@@ -591,11 +587,11 @@
     "sections": [
       [
         "Tersimpan di perangkatmu",
-        "Nama, jawaban, hasil refleksi, surat, bahasa, dan langkah terakhirmu disimpan di browser ini sampai kamu menghapusnya atau menyelesaikan refleksi."
+        "Nama, jawaban, hasil refleksi, surat, bahasa, dan langkah terakhirmu disimpan di browser ini sampai kamu menekan Hapus data, memulai refleksi baru, atau browser menghapusnya."
       ],
       [
         "Tidak dikirim ke server",
-        "Jawaban, surat, kartu, dan pengingat dibuat langsung di perangkatmu. Relax Baitullah tidak menerima atau membaca isinya."
+        "Jawaban, surat, dan kartu dibuat langsung di perangkatmu. Relax Baitullah tidak menerima atau membaca isinya. Pengingat dibuka di kalender pilihanmu dan hanya berisi judul serta tanggal, tanpa nama atau isi surat."
       ],
       [
         "Tidak tersinkron",

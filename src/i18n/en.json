@@ -542,25 +542,23 @@
   "downloads": {
     "remindTitle": "1 January 2028",
     "remindBody": "Set a reminder to read your letter again, at 09.00 WIB (Jakarta time).",
-    "remind": "Remind Me",
-    "finishTitle": "Finish your reflection?",
-    "finishBody": "Your answers, letter, and cards will be deleted from this browser's storage. Make sure you've downloaded them.",
-    "finishOk": "Yes, finish",
-    "notYet": "You haven't downloaded your letter yet."
+    "google": "Google Calendar",
+    "other": "Apple / other calendar",
+    "remindNote": "Choose the calendar you use, then press save. The reminder holds only a title and date, nothing from your letter."
   },
   "done": {
     "lead": "Until we meet again,",
     "rest": "{name}.",
-    "body": "Your reflection is complete, and the saved data has been deleted from this browser.",
-    "last": "You can still download your letter and cards while this page is open.",
+    "body": "Your reflection, letter, and cards are saved in this browser. Open this address again from the same browser and device to read them.",
+    "last": "Still download your letter. Browsers can delete old data, especially Safari, so the downloaded file is your safest copy.",
     "again": "Start a New Reflection",
     "social": "Stay close to Relax",
-    "socialNote": "Choose whichever suits you."
+    "socialNote": "Choose whichever suits you.",
+    "read": "Read my letter again"
   },
   "calendar": {
     "title": "Revisit Your Letter to Yourself",
-    "description": "Dear {name}, take a moment to read the letter you once wrote to your future self.",
-    "fileName": "revisit-your-letter-2028.ics"
+    "description": "Take a moment to read the letter you once wrote to your future self."
   },
   "dialogs": {
     "freshTitle": "Start a new reflection?",
@@ -574,8 +572,6 @@
     "letterOk": "Your letter has been downloaded.",
     "letterFail": "We couldn't download the letter. Check your connection and try again.",
     "cardOk": "Your card has been downloaded. If it doesn't appear, press and hold the card image to save it.",
-    "icsOk": "Your reminder has been downloaded. Open the file to add it to your calendar.",
-    "icsFail": "We couldn't create the reminder. Note it down instead: 1 January 2028, 09.00 WIB.",
     "shareFallback": "This browser can't share directly yet, so your card has been downloaded.",
     "cleared": "Your reflection data has been deleted from this browser.",
     "noStorage": "This browser doesn't allow storage. You can still continue, but your answers will be lost if you close the page.",
@@ -591,11 +587,11 @@
     "sections": [
       [
         "Saved on your device",
-        "Your name, answers, results, letter, language, and last step are saved in this browser until you delete them or finish the reflection."
+        "Your name, answers, results, letter, language, and last step are saved in this browser until you press Clear data, start a new reflection, or the browser deletes them."
       ],
       [
         "Not sent to a server",
-        "Your answers, letter, cards, and reminder stay on your device. Relax Baitullah does not receive or read them."
+        "Your answers, letter, and cards are made on your device. Relax Baitullah does not receive or read them. The reminder opens in the calendar you choose and holds only a title and date, without your name or letter."
       ],
       [
         "Not synced",

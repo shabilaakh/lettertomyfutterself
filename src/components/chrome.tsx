@@ -47,7 +47,7 @@ export function Utility({ lang, onLang, onClear, t }: { lang: Lang; onLang: (l: 
   );
 }
 
-export function Confirm({ title, body, ok, cancel, warn, onOk, onCancel }: { title: string; body: string; ok: string; cancel: string; warn?: string; onOk: () => void; onCancel: () => void }) {
+export function Confirm({ title, body, ok, cancel, onOk, onCancel }: { title: string; body: string; ok: string; cancel: string; onOk: () => void; onCancel: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -69,7 +69,6 @@ export function Confirm({ title, body, ok, cancel, warn, onOk, onCancel }: { tit
         {title}
       </h2>
       <p id={`${id}b`} className="mt-3 text-[15px] leading-relaxed text-tinta/85">
-        {warn && <strong>{warn} </strong>}
         {body}
       </p>
       <div className="mt-6 flex flex-col gap-2.5">

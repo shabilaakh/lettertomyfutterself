@@ -15,7 +15,7 @@ Production build, Chrome through Playwright: 390 (ID), 360 (EN), 820 (ID), 1280 
 | Share card | 42 answer pairs × 3 designs × 2 languages: exact text, minimum sizes, safe area, name switch, long names, only allowed data | Pass |
 | Several answers | Limits, order, keyboard, shared weights, letters with 1 to 3 answers, sessions from the previous version | Pass |
 | ICS | 1 January 2028, 09:00 Asia/Jakarta, selected language | Pass (file content) |
-| Privacy | No answers in any request, no third-party requests, storage cleared on finish | Pass |
+| Privacy | No answers in any request, no third-party requests, storage cleared on request | Pass |
 | Layout | No horizontal overflow, controls at least 44 px high, no console errors | Pass |
 
 ## Not tested yet
@@ -25,4 +25,4 @@ Production build, Chrome through Playwright: 390 (ID), 360 (EN), 820 (ID), 1280 
 - Saving to the real Google Sheet: the Apps Script is not deployed yet.
 - Safari and real phones: downloads, share sheet, Instagram in-app browser.
 - Opening the letter PDF on real iPhones and Android phones.
-- Importing the calendar file into Google Calendar, Apple Calendar and Outlook.
+- Saving the reminder on a real iPhone and Android phone, also from the Instagram browser.
